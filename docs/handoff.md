@@ -12,6 +12,11 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
+- **Plan activo (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
+  ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado: en ejecución. La planilla Lider trae por primera
+  vez precios (costo y contado en Bs) y foto en los 587 productos; se cargan con un script nuevo del importador. La
+  foto ampliable es el PR #123, pendiente de merge.
+
 - **Demo para el cliente (2026-11-13, pedido del CTO): entorno local y presentación, listos.** Nada de esto toca
   producción ni el repo.
   - Entorno: `~/.cache/erp-recupera/demo/` (`LEEME.md` con cuentas, guion de 12 a 15 minutos y advertencias).
