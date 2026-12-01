@@ -6,3 +6,7 @@ allowBuilds:
 # @serwist/turbopack fija zod 4.6.5 (GHSA-mrhx-c7xc-m3w5); quitar cuando serwist suba su zod.
 overrides:
   zod: 4.6.7
+  cross-spawn: 7.1.2
+  # @serwist/build trae glob 13 y minimatch 10 vulnerables (GHSA glob/minimatch); quitar cuando serwist los suba.
+  glob: 14.0.7
+  minimatch@10: 11.0.10
