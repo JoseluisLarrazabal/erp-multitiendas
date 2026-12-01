@@ -1,13 +1,15 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { leerProductos } from "../src/leer.ts";
 import { construirPlan } from "../src/plan.ts";
 import {
+  cargarPrecios,
   filasConPrecio,
   nombreNormalizado,
   parsearMonto,
+  redondear,
   planificarPrecios,
   type EstadoNegocio,
   type FilaPrecio,
@@ -44,6 +46,18 @@ describe("parsearMonto y nombre", () => {
     expect(parsearMonto("0")).toBeNull();
     expect(parsearMonto("")).toBeNull();
     expect(parsearMonto("Bs 5")).toBeNull();
+  });
+  it("un texto con separador de miles es ambiguo; una celda numérica no", () => {
+    expect(parsearMonto("1.250")).toBeNull();
+    expect(parsearMonto("1,250")).toBeNull();
+    expect(parsearMonto("1.250", true)).toBe(1.25);
+    expect(parsearMonto("1250")).toBe(1250);
+    expect(parsearMonto("1.25")).toBe(1.25);
+  });
+  it("redondea los empates de medio centavo que el double parte mal", () => {
+    expect(redondear(12.524999999999999, 2)).toBe(12.53);
+    expect(redondear(5.0249999999999995, 2)).toBe(5.03);
+    expect(redondear(2.525, 2)).toBe(2.53);
   });
   it("normaliza mayúsculas, tildes y espacios", () => {
     expect(nombreNormalizado("  Cámara   WEB ")).toBe("camara web");
@@ -91,6 +105,20 @@ describe("planificarPrecios", () => {
     const p = planificarPrecios([fila(4), fila(5), fila(6)], e, vacio);
     expect(p.stock.diferencias.map((d) => d.codigo)).toEqual(["C5", "C6"]);
     expect(p.stock).toMatchObject({ totalPlanilla: 6, totalBase: 9 });
+  });
+});
+
+describe("planilla sin columnas de precio", () => {
+  it("cargarPrecios falla claro, deja el esqueleto del reporte y no toca la base", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const libro = new ExcelJS.Workbook();
+    const hoja = libro.addWorksheet("Productos");
+    hoja.addRow(["Código interno", "Código de barras", "Descripción", "Marca", "Modelo", "Categoría", "Stock actual", "Ubicacion"]);
+    const ruta = join(dir, "sinprecios.xlsx");
+    await libro.xlsx.writeFile(ruta);
+    const reporte = join(dir, "sinprecios.json");
+    await expect(cargarPrecios({ archivo: ruta, negocioId: "n", cliente: null as never, escribir: false, rutaReporte: reporte })).rejects.toThrow(/Precio contado/);
+    expect(JSON.parse(readFileSync(reporte, "utf8")).completo).toBe(false);
   });
 });
 

@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { leerTodo, type Cliente } from "./escribir.ts";
-import { leerProductos, type CampoPrecio, type FilaCruda } from "./leer.ts";
+import { leerPlanilla, type CampoPrecio, type FilaCruda } from "./leer.ts";
 import { esUrlLocal } from "./main.ts";
 import { construirPlan, type Plan } from "./plan.ts";
 import { rutaDentroDeRepo } from "./reporte.ts";
@@ -41,8 +41,12 @@ export type FilaPrecio = {
   contado: number | null;
 };
 
-/** Monto de una celda: número > 0 o null. Acepta coma decimal. */
-export function parsearMonto(texto: string): number | null {
+/**
+ * Monto de una celda: número > 0 o null. Acepta coma decimal. Un texto como "1.250" o "1,250" es ambiguo (¿1,25 o
+ * 1250?): null, y va a `ilegibles`. Una celda numérica de Excel (`esNumero`) ya viene sin separador de miles.
+ */
+export function parsearMonto(texto: string, esNumero = false): number | null {
+  if (!esNumero && /^\d{1,3}([.,]\d{3})+$/.test(texto.trim())) return null;
   const limpio = texto.trim().replace(",", ".");
   if (!/^\d+(\.\d+)?$/.test(limpio)) return null;
   const n = Number(limpio);
@@ -50,7 +54,8 @@ export function parsearMonto(texto: string): number | null {
 }
 
 export const nombreNormalizado = (n: string): string => sinAcentos(limpiarTexto(n));
-const redondear = (n: number, d: number): number => Math.round(n * 10 ** d) / 10 ** d;
+// toPrecision(12) absorbe el error de coma flotante de los empates (12.524999999999999 es 12.525 escrito a mano).
+export const redondear = (n: number, d: number): number => Math.round(Number((n * 10 ** d).toPrecision(12))) / 10 ** d;
 
 /** Une las filas aceptadas del plan con los precios de sus celdas. `ilegibles`: celda con texto que no es un monto. */
 export function filasConPrecio(crudas: FilaCruda[], plan: Plan) {
@@ -60,7 +65,7 @@ export function filasConPrecio(crudas: FilaCruda[], plan: Plan) {
     const celdas = porFila.get(p.fila)?.precios;
     const monto = (campo: CampoPrecio) => {
       const texto = celdas?.[campo].texto.trim() ?? "";
-      const valor = parsearMonto(texto);
+      const valor = parsearMonto(texto, celdas?.[campo].esNumero);
       // "0" es un valor válido de "sin precio"; solo se avisa lo que no es número.
       if (valor === null && texto !== "" && !/^0+([.,]0+)?$/.test(texto))
         ilegibles.push({ fila: p.fila, codigo: p.codigo, campo, texto });
@@ -226,35 +231,36 @@ export async function leerNegocio(cliente: Cliente, negocioId: string): Promise<
 export type Fallida = { fila: number; codigo: string; campo: "precio" | "costo"; error: string };
 const codigoErp = (mensaje: string): string | null => /ERP_[A-Z_]+/.exec(mensaje)?.[0] ?? null;
 
+/** Lo cargado hasta ahora: `enLotes` lo va llenando, así un aborto a mitad no pierde la cuenta. */
+type Avance = { cargados: number; fallidas: Fallida[] };
+
 /** Por lotes; un error ERP_* del lote reintenta fila por fila. Cualquier otro error (red, sesión) aborta. */
 async function enLotes(
   items: ItemPrecio[],
   campo: Fallida["campo"],
   tamano: number,
   llamar: (lote: ItemPrecio[]) => PromiseLike<{ error: { message: string } | null }>,
-): Promise<{ cargados: number; fallidas: Fallida[] }> {
-  let cargados = 0;
-  const fallidas: Fallida[] = [];
+  avance: Avance,
+): Promise<void> {
   for (let i = 0; i < items.length; i += tamano) {
     const lote = items.slice(i, i + tamano);
     const { error } = await llamar(lote);
     if (!error) {
-      cargados += lote.length;
+      avance.cargados += lote.length;
       continue;
     }
     const codigo = codigoErp(error.message);
     if (!codigo || codigo === "ERP_SIN_PERMISO") throw new Error(error.message);
     for (const item of lote) {
       const { error: e } = await llamar([item]);
-      if (!e) cargados++;
+      if (!e) avance.cargados++;
       else {
         const c = codigoErp(e.message);
         if (!c || c === "ERP_SIN_PERMISO") throw new Error(e.message);
-        fallidas.push({ fila: item.fila, codigo: item.codigo, campo, error: c });
+        avance.fallidas.push({ fila: item.fila, codigo: item.codigo, campo, error: c });
       }
     }
   }
-  return { cargados, fallidas };
 }
 
 export type Opciones = {
@@ -267,53 +273,43 @@ export type Opciones = {
 };
 
 export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rutaReporte }: Opciones) {
-  const crudas = await leerProductos(archivo);
+  // Esqueleto primero (0600): si la ruta no es escribible, falla ahora y no tras escribir en la base.
+  guardar(rutaReporte, { modo: escribir ? "real" : "seco", negocioId, completo: false });
+  const { filas: crudas, columnasPrecio } = await leerPlanilla(archivo);
+  if (columnasPrecio.length === 0)
+    throw new Error('La planilla no trae las columnas "Precio costo (Bs)" ni "Precio contado (Bs)" en la hoja Productos');
   const plan = construirPlan(crudas);
   const { filas, ilegibles } = filasConPrecio(crudas, plan);
   const estado = await leerNegocio(cliente, negocioId);
   const p = planificarPrecios(filas, estado, plan);
+  if (estado.productos.length === 0 || (p.filasPlanilla > 0 && p.emparejadas === 0))
+    throw new Error("El usuario no ve productos de ese negocio o el negocio es otro: no se escribió nada");
 
-  let fallidas: Fallida[] = [];
-  let preciosCargados = 0;
-  let costosCargados = 0;
-  if (escribir) {
-    const a = await enLotes(p.precios, "precio", LOTE, (lote) =>
-      cliente.rpc("guardar_precios", {
-        p_negocio_id: negocioId,
-        p_items: lote.map((i) => ({ producto_id: i.productoId, moneda: "BOB", precios: { contado: i.monto } })),
-      }),
-    );
-    const b = await enLotes(p.costos, "costo", LOTE, (lote) =>
-      cliente.rpc("fijar_costos", {
-        p_negocio_id: negocioId,
-        p_items: lote.map((i) => ({ producto_id: i.productoId, costo: i.monto })),
-        p_motivo: MOTIVO,
-      }),
-    );
-    preciosCargados = a.cargados;
-    costosCargados = b.cargados;
-    fallidas = [...a.fallidas, ...b.fallidas];
-  }
-
-  const reporte = {
+  const a: Avance = { cargados: 0, fallidas: [] };
+  const b: Avance = { cargados: 0, fallidas: [] };
+  const armar = (error: string | null) => ({
     modo: escribir ? "real" : "seco",
     negocioId,
     generado: new Date().toISOString(),
+    completo: error === null,
+    error,
+    columnasPrecio,
     conteos: {
       filasPlanilla: p.filasPlanilla,
       emparejadas: p.emparejadas,
       sinProductoEnBase: p.sinProductoEnBase.length,
       nombreDistinto: p.nombreDistinto.length,
       preciosACargar: p.precios.length,
-      preciosCargados,
+      preciosCargados: a.cargados,
       costosACargar: p.costos.length,
-      costosCargados,
+      costosCargados: b.cargados,
       conPrecioPrevio: p.conPrecioPrevio.length,
       conCostoPrevio: p.conCostoPrevio.length,
       sinCosto: p.sinCosto.length,
       sinContado: p.sinContado.length,
       contadoNoEs125: p.contadoNoEs125.length,
-      fallidas: fallidas.length,
+      ilegibles: ilegibles.length,
+      fallidas: a.fallidas.length + b.fallidas.length,
     },
     detalle: {
       sinProductoEnBase: p.sinProductoEnBase,
@@ -326,16 +322,46 @@ export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rut
       sinContado: p.sinContado,
       contadoNoEs125: p.contadoNoEs125,
       ilegibles,
-      fallidas,
+      fallidas: [...a.fallidas, ...b.fallidas],
     },
     stock: p.stock,
     categoriasNuevas: p.categoriasNuevas,
     codigosEnBaseNoEnPlanilla: p.codigosEnBaseNoEnPlanilla,
-  };
-  // 0600: lista filas del cliente; la CLI exige que la ruta quede fuera de un repo.
-  writeFileSync(rutaReporte, JSON.stringify(reporte, null, 2), { mode: 0o600 });
-  chmodSync(rutaReporte, 0o600);
-  return reporte;
+  });
+
+  // Si la escritura aborta a mitad, el reporte igual queda con lo cargado hasta ahí y el mensaje del error.
+  let error: string | null = null;
+  try {
+    if (escribir) {
+      await enLotes(p.precios, "precio", LOTE, (lote) =>
+        cliente.rpc("guardar_precios", {
+          p_negocio_id: negocioId,
+          p_items: lote.map((i) => ({ producto_id: i.productoId, moneda: "BOB", precios: { contado: i.monto } })),
+        }),
+        a,
+      );
+      await enLotes(p.costos, "costo", LOTE, (lote) =>
+        cliente.rpc("fijar_costos", {
+          p_negocio_id: negocioId,
+          p_items: lote.map((i) => ({ producto_id: i.productoId, costo: i.monto })),
+          p_motivo: MOTIVO,
+        }),
+        b,
+      );
+    }
+  } catch (e) {
+    error = e instanceof Error ? e.message : "desconocido";
+    throw e;
+  } finally {
+    guardar(rutaReporte, armar(error));
+  }
+  return armar(null);
+}
+
+// 0600: lista filas del cliente; la CLI exige que la ruta quede fuera de un repo.
+function guardar(ruta: string, reporte: object): void {
+  writeFileSync(ruta, JSON.stringify(reporte, null, 2), { mode: 0o600 });
+  chmodSync(ruta, 0o600);
 }
 
 // CLI ---------------------------------------------------------------------------------------------------------------
@@ -378,7 +404,7 @@ async function cli(): Promise<number> {
     return 1;
   }
   const cliente = createClient(entorno.data.SUPABASE_URL, entorno.data.SUPABASE_ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
+    auth: { persistSession: false, autoRefreshToken: true },
   });
   const { error } = await cliente.auth.signInWithPassword({
     email: entorno.data.ERP_CORREO,
@@ -393,12 +419,12 @@ async function cli(): Promise<number> {
     escribir: values.escribir,
     rutaReporte: values.reporte,
   });
-  console.log(`Modo: ${r.modo}`);
+  console.log(`Modo: ${r.modo}; columnas de precio: ${r.columnasPrecio.join(", ")}`);
   for (const [k, v] of Object.entries(r.conteos)) console.log(`${k}: ${v}`);
   console.log(`Stock: diferencias ${r.stock.diferencias.length}, planilla ${r.stock.totalPlanilla}, base ${r.stock.totalBase}`);
   console.log(`Categorías nuevas: ${r.categoriasNuevas.length}; códigos en base y no en planilla: ${r.codigosEnBaseNoEnPlanilla.length}`);
   console.log("Reporte escrito en el archivo indicado");
-  return r.conteos.fallidas === 0 ? 0 : 2;
+  return r.conteos.fallidas === 0 && r.conteos.ilegibles === 0 ? 0 : 2;
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

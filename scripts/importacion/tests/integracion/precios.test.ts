@@ -57,6 +57,13 @@ beforeAll(async () => {
 });
 
 describe("carga de precios con sesión de usuario", () => {
+  it("aborta antes de escribir si el usuario no ve productos del negocio", async () => {
+    const otro = randomUUID();
+    await expect(
+      cargarPrecios({ archivo, negocioId: otro, cliente: usuario, escribir: true, rutaReporte: join(dir, "vacio.json") }),
+    ).rejects.toThrow(/no ve productos/);
+  });
+
   it("la corrida seca no escribe", async () => {
     const r = await cargarPrecios({ archivo, negocioId, cliente: usuario, escribir: false, rutaReporte: join(dir, "seco.json") });
     expect(r.modo).toBe("seco");

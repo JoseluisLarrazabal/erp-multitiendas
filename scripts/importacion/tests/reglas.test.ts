@@ -24,6 +24,8 @@ describe("filas excluidas", () => {
     expect(esFilaEjemplo(2, "  ")).toBe(true);
     expect(esFilaEjemplo(2, "459")).toBe(false);
     expect(esFilaEjemplo(4, "REF-001")).toBe(false);
+    expect(esFilaEjemplo(2, "RES-LOM", true)).toBe(true);
+    expect(esFilaEjemplo(4, "RES-LOM", true)).toBe(false);
   });
   it("un solo valor suelto es fila suelta; con dos valores, no", () => {
     expect(esFilaSuelta(1)).toBe(true);

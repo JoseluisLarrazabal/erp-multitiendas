@@ -277,6 +277,36 @@ describe("importación contra Supabase local", () => {
     expect(sec.fotos).toMatchObject({ asociadas: 3, escritura: null });
   });
 
+  it("--solo-fotos sube y asigna fotos sin crear categorías, productos ni movimientos", async () => {
+    const id = randomUUID();
+    await crearNegocio(id, ["Tienda", "Depósito"]);
+    const sinFotos = join(dir, "sf1.xlsx");
+    const conFotos = join(dir, "sf2.xlsx");
+    const filas = [
+      ["x"],
+      ["x"],
+      filaProducto({ codigo: "S1", nombre: "Uno", categoria: "Cocina", stock: 2 }), // 4
+      filaProducto({ codigo: "S2", nombre: "Dos", categoria: "Cocina", stock: 0 }), // 5
+    ];
+    await crearXlsx(sinFotos, filas);
+    // S9 no está en la base: no se crea; su foto queda como DIF de conciliación.
+    await crearXlsx(conFotos, [...filas, filaProducto({ codigo: "S9", nombre: "Nuevo", stock: 0 })], [
+      { fila: 4, columna: 1, datos: JPEG },
+      { fila: 5, columna: 1, datos: PNG },
+      { fila: 6, columna: 1, datos: JPEG },
+    ]);
+    await importar({ archivo: sinFotos, negocioId: id, cliente, rutaReporte: join(dir, "sf1.json") });
+    const antes = [await contar("movimientos_inventario", { negocio_id: id }), await contar("categorias", { negocio_id: id }), await contar("productos", { negocio_id: id })];
+
+    const r = await importar({ archivo: conFotos, negocioId: id, cliente, rutaReporte: join(dir, "sf2.json"), soloFotos: true });
+    expect(r.escritura).toBeNull();
+    expect(r.fotos?.escritura).toEqual({ subidas: 2, asignadas: 2, yaExistian: 0 });
+    expect([await contar("movimientos_inventario", { negocio_id: id }), await contar("categorias", { negocio_id: id }), await contar("productos", { negocio_id: id })]).toEqual(antes);
+    const p = await cliente.from("productos").select("codigo, foto_path").eq("negocio_id", id).order("codigo");
+    expect(p.data?.map((x) => x.foto_path !== null)).toEqual([true, true]);
+    expect(r.conciliacion.filter((c) => !c.ok).map((c) => c.control)).toEqual(["Fotos asociadas en la base = asociadas por el plan"]);
+  });
+
   it("service_role no inserta en el kardex directamente", async () => {
     const r = await cliente.from("movimientos_inventario").insert({
       negocio_id: negocioId,

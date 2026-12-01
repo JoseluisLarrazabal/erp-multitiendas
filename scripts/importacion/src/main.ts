@@ -29,6 +29,8 @@ export type Opciones = {
   rutaReporte: string;
   /** Filas que debería dar la planilla (aceptadas + rechazadas): si no cuadra, la conciliación da DIF. */
   esperadas?: number;
+  /** Solo sube y asigna fotos a productos que ya existen: no crea categorías ni productos ni registra stock. */
+  soloFotos?: boolean;
 };
 
 export async function importar({
@@ -37,6 +39,7 @@ export async function importar({
   cliente,
   rutaReporte,
   esperadas,
+  soloFotos = false,
 }: Opciones): Promise<Reporte> {
   const plan = construirPlan(await leerProductos(archivo));
   const leidas = await leerFotos(archivo);
@@ -45,8 +48,8 @@ export async function importar({
   let escrituraFotos: ResultadoFotos | null = null;
   let estado: EstadoBase | null = null;
   if (cliente) {
-    escritura = await escribir(cliente, negocioId, plan);
-    escrituraFotos = await escribirFotos(cliente, negocioId, planFotos, leidas.imagenes);
+    if (!soloFotos) escritura = await escribir(cliente, negocioId, plan);
+    escrituraFotos = await escribirFotos(cliente, negocioId, planFotos, leidas.imagenes, soloFotos);
     estado = await leerEstado(
       cliente,
       negocioId,
@@ -79,6 +82,7 @@ async function cli(): Promise<number> {
       reporte: { type: "string" },
       esperadas: { type: "string" },
       produccion: { type: "boolean", default: false },
+      "solo-fotos": { type: "boolean", default: false },
     },
     strict: true,
   });
@@ -87,7 +91,7 @@ async function cli(): Promise<number> {
     values.esperadas === undefined ? undefined : /^\d+$/.test(values.esperadas) ? Number(values.esperadas) : NaN;
   if (!values.archivo || !negocio.success || !values.reporte || Number.isNaN(esperadas)) {
     console.error(
-      "Uso: node src/main.ts --archivo <xlsx> --negocio <uuid> --reporte <ruta.json> [--esperadas <n>] [--seco] [--produccion]",
+      "Uso: node src/main.ts --archivo <xlsx> --negocio <uuid> --reporte <ruta.json> [--esperadas <n>] [--seco] [--solo-fotos] [--produccion]",
     );
     return 1;
   }
@@ -124,6 +128,7 @@ async function cli(): Promise<number> {
     cliente,
     rutaReporte: values.reporte,
     esperadas,
+    soloFotos: values["solo-fotos"],
   });
   for (const linea of resumenConsola(reporte)) console.log(linea);
   console.log("Reporte escrito en el archivo indicado");

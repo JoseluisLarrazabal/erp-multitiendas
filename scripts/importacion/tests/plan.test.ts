@@ -22,9 +22,20 @@ function fila(n: number, d: Datos, valores?: number): FilaCruda {
   return {
     fila: n,
     celdas: Object.fromEntries(campos.map((c) => [c, celda(d[c])])) as Record<Campo, Celda>,
+    marcaEjemplo: false,
     valores: valores ?? Object.values(d).filter((v) => v !== undefined && v !== "").length,
   };
 }
+
+describe("filas de ejemplo", () => {
+  it("fila 2 con código real y marca 'ejemplo' se excluye; sin marca se acepta", () => {
+    const marcada = { ...fila(2, { codigo: "RES-LOM", nombre: "Lomo", stock: 1 }), marcaEjemplo: true };
+    const real = fila(3, { codigo: "459", nombre: "Real", stock: 1 });
+    const plan = construirPlan([marcada, real]);
+    expect(plan.excluidas).toEqual([{ fila: 2, regla: "ejemplo" }]);
+    expect(plan.aceptadas.map((p) => p.codigo)).toEqual(["459"]);
+  });
+});
 
 const base = (n: number, extra: Datos = {}): FilaCruda =>
   fila(n, {
