@@ -57,6 +57,7 @@ export function FotoCampo({ urlActual, nombre, alElegir, alProcesar }: Props) {
   }
 
   const imagen = vista ?? urlActual;
+  const titulo = nombre.trim() || "Producto sin nombre";
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-semibold">Foto</span>
@@ -64,16 +65,12 @@ export function FotoCampo({ urlActual, nombre, alElegir, alProcesar }: Props) {
         {imagen ? (
           <FotoAmpliable
             url={imagen}
-            nombre={nombre.trim() || "Producto sin nombre"}
+            nombre={titulo}
             className="bg-muted grid size-32 shrink-0 place-items-center overflow-hidden rounded-lg border"
           >
             {/* Vista previa local o URL firmada: no pasa por el optimizador de next/image. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imagen}
-              alt={`Foto de ${nombre || "el producto"}`}
-              className="size-full object-cover"
-            />
+            <img src={imagen} alt={`Foto de ${titulo}`} className="size-full object-cover" />
           </FotoAmpliable>
         ) : (
           <span className="bg-muted text-muted-foreground grid size-32 shrink-0 place-items-center overflow-hidden rounded-lg border">

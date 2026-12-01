@@ -23,7 +23,7 @@ function ImagenAmpliada({ url, nombre }: { url: string; nombre: string }) {
         role="status"
         className="text-muted-foreground grid min-h-48 min-w-64 place-items-center px-4 text-center text-sm"
       >
-        No se pudo cargar la foto. Recarga la página y vuelve a intentar.
+        No se pudo cargar la foto.
       </p>
     );
   }
