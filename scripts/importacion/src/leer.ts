@@ -15,10 +15,20 @@ export const CAMPOS = [
 ] as const;
 export type Campo = (typeof CAMPOS)[number];
 
+// Columnas de precio de la planilla nueva: opcionales, una planilla vieja sin ellas se lee igual.
+export const CAMPOS_PRECIO = ["costo", "contado"] as const;
+export type CampoPrecio = (typeof CAMPOS_PRECIO)[number];
+const ENCABEZADOS_PRECIO: Record<CampoPrecio, string> = {
+  costo: "precio costo (bs)",
+  contado: "precio contado (bs)",
+};
+
 export type FilaCruda = {
   /** Número de fila como en Sheets (la 1 es el encabezado). */
   fila: number;
   celdas: Record<Campo, Celda>;
+  /** Ausente (o celdas vacías) si la planilla no trae las columnas de precio. */
+  precios?: Record<CampoPrecio, Celda>;
   /** Celdas con valor en toda la fila, de cualquier columna: detecta la fila suelta. */
   valores: number;
 };
@@ -59,6 +69,7 @@ export async function leerProductos(ruta: string): Promise<FilaCruda[]> {
   });
   const filas: FilaCruda[] = [];
   let columnas: Record<Campo, number> | null = null;
+  const columnasPrecio: Partial<Record<CampoPrecio, number>> = {};
   let encontrada = false;
 
   // Hay que recorrer TODAS las hojas hasta el final, y consumir las ajenas: exceljs bufferea cada hoja en un archivo
@@ -87,6 +98,15 @@ export async function leerProductos(ruta: string): Promise<FilaCruda[]> {
         }
         if (faltan.length > 0)
           throw new Error(`Faltan columnas en Productos: ${faltan.join(", ")}`);
+        for (const campo of CAMPOS_PRECIO) {
+          const posicion = (fila.values as unknown[]).findIndex(
+            (v, i) =>
+              i > 0 &&
+              typeof v === "string" &&
+              v.trim().replace(/\s+/g, " ").toLowerCase() === ENCABEZADOS_PRECIO[campo],
+          );
+          if (posicion > 0) columnasPrecio[campo] = posicion;
+        }
         columnas = encontrado as Record<Campo, number>;
         continue;
       }
@@ -99,7 +119,14 @@ export async function leerProductos(ruta: string): Promise<FilaCruda[]> {
       const celdas = Object.fromEntries(
         CAMPOS.map((campo) => [campo, aCelda(fila.getCell(columnas![campo]))]),
       ) as Record<Campo, Celda>;
-      filas.push({ fila: fila.number, celdas, valores });
+      const vacia: Celda = { texto: "", esNumero: false };
+      const precios = Object.fromEntries(
+        CAMPOS_PRECIO.map((campo) => {
+          const columna = columnasPrecio[campo];
+          return [campo, columna ? aCelda(fila.getCell(columna)) : vacia];
+        }),
+      ) as Record<CampoPrecio, Celda>;
+      filas.push({ fila: fila.number, celdas, precios, valores });
     }
   }
   if (!encontrada) throw new Error(`No existe la hoja ${HOJA_PRODUCTOS}`);

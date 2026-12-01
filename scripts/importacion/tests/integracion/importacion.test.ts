@@ -43,8 +43,8 @@ beforeAll(async () => {
   await crearNegocio(negocioSinDeposito, ["Tienda"]);
   archivo = join(dir, "sintetico.xlsx");
   await crearXlsx(archivo, [
-    filaProducto({ codigo: "ej-1", nombre: "Ejemplo uno", stock: 99 }),
-    filaProducto({ codigo: "ej-2", nombre: "Ejemplo dos", stock: 99 }),
+    filaProducto({ codigo: "REF-1", nombre: "Ejemplo uno", stock: 99 }),
+    filaProducto({ codigo: "REF-2", nombre: "Ejemplo dos", stock: 99 }),
     filaProducto({
       codigo: "001",
       barras: "0001234",

@@ -38,7 +38,13 @@ const base = (n: number, extra: Datos = {}): FilaCruda =>
 
 describe("construirPlan", () => {
   it("excluye ejemplos y fila suelta; cuadran las filas", () => {
-    const plan = construirPlan([base(2), base(3), base(4), base(5), fila(6, { codigo: "598" })]);
+    const plan = construirPlan([
+      base(2, { codigo: "REF-001" }),
+      base(3, { codigo: "" }),
+      base(4),
+      base(5),
+      fila(6, { codigo: "598" }),
+    ]);
     expect(plan.excluidas).toEqual([
       { fila: 2, regla: "ejemplo" },
       { fila: 3, regla: "ejemplo" },
@@ -48,6 +54,12 @@ describe("construirPlan", () => {
     expect(plan.aceptadas.length + plan.rechazadas.length + plan.excluidas.length).toBe(
       plan.filasDeDatos,
     );
+  });
+
+  it("una fila 2 con código real (459) entra como cualquier otra", () => {
+    const plan = construirPlan([base(2, { codigo: "459" }), base(3, { codigo: "REF-2" })]);
+    expect(plan.aceptadas.map((p) => p.codigo)).toEqual(["459"]);
+    expect(plan.excluidas).toEqual([{ fila: 3, regla: "ejemplo" }]);
   });
 
   it("limpia espacios y deja marca y modelo '--' vacíos", () => {

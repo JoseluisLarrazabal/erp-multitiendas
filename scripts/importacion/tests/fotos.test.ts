@@ -21,8 +21,8 @@ async function planDe(imagenes: ImagenAnclada[]) {
   await crearXlsx(
     archivo,
     [
-      filaProducto({ codigo: "ej-1", nombre: "Ejemplo uno", stock: 1 }), // fila 2: ejemplo
-      filaProducto({ codigo: "ej-2", nombre: "Ejemplo dos", stock: 1 }), // fila 3: ejemplo
+      filaProducto({ codigo: "REF-1", nombre: "Ejemplo uno", stock: 1 }), // fila 2: ejemplo
+      filaProducto({ codigo: "REF-2", nombre: "Ejemplo dos", stock: 1 }), // fila 3: ejemplo
       filaProducto({ codigo: "001", nombre: "Uno", stock: 1 }), // 4
       filaProducto({ codigo: "002", nombre: "Dos", stock: 1 }), // 5
       filaProducto({ codigo: "003", nombre: "Tres", stock: 1 }), // 6
