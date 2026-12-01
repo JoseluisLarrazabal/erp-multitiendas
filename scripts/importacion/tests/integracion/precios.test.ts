@@ -19,6 +19,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const negocioId = randomUUID();
 const correo = `precios-${negocioId.slice(0, 8)}@erp.test`;
+const clave = randomUUID();
 let usuarioId = "";
 let archivo = "";
 
@@ -35,7 +36,7 @@ beforeAll(async () => {
       { negocio_id: negocioId, nombre: "Depósito", tipo: "deposito" },
     ])).error,
   ).toBeNull();
-  const u = await admin.auth.admin.createUser({ email: correo, password: "Prueba-ERP-2026", email_confirm: true });
+  const u = await admin.auth.admin.createUser({ email: correo, password: clave, email_confirm: true });
   expect(u.error).toBeNull();
   usuarioId = u.data.user?.id ?? "";
   // service_role no tiene INSERT en usuario_negocio (solo lo escribe el alta, por SQL): igual aquí. Los dos ids son uuid propios.
@@ -52,7 +53,7 @@ beforeAll(async () => {
     filaProducto({ codigo: "P3", nombre: "Tres", stock: 1 }),
   ]);
   await importar({ archivo, negocioId, cliente: admin, rutaReporte: join(dir, "imp.json") });
-  const login = await usuario.auth.signInWithPassword({ email: correo, password: "Prueba-ERP-2026" });
+  const login = await usuario.auth.signInWithPassword({ email: correo, password: clave });
   expect(login.error).toBeNull();
 });
 
