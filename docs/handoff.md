@@ -13,7 +13,7 @@ están en "Registro del 2026-11-11" y en los planes.
 ### 1. Dónde estamos
 
 - **Plan activo (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
-  ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado al 2026-12-01, 17:10:
+  ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado al 2026-12-01, 18:20:
   - **Planilla Lider (bajada el 2026-12-01 sin login, con los links de abajo):**
     - 591 filas de datos y 589 aceptadas; las filas 2 y 3 ahora son productos reales.
     - Todas tienen foto: 589 asociadas. Producción tiene 292.
@@ -22,26 +22,40 @@ están en "Registro del 2026-11-11" y en los planes.
     - Stock fuente: 2.697 unidades. La primera importación cargó 2.633.
     - Lavandería y frial siguen solo con las filas de ejemplo.
     - Copia durable: `~/.cache/erp-recupera/precios/lider-2026-12-01.xlsx` (datos del cliente, fuera del repo).
-  - **PR #123 (foto ampliable):** gates hechos (`/code-review` con 2 detalles menores aplicados, revisión manual de
-    ponytail y `web-design-guidelines`). Falta el CI verde y **la confirmación del CTO para mergear** (no hay
-    branch protection).
-  - **PR #124 (`pnpm precios` e `importar --solo-fotos`):**
-    - Gates hechos: `/code-review` (8 hallazgos aplicados), revisión Opus (apto con condiciones, aplicadas) y
-      `/security-review` sin hallazgos.
-    - `--solo-fotos` existe porque la primera importación no registró `inicial` para productos con stock 0: volver a
-      importar completo sumaría stock.
-  - **PR #125 (`chore(deps)`):** `pnpm audit` de `web/` fallaba (1 crítica en cross-spawn). Va a `next` 16.4.6 con
-    overrides; los de glob y minimatch suben de versión mayor (no hay parche menor). Mergear antes que #124.
-  - **CI del 2026-12-01:** los tres PRs se cancelaron por timeout. `playwright install --with-deps` tardó unos 30
-    minutos bajando paquetes de apt (mirror de Ubuntu lento). Es infraestructura, no los cambios. Se relanzaron.
-  - **Corridas en producción (las hace el CTO):** `bash ~/.cache/erp-recupera/precios/correr.sh <modo>`. Toma la URL
-    y la clave anon del bundle público, pide la contraseña del dueño (o la service_role en el modo `fotos`) sin eco
-    y deja los reportes en `~/.cache/erp-recupera/precios/`.
-    1. `precios-seco`. Para seguir, el reporte tiene que dar en 0: `conPrecioPrevio`, `conCostoPrevio`,
-       `fallidas` e `ilegibles`. Además hay que revisar `nombreDistinto` y `stock.diferencias`, y el CTO decide
-       si se cargan las 4 filas `contadoNoEs125`.
-    2. `fotos-seco` (ya corrido: 589 asociadas, conciliación OK). Después `fotos`.
-    3. `precios-escribir`. Después otro `precios-seco`, que tiene que dar 0 a cargar.
+  - **PRs mergeados el 2026-12-01 (OK del CTO; `main` sin branch protection):**
+    - #125 `chore(deps)`: next 16.4.6 y overrides (cross-spawn, glob, minimatch), para que pase `pnpm audit`.
+    - #123 foto ampliable. Verificada en producción con Playwright: en Productos, la miniatura abre la foto grande y
+      Escape la cierra.
+    - #124 `pnpm precios` e `importar --solo-fotos`. `--solo-fotos` existe porque la primera importación no
+      registró `inicial` para productos con stock 0: volver a importar completo sumaría stock.
+    - El CI se cayó dos veces por timeout del mirror de apt en `playwright install --with-deps` (infraestructura).
+    - Codex: no verificado (sin cuota hasta el 2026-12-03).
+  - **Carga en producción, 2026-12-01 a las 17:20 y 18:17 (la corrió el CTO con `correr.sh`; Claude preparó, leyó los
+    reportes y verificó).** Reportes en `~/.cache/erp-recupera/precios/` (datos del cliente, fuera del repo).
+    - **Precios y costos, con la sesión del dueño (`guardar_precios` y `fijar_costos`, auditadas a su nombre):**
+      - Se cargaron 522 contados en Bs y 522 costos, sin filas fallidas.
+      - El seco posterior da 0 pendientes. La grilla "Precios" muestra contado = costo + 25 %.
+      - Las 4 filas con el contado tipeado a mano se cargaron tal cual.
+    - **Fotos, con `--solo-fotos` y la service_role sacada de la CLI de Supabase sin mostrarla:**
+      - 298 subidas y 291 que ya estaban: 589 productos con foto.
+      - Kardex cuadrado (0 diferencias). No toca stock: el "DIF" de stock de la conciliación compara la planilla con
+        los `inicial`, y va al conteo físico.
+    - **Cómo revertir:**
+      - Precios: `guardar_precios` con `null`.
+      - Costos: otro `fijar_costos`, porque el kardex es append-only.
+      - Fotos: se reemplazan desde la ficha del producto.
+    - **Pendiente: 26 productos sin precio.** El código coincide pero el cliente les cambió el nombre en la planilla.
+      - El CTO eligió cargar el precio y renombrarlos.
+      - Antes hay que decidir 6 casos, porque quedarían con nombre repetido: 52, 541 y 545 (el mismo nombre nuevo);
+        553 y 559 (otro nombre nuevo compartido); 350 y 351 (un tercero).
+      - La lista completa está en `detalle.nombreDistinto` del reporte de verificación.
+    - **Para el cliente:**
+      - 41 filas sin costo ni contado.
+      - 2 filas sin código (filas 51 y 64).
+      - 28 diferencias de stock entre la planilla y la base, para el conteo físico.
+      - 8 códigos que están en la base pero no en la planilla.
+    - **No viene de la planilla:** el producto 1 tiene crédito 2.500 y mayorista 1.650. Son de antes; ¿datos de
+      práctica?
   - **Reportes verificado en producción (2026-12-01, Playwright, sesión del CTO).**
     - Cierre de Caja 1 en Multitienda Lider: abrió el 13/11 19:21 y cerró el 01/12 16:54. Inicial y esperado
       Bs 100, contado Bs 350, diferencia Bs 250, sin ventas. "Reportes → Caja" (13/11 a 01/12) da lo mismo que
