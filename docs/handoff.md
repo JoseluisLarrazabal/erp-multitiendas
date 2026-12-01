@@ -42,6 +42,14 @@ están en "Registro del 2026-11-11" y en los planes.
        si se cargan las 4 filas `contadoNoEs125`.
     2. `fotos-seco` (ya corrido: 589 asociadas, conciliación OK). Después `fotos`.
     3. `precios-escribir`. Después otro `precios-seco`, que tiene que dar 0 a cargar.
+  - **Reportes verificado en producción (2026-12-01, Playwright, sesión del CTO).**
+    - Cierre de Caja 1 en Multitienda Lider: abrió el 13/11 19:21 y cerró el 01/12 16:54. Inicial y esperado
+      Bs 100, contado Bs 350, diferencia Bs 250, sin ventas. "Reportes → Caja" (13/11 a 01/12) da lo mismo que
+      "Cajas".
+    - Con "Hoy" sale vacío porque "Caja" cuenta por el día de apertura (regla del manual §11). Explicarlo en la
+      capacitación: una caja abierta varios días no sale en "Hoy".
+    - El CTO vio "Más vendidos" solo en un navegador: en el otro tenía activo Frial Lider, que no tiene ese reporte.
+      No es un error.
   - **Artefacto de capacitación (privado, cuenta actual):** https://claude.ai/artifact/GZWSAwpZvnzFudH1dFUh55
     - 14 módulos por negocio (tienda y lavandería), 51 preguntas y capturas del manual. Fuente:
       `docs/manual/*.md` y `docs/capacitacion.md`.
