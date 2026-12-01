@@ -22,9 +22,20 @@ function fila(n: number, d: Datos, valores?: number): FilaCruda {
   return {
     fila: n,
     celdas: Object.fromEntries(campos.map((c) => [c, celda(d[c])])) as Record<Campo, Celda>,
+    marcaEjemplo: false,
     valores: valores ?? Object.values(d).filter((v) => v !== undefined && v !== "").length,
   };
 }
+
+describe("filas de ejemplo", () => {
+  it("fila 2 con código real y marca 'ejemplo' se excluye; sin marca se acepta", () => {
+    const marcada = { ...fila(2, { codigo: "RES-LOM", nombre: "Lomo", stock: 1 }), marcaEjemplo: true };
+    const real = fila(3, { codigo: "459", nombre: "Real", stock: 1 });
+    const plan = construirPlan([marcada, real]);
+    expect(plan.excluidas).toEqual([{ fila: 2, regla: "ejemplo" }]);
+    expect(plan.aceptadas.map((p) => p.codigo)).toEqual(["459"]);
+  });
+});
 
 const base = (n: number, extra: Datos = {}): FilaCruda =>
   fila(n, {
@@ -38,7 +49,13 @@ const base = (n: number, extra: Datos = {}): FilaCruda =>
 
 describe("construirPlan", () => {
   it("excluye ejemplos y fila suelta; cuadran las filas", () => {
-    const plan = construirPlan([base(2), base(3), base(4), base(5), fila(6, { codigo: "598" })]);
+    const plan = construirPlan([
+      base(2, { codigo: "REF-001" }),
+      base(3, { codigo: "" }),
+      base(4),
+      base(5),
+      fila(6, { codigo: "598" }),
+    ]);
     expect(plan.excluidas).toEqual([
       { fila: 2, regla: "ejemplo" },
       { fila: 3, regla: "ejemplo" },
@@ -48,6 +65,12 @@ describe("construirPlan", () => {
     expect(plan.aceptadas.length + plan.rechazadas.length + plan.excluidas.length).toBe(
       plan.filasDeDatos,
     );
+  });
+
+  it("una fila 2 con código real (459) entra como cualquier otra", () => {
+    const plan = construirPlan([base(2, { codigo: "459" }), base(3, { codigo: "REF-2" })]);
+    expect(plan.aceptadas.map((p) => p.codigo)).toEqual(["459"]);
+    expect(plan.excluidas).toEqual([{ fila: 3, regla: "ejemplo" }]);
   });
 
   it("limpia espacios y deja marca y modelo '--' vacíos", () => {

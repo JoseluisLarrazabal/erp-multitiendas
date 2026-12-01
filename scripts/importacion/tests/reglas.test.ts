@@ -18,8 +18,14 @@ const texto = (t: string) => ({ texto: t, esNumero: false });
 const numero = (n: number) => ({ texto: String(n), esNumero: true });
 
 describe("filas excluidas", () => {
-  it("las filas 2 y 3 son ejemplos", () => {
-    expect([1, 2, 3, 4].filter(esFilaEjemplo)).toEqual([2, 3]);
+  it("las filas 2 y 3 son ejemplo solo con código REF- o vacío", () => {
+    expect(esFilaEjemplo(2, "REF-001")).toBe(true);
+    expect(esFilaEjemplo(3, "ref-7")).toBe(true);
+    expect(esFilaEjemplo(2, "  ")).toBe(true);
+    expect(esFilaEjemplo(2, "459")).toBe(false);
+    expect(esFilaEjemplo(4, "REF-001")).toBe(false);
+    expect(esFilaEjemplo(2, "RES-LOM", true)).toBe(true);
+    expect(esFilaEjemplo(4, "RES-LOM", true)).toBe(false);
   });
   it("un solo valor suelto es fila suelta; con dos valores, no", () => {
     expect(esFilaSuelta(1)).toBe(true);

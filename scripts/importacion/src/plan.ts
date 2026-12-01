@@ -86,8 +86,8 @@ export function construirPlan(filas: FilaCruda[]): Plan {
   const candidatos: Candidato[] = [];
   const stockLegible = new Map<number, number>();
 
-  for (const { fila, celdas, valores } of filas) {
-    if (esFilaEjemplo(fila)) {
+  for (const { fila, celdas, valores, marcaEjemplo } of filas) {
+    if (esFilaEjemplo(fila, celdas.codigo.texto, marcaEjemplo)) {
       plan.excluidas.push({ fila, regla: "ejemplo" });
       continue;
     }

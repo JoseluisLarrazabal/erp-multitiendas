@@ -21,7 +21,7 @@ export const ENCABEZADO = [
   "Ubicacion",
 ];
 
-export type Valor = string | number | null;
+export type Valor = string | number | null | { formula: string; result: number };
 
 /** Fila de la planilla con el mismo orden de columnas que la real. Todo inventado. */
 export const filaProducto = (p: {
@@ -33,6 +33,8 @@ export const filaProducto = (p: {
   categoria?: Valor;
   stock?: Valor;
   ubicacion?: Valor;
+  costo?: Valor;
+  contado?: Valor;
 }): Valor[] => [
   p.codigo ?? null,
   null,
@@ -42,8 +44,8 @@ export const filaProducto = (p: {
   p.modelo ?? null,
   p.categoria ?? null,
   null,
-  null,
-  null,
+  p.costo ?? null,
+  p.contado ?? null,
   null,
   null,
   p.stock ?? null,

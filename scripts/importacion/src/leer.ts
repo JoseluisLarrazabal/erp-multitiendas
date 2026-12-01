@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { sinAcentos } from "./reglas.ts";
 
 // Una celda leída: siempre texto, más si la celda guardaba un número (el cero inicial ya se perdió).
 export type Celda = { texto: string; esNumero: boolean };
@@ -15,12 +16,24 @@ export const CAMPOS = [
 ] as const;
 export type Campo = (typeof CAMPOS)[number];
 
+// Columnas de precio de la planilla nueva: opcionales, una planilla vieja sin ellas se lee igual.
+export const CAMPOS_PRECIO = ["costo", "contado"] as const;
+export type CampoPrecio = (typeof CAMPOS_PRECIO)[number];
+const ENCABEZADOS_PRECIO: Record<CampoPrecio, string> = {
+  costo: "precio costo (bs)",
+  contado: "precio contado (bs)",
+};
+
 export type FilaCruda = {
   /** Número de fila como en Sheets (la 1 es el encabezado). */
   fila: number;
   celdas: Record<Campo, Celda>;
+  /** Ausente (o celdas vacías) si la planilla no trae las columnas de precio. */
+  precios?: Record<CampoPrecio, Celda>;
   /** Celdas con valor en toda la fila, de cualquier columna: detecta la fila suelta. */
   valores: number;
+  /** Alguna celda de la fila (de cualquier columna) contiene "ejemplo", sin distinguir mayúsculas ni acentos. */
+  marcaEjemplo: boolean;
 };
 
 const ENCABEZADOS: Record<Campo, string[]> = {
@@ -48,8 +61,11 @@ function aCelda(celda: ExcelJS.Cell): Celda {
   return { texto: celda.text ?? "", esNumero: false };
 }
 
+export const leerProductos = async (ruta: string): Promise<FilaCruda[]> => (await leerPlanilla(ruta)).filas;
+
 // Lectura en streaming: las 292 fotos embebidas no se cargan en memoria.
-export async function leerProductos(ruta: string): Promise<FilaCruda[]> {
+// `columnasPrecio`: las de precio que trae el encabezado (una planilla vieja no trae ninguna).
+export async function leerPlanilla(ruta: string): Promise<{ filas: FilaCruda[]; columnasPrecio: CampoPrecio[] }> {
   const lector = new ExcelJS.stream.xlsx.WorkbookReader(ruta, {
     sharedStrings: "cache",
     styles: "cache",
@@ -59,6 +75,7 @@ export async function leerProductos(ruta: string): Promise<FilaCruda[]> {
   });
   const filas: FilaCruda[] = [];
   let columnas: Record<Campo, number> | null = null;
+  const columnasPrecio: Partial<Record<CampoPrecio, number>> = {};
   let encontrada = false;
 
   // Hay que recorrer TODAS las hojas hasta el final, y consumir las ajenas: exceljs bufferea cada hoja en un archivo
@@ -87,21 +104,40 @@ export async function leerProductos(ruta: string): Promise<FilaCruda[]> {
         }
         if (faltan.length > 0)
           throw new Error(`Faltan columnas en Productos: ${faltan.join(", ")}`);
+        for (const campo of CAMPOS_PRECIO) {
+          const posicion = (fila.values as unknown[]).findIndex(
+            (v, i) =>
+              i > 0 &&
+              typeof v === "string" &&
+              v.trim().replace(/\s+/g, " ").toLowerCase() === ENCABEZADOS_PRECIO[campo],
+          );
+          if (posicion > 0) columnasPrecio[campo] = posicion;
+        }
         columnas = encontrado as Record<Campo, number>;
         continue;
       }
       if (!columnas) throw new Error("La hoja Productos no tiene encabezado en la fila 1");
       let valores = 0;
+      let marcaEjemplo = false;
       fila.eachCell({ includeEmpty: false }, (c) => {
-        if (aCelda(c).texto.trim() !== "") valores++;
+        const texto = aCelda(c).texto;
+        if (texto.trim() !== "") valores++;
+        if (sinAcentos(texto).includes("ejemplo")) marcaEjemplo = true;
       });
       if (valores === 0) continue;
       const celdas = Object.fromEntries(
         CAMPOS.map((campo) => [campo, aCelda(fila.getCell(columnas![campo]))]),
       ) as Record<Campo, Celda>;
-      filas.push({ fila: fila.number, celdas, valores });
+      const vacia: Celda = { texto: "", esNumero: false };
+      const precios = Object.fromEntries(
+        CAMPOS_PRECIO.map((campo) => {
+          const columna = columnasPrecio[campo];
+          return [campo, columna ? aCelda(fila.getCell(columna)) : vacia];
+        }),
+      ) as Record<CampoPrecio, Celda>;
+      filas.push({ fila: fila.number, celdas, precios, valores, marcaEjemplo });
     }
   }
   if (!encontrada) throw new Error(`No existe la hoja ${HOJA_PRODUCTOS}`);
-  return filas;
+  return { filas, columnasPrecio: CAMPOS_PRECIO.filter((c) => columnasPrecio[c] !== undefined) };
 }

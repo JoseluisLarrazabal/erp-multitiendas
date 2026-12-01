@@ -19,6 +19,7 @@ const fila = (n: number, stock: string): FilaCruda => ({
     ),
   ) as Record<Campo, Celda>,
   valores: 3,
+  marcaEjemplo: false,
 });
 const plan = construirPlan([fila(4, "5"), fila(5, "x")]);
 const estado = (importadoTotal: number): EstadoBase => ({

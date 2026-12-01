@@ -12,6 +12,51 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
+- **Plan activo (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
+  ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado al 2026-12-01, 17:10:
+  - **Planilla Lider (bajada el 2026-12-01 sin login, con los links de abajo):**
+    - 591 filas de datos y 589 aceptadas; las filas 2 y 3 ahora son productos reales.
+    - Todas tienen foto: 589 asociadas. Producción tiene 292.
+    - Precio de costo en 548 filas y contado en 548 (fórmula costo + 25 %, salvo 4 filas tipeadas).
+    - 2 filas sin código.
+    - Stock fuente: 2.697 unidades. La primera importación cargó 2.633.
+    - Lavandería y frial siguen solo con las filas de ejemplo.
+    - Copia durable: `~/.cache/erp-recupera/precios/lider-2026-12-01.xlsx` (datos del cliente, fuera del repo).
+  - **PR #123 (foto ampliable):** gates hechos (`/code-review` con 2 detalles menores aplicados, revisión manual de
+    ponytail y `web-design-guidelines`). Falta el CI verde y **la confirmación del CTO para mergear** (no hay
+    branch protection).
+  - **PR #124 (`pnpm precios` e `importar --solo-fotos`):**
+    - Gates hechos: `/code-review` (8 hallazgos aplicados), revisión Opus (apto con condiciones, aplicadas) y
+      `/security-review` sin hallazgos.
+    - `--solo-fotos` existe porque la primera importación no registró `inicial` para productos con stock 0: volver a
+      importar completo sumaría stock.
+  - **PR #125 (`chore(deps)`):** `pnpm audit` de `web/` fallaba (1 crítica en cross-spawn). Va a `next` 16.4.6 con
+    overrides; los de glob y minimatch suben de versión mayor (no hay parche menor). Mergear antes que #124.
+  - **CI del 2026-12-01:** los tres PRs se cancelaron por timeout. `playwright install --with-deps` tardó unos 30
+    minutos bajando paquetes de apt (mirror de Ubuntu lento). Es infraestructura, no los cambios. Se relanzaron.
+  - **Corridas en producción (las hace el CTO):** `bash ~/.cache/erp-recupera/precios/correr.sh <modo>`. Toma la URL
+    y la clave anon del bundle público, pide la contraseña del dueño (o la service_role en el modo `fotos`) sin eco
+    y deja los reportes en `~/.cache/erp-recupera/precios/`.
+    1. `precios-seco`. Para seguir, el reporte tiene que dar en 0: `conPrecioPrevio`, `conCostoPrevio`,
+       `fallidas` e `ilegibles`. Además hay que revisar `nombreDistinto` y `stock.diferencias`, y el CTO decide
+       si se cargan las 4 filas `contadoNoEs125`.
+    2. `fotos-seco` (ya corrido: 589 asociadas, conciliación OK). Después `fotos`.
+    3. `precios-escribir`. Después otro `precios-seco`, que tiene que dar 0 a cargar.
+  - **Reportes verificado en producción (2026-12-01, Playwright, sesión del CTO).**
+    - Cierre de Caja 1 en Multitienda Lider: abrió el 13/11 19:21 y cerró el 01/12 16:54. Inicial y esperado
+      Bs 100, contado Bs 350, diferencia Bs 250, sin ventas. "Reportes → Caja" (13/11 a 01/12) da lo mismo que
+      "Cajas".
+    - Con "Hoy" sale vacío porque "Caja" cuenta por el día de apertura (regla del manual §11). Explicarlo en la
+      capacitación: una caja abierta varios días no sale en "Hoy".
+    - El CTO vio "Más vendidos" solo en un navegador: en el otro tenía activo Frial Lider, que no tiene ese reporte.
+      No es un error.
+  - **Artefacto de capacitación (privado, cuenta actual):** https://claude.ai/artifact/GZWSAwpZvnzFudH1dFUh55
+    - 14 módulos por negocio (tienda y lavandería), 51 preguntas y capturas del manual. Fuente:
+      `docs/manual/*.md` y `docs/capacitacion.md`.
+    - Visto en oscuro a 390 px.
+    - Las capturas del manual pueden ser anteriores al rediseño (#109).
+    - El CTO decide si lo comparte.
+
 - **Demo para el cliente (2026-11-13, pedido del CTO): entorno local y presentación, listos.** Nada de esto toca
   producción ni el repo.
   - Entorno: `~/.cache/erp-recupera/demo/` (`LEEME.md` con cuentas, guion de 12 a 15 minutos y advertencias).

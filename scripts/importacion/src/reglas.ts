@@ -4,7 +4,12 @@ import type { Celda } from "./leer.ts";
 export type Ubicacion = "Tienda" | "Depósito";
 
 export const FILAS_EJEMPLO = [2, 3];
-export const esFilaEjemplo = (fila: number): boolean => FILAS_EJEMPLO.includes(fila);
+/**
+ * Las filas 2 y 3 son ejemplo si su código está vacío o empieza con "REF-", o si alguna celda de la fila dice "ejemplo"
+ * (`marcaEjemplo`, p. ej. "EJEMPLO — borrar" en observaciones): con un código real y sin marca son productos.
+ */
+export const esFilaEjemplo = (fila: number, codigo: string, marcaEjemplo = false): boolean =>
+  FILAS_EJEMPLO.includes(fila) && (marcaEjemplo || codigo.trim() === "" || /^ref-/i.test(codigo.trim()));
 
 /** Fila con un solo valor suelto (p. ej. un "598" perdido al final). Las vacías ni se leen. */
 export const esFilaSuelta = (valores: number): boolean => valores === 1;

@@ -2,7 +2,7 @@ import fs, { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { leerProductos } from "../src/leer.ts";
+import { leerPlanilla, leerProductos } from "../src/leer.ts";
 import { crearXlsx, filaProducto } from "./xlsx.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "importacion-leer-"));
@@ -24,6 +24,16 @@ describe("leerProductos", () => {
     expect(filas[0]?.celdas.stock).toEqual({ texto: "3", esNumero: true });
     expect(filas[1]?.celdas.barras.esNumero).toBe(true);
     expect(filas[2]?.valores).toBe(1);
+  });
+
+  it("marca la fila con 'ejemplo' en cualquier celda (sin mayúsculas ni acentos) y informa las columnas de precio", async () => {
+    const ruta = join(dir, "e.xlsx");
+    const conNota = filaProducto({ codigo: "RES-LOM", nombre: "Lomo" });
+    conNota[16] = "EJEMPLO — borrar";
+    await crearXlsx(ruta, [conNota, filaProducto({ codigo: "459", nombre: "Real" })]);
+    const { filas, columnasPrecio } = await leerPlanilla(ruta);
+    expect(filas.map((f) => f.marcaEjemplo)).toEqual([true, false]);
+    expect(columnasPrecio).toEqual(["costo", "contado"]);
   });
 
   it("falla si falta una columna", async () => {

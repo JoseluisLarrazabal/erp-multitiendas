@@ -110,6 +110,8 @@ export async function escribirFotos(
   negocioId: string,
   fotos: PlanFotos,
   imagenes: Map<number, Imagen>,
+  /** `--solo-fotos`: un producto que no está en la base se omite (la conciliación lo marca) en vez de abortar. */
+  omitirSinProducto = false,
 ): Promise<ResultadoFotos> {
   const productos = new Map(
     (
@@ -125,6 +127,7 @@ export async function escribirFotos(
   for (const a of fotos.asociadas) {
     const producto = productos.get(a.codigo);
     const imagen = imagenes.get(a.imagen);
+    if (!producto && omitirSinProducto) continue;
     if (!producto || !imagen) throw new Error("Producto o imagen sin resolver");
     if (producto.foto_path) resultado.yaExistian++;
     else pendientes.push({ producto_id: producto.id, foto_path: `${negocioId}/${producto.id}.${a.tipo.ext}`, imagen, tipo: a.tipo });
