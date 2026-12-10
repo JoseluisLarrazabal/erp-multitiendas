@@ -7,14 +7,14 @@ import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { leerTodo, type Cliente } from "./escribir.ts";
-import { leerPlanilla, type CampoPrecio, type FilaCruda } from "./leer.ts";
+import { acotarFilas, leerPlanilla, parsearRecorte, type CampoPrecio, type FilaCruda, type Rango } from "./leer.ts";
 import { esUrlLocal } from "./main.ts";
 import { construirPlan, type Plan } from "./plan.ts";
 import { rutaDentroDeRepo } from "./reporte.ts";
-import { claveCategoria, limpiarTexto, sinAcentos } from "./reglas.ts";
+import { claveCategoria, nombreNormalizado } from "./reglas.ts";
 
 const LOTE = 200;
-const LOTE_COSTOS = 100;
+export const LOTE_COSTOS = 100;
 const MOTIVO = "Carga inicial desde planilla";
 
 // Lógica pura -------------------------------------------------------------------------------------------------------
@@ -53,7 +53,7 @@ export function parsearMonto(texto: string, esNumero = false): number | null {
   return n > 0 ? n : null;
 }
 
-export const nombreNormalizado = (n: string): string => sinAcentos(limpiarTexto(n));
+export { nombreNormalizado };
 // toPrecision(12) absorbe el error de coma flotante de los empates (12.524999999999999 es 12.525 escrito a mano).
 export const redondear = (n: number, d: number): number => Math.round(Number((n * 10 ** d).toPrecision(12))) / 10 ** d;
 
@@ -270,19 +270,28 @@ export type Opciones = {
   cliente: Cliente;
   escribir: boolean;
   rutaReporte: string;
+  /** Solo las filas de este rango de la planilla. */
+  filas?: Rango;
+  /** Con `filas`: mismo recodificado que `importar`. Aquí los códigos nuevos YA deben existir (se cargaron antes): no hay guarda de ocupados. */
+  codigoDesde?: number;
 };
 
-export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rutaReporte }: Opciones) {
+export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rutaReporte, filas: rango, codigoDesde }: Opciones) {
   // Esqueleto primero (0600): si la ruta no es escribible, falla ahora y no tras escribir en la base.
   guardar(rutaReporte, { modo: escribir ? "real" : "seco", negocioId, completo: false });
-  const { filas: crudas, columnasPrecio } = await leerPlanilla(archivo);
+  const leida = await leerPlanilla(archivo);
+  const { columnasPrecio } = leida;
+  const { filas: crudas, mapa } = acotarFilas(leida.filas, { filas: rango, codigoDesde });
   if (columnasPrecio.length === 0)
     throw new Error('La planilla no trae las columnas "Precio costo (Bs)" ni "Precio contado (Bs)" en la hoja Productos');
   const plan = construirPlan(crudas);
   const { filas, ilegibles } = filasConPrecio(crudas, plan);
   const estado = await leerNegocio(cliente, negocioId);
   const p = planificarPrecios(filas, estado, plan);
-  if (estado.productos.length === 0 || (p.filasPlanilla > 0 && p.emparejadas === 0))
+  // En seco con recorte, 0 emparejadas es el caso normal de las filas nuevas (aún sin producto): el reporte lo dice
+  // en sinProductoEnBase (bueno) o nombreDistinto (malo). Si se escribe, 0 emparejadas sí es señal de negocio ajeno.
+  const sinEmparejar = p.filasPlanilla > 0 && p.emparejadas === 0 && !(rango && !escribir);
+  if (estado.productos.length === 0 || sinEmparejar)
     throw new Error("El usuario no ve productos de ese negocio o el negocio es otro: no se escribió nada");
 
   const a: Avance = { cargados: 0, fallidas: [] };
@@ -294,6 +303,7 @@ export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rut
     completo: error === null,
     error,
     columnasPrecio,
+    recodificacion: mapa,
     conteos: {
       filasPlanilla: p.filasPlanilla,
       emparejadas: p.emparejadas,
@@ -326,7 +336,9 @@ export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rut
     },
     stock: p.stock,
     categoriasNuevas: p.categoriasNuevas,
-    codigosEnBaseNoEnPlanilla: p.codigosEnBaseNoEnPlanilla,
+    // Con --filas casi toda la base queda fuera de la planilla recortada: listarlo no dice nada.
+    codigosEnBaseNoEnPlanilla: rango ? [] : p.codigosEnBaseNoEnPlanilla,
+    ...(rango && { notaCodigosEnBase: "no se listan con --filas" }),
   });
 
   // Si la escritura aborta a mitad, el reporte igual queda con lo cargado hasta ahí y el mensaje del error.
@@ -359,7 +371,7 @@ export async function cargarPrecios({ archivo, negocioId, cliente, escribir, rut
 }
 
 // 0600: lista filas del cliente; la CLI exige que la ruta quede fuera de un repo.
-function guardar(ruta: string, reporte: object): void {
+export function guardar(ruta: string, reporte: object): void {
   writeFileSync(ruta, JSON.stringify(reporte, null, 2), { mode: 0o600 });
   chmodSync(ruta, 0o600);
 }
@@ -367,7 +379,7 @@ function guardar(ruta: string, reporte: object): void {
 // CLI ---------------------------------------------------------------------------------------------------------------
 
 // Zod no incluye los valores en sus mensajes: ni la URL ni las claves llegan a la consola. SERVICE_ROLE se ignora.
-const Entorno = z.object({
+export const Entorno = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_ANON_KEY: z.string().min(20),
   ERP_CORREO: z.email(),
@@ -380,6 +392,8 @@ async function cli(): Promise<number> {
       archivo: { type: "string" },
       negocio: { type: "string" },
       reporte: { type: "string" },
+      filas: { type: "string" },
+      "codigo-desde": { type: "string" },
       escribir: { type: "boolean", default: false },
       produccion: { type: "boolean", default: false },
     },
@@ -387,11 +401,18 @@ async function cli(): Promise<number> {
   });
   const negocio = z.guid().safeParse(values.negocio);
   if (!values.archivo || !negocio.success || !values.reporte) {
-    console.error("Uso: node src/precios.ts --archivo <xlsx> --negocio <uuid> --reporte <ruta.json> [--escribir] [--produccion]");
+    console.error("Uso: node src/precios.ts --archivo <xlsx> --negocio <uuid> --reporte <ruta.json> [--filas <desde>-<hasta> [--codigo-desde <n>]] [--escribir] [--produccion]");
     return 1;
   }
   if (rutaDentroDeRepo(values.reporte)) {
     console.error("--reporte queda dentro de un repo git. Indica una ruta fuera del repo");
+    return 1;
+  }
+  let recorte: ReturnType<typeof parsearRecorte>;
+  try {
+    recorte = parsearRecorte(values.filas, values["codigo-desde"]);
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : "opciones inválidas");
     return 1;
   }
   const entorno = Entorno.safeParse(process.env);
@@ -418,6 +439,7 @@ async function cli(): Promise<number> {
     cliente,
     escribir: values.escribir,
     rutaReporte: values.reporte,
+    ...recorte,
   });
   console.log(`Modo: ${r.modo}; columnas de precio: ${r.columnasPrecio.join(", ")}`);
   for (const [k, v] of Object.entries(r.conteos)) console.log(`${k}: ${v}`);

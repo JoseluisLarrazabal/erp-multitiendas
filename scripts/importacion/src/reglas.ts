@@ -22,6 +22,9 @@ export const limpiarMarcaModelo = (texto: string): string => {
   return limpio === "--" ? "" : limpio;
 };
 
+/** Nombre comparable: sin espacios de más, tildes ni mayúsculas. */
+export const nombreNormalizado = (n: string): string => sinAcentos(limpiarTexto(n));
+
 /** Código interno tal cual, como texto (P-05). Solo `trim`: no se reescribe. */
 export const limpiarCodigo = (celda: Celda): string => celda.texto.trim();
 

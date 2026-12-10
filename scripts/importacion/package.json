@@ -10,6 +10,7 @@
   "scripts": {
     "importar": "node src/main.ts",
     "precios": "node src/precios.ts",
+    "unidades": "node src/unidades.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:integracion": "vitest run -c vitest.integracion.config.ts"

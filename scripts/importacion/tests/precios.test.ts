@@ -14,6 +14,7 @@ import {
   type EstadoNegocio,
   type FilaPrecio,
 } from "../src/precios.ts";
+import { crearFalso } from "./falso.ts";
 import { crearXlsx, filaProducto } from "./xlsx.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "importacion-precios-"));
@@ -134,5 +135,48 @@ describe("leer precios de la planilla", () => {
     const { filas, ilegibles } = filasConPrecio(crudas, construirPlan(crudas));
     expect(filas.map((f) => [f.costo, f.contado])).toEqual([[10, 12.5], [null, null]]);
     expect(ilegibles).toEqual([{ fila: 3, codigo: "2", campo: "costo", texto: "abc" }]);
+  });
+});
+
+describe("cargarPrecios en seco con recorte y filas nuevas", () => {
+  const G = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
+  const tablas = (nombre: string) => ({
+    productos: [{ id: G(1), codigo: "T-900", nombre, marca: null, modelo: null }],
+    producto_precios: [],
+    ubicaciones: [],
+    stock: [],
+    categorias: [],
+  });
+  const planilla = async (nombre: string) => {
+    const ruta = join(dir, `${nombre}.xlsx`);
+    await crearXlsx(ruta, [
+      filaProducto({ codigo: "T-001", nombre: "Uno", stock: 1, costo: 1, contado: 2 }),
+      filaProducto({ codigo: "T-002", nombre: "Dos", stock: 1, costo: 1, contado: 2 }),
+    ]);
+    return ruta;
+  };
+  const opciones = { negocioId: "n", escribir: false, filas: { desde: 2, hasta: 3 }, codigoDesde: 800 };
+
+  it("todas sin producto en la base (lo esperado): no lanza y lo cuenta como sinProductoEnBase", async () => {
+    const { cliente } = crearFalso(tablas("Otro"), () => undefined);
+    const r = await cargarPrecios({ ...opciones, archivo: await planilla("a"), cliente, rutaReporte: join(dir, "a.json") });
+    expect(r.conteos).toMatchObject({ filasPlanilla: 2, emparejadas: 0, sinProductoEnBase: 2, nombreDistinto: 0 });
+    expect(r.recodificacion.map((m) => m.nuevo)).toEqual(["800", "801"]);
+  });
+
+  it("códigos ocupados por otro nombre: se distingue como nombreDistinto (malo)", async () => {
+    const f = crearFalso({ ...tablas("Otro"), productos: [
+      { id: G(1), codigo: "800", nombre: "Ajeno", marca: null, modelo: null },
+      { id: G(2), codigo: "801", nombre: "Ajeno 2", marca: null, modelo: null },
+    ] }, () => undefined);
+    const r = await cargarPrecios({ ...opciones, archivo: await planilla("b"), cliente: f.cliente, rutaReporte: join(dir, "b.json") });
+    expect(r.conteos).toMatchObject({ emparejadas: 0, sinProductoEnBase: 0, nombreDistinto: 2 });
+  });
+
+  it("escribiendo, 0 emparejadas sigue siendo error; sin productos visibles también", async () => {
+    const { cliente } = crearFalso(tablas("Otro"), () => undefined);
+    await expect(cargarPrecios({ ...opciones, escribir: true, archivo: await planilla("c"), cliente, rutaReporte: join(dir, "c.json") })).rejects.toThrow(/no ve productos/);
+    const vacio = crearFalso({ ...tablas("x"), productos: [] }, () => undefined);
+    await expect(cargarPrecios({ ...opciones, archivo: await planilla("d"), cliente: vacio.cliente, rutaReporte: join(dir, "d.json") })).rejects.toThrow(/no ve productos/);
   });
 });

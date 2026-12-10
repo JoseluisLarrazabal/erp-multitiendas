@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Plan, Producto } from "./plan.ts";
-import { claveCategoria } from "./reglas.ts";
+import { claveCategoria, nombreNormalizado } from "./reglas.ts";
 
 export type Cliente = SupabaseClient;
 
@@ -22,6 +22,70 @@ export async function leerTodo<T>(
     filas.push(...pagina);
     if (pagina.length < PAGINA) return filas;
   }
+}
+
+/** Productos del negocio que ya tienen alguno de estos códigos (activos o no): código → id y nombre. */
+export async function productosPorCodigo(
+  cliente: Cliente,
+  negocioId: string,
+  codigos: string[],
+): Promise<Map<string, { id: string; nombre: string }>> {
+  const r = new Map<string, { id: string; nombre: string }>();
+  for (let i = 0; i < codigos.length; i += LOTE) {
+    const { data, error } = await cliente
+      .from("productos")
+      .select("id, codigo, nombre")
+      .eq("negocio_id", negocioId)
+      .in("codigo", codigos.slice(i, i + LOTE));
+    if (error) throw new Error(error.message);
+    for (const f of z.array(z.object({ id: z.guid(), codigo: z.string(), nombre: z.string() })).parse(data))
+      r.set(f.codigo, { id: f.id, nombre: f.nombre });
+  }
+  return r;
+}
+
+/** Ids (de estos) que ya tienen un movimiento `inicial`: `registrar_stock_inicial` los omite. */
+export async function idsConInicial(cliente: Cliente, negocioId: string, ids: string[]): Promise<Set<string>> {
+  const r = new Set<string>();
+  for (let i = 0; i < ids.length; i += LOTE) {
+    const filas = await leerTodo(
+      (d, h) =>
+        cliente
+          .from("movimientos_inventario")
+          .select("producto_id")
+          .eq("negocio_id", negocioId)
+          .eq("tipo", "inicial")
+          .in("producto_id", ids.slice(i, i + LOTE))
+          .order("id")
+          .range(d, h),
+      z.object({ producto_id: z.guid() }),
+    );
+    for (const f of filas) r.add(f.producto_id);
+  }
+  return r;
+}
+
+/**
+ * Guarda de una importación acotada (`--filas`). Un código que ya existe con OTRO nombre es de un producto ajeno: se
+ * le saltaría la fila pero se le sumaría stock y foto. Con el mismo nombre es un reintento propio, que solo es seguro
+ * si el producto ya tiene `inicial` (si no, `registrar_stock_inicial` le sumaría el stock de la planilla).
+ */
+export function evaluarGuarda(
+  aceptadas: { codigo: string; nombre: string; stock: number }[],
+  existentes: ReadonlyMap<string, { id: string; nombre: string }>,
+  conInicial: ReadonlySet<string>,
+  /** Con --solo-fotos no se escribe stock: solo importan los códigos ajenos. */
+  soloFotos = false,
+): { ajenos: string[]; sinInicial: string[] } {
+  const ajenos: string[] = [];
+  const sinInicial: string[] = [];
+  for (const p of aceptadas) {
+    const e = existentes.get(p.codigo);
+    if (!e) continue;
+    if (nombreNormalizado(e.nombre) !== nombreNormalizado(p.nombre)) ajenos.push(p.codigo);
+    else if (!soloFotos && p.stock > 0 && !conInicial.has(e.id)) sinInicial.push(p.codigo);
+  }
+  return { ajenos, sinInicial };
 }
 
 async function insertarEnLotes<T extends object, R>(
