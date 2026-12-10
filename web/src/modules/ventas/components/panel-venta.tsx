@@ -51,8 +51,7 @@ export function PanelVenta({
   bloqueado: boolean;
   descuento: {
     modo: "bs" | "pct";
-    bsTexto: string;
-    pctTexto: string;
+    texto: string;
     alCambiarModo: (m: "bs" | "pct") => void;
     alCambiarTexto: (texto: string) => void;
   };
@@ -203,7 +202,7 @@ export function PanelVenta({
               inputMode="decimal"
               placeholder={descuento.modo === "bs" ? "0,00" : "0"}
               className="cifra h-11 min-w-0 flex-1 text-right"
-              value={descuento.modo === "bs" ? descuento.bsTexto : descuento.pctTexto}
+              value={descuento.texto}
               disabled={bloqueado}
               aria-invalid={errorEnCampo ? true : undefined}
               aria-describedby={errorEnCampo ? "error-descuento" : undefined}

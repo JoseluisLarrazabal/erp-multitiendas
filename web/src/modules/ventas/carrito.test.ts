@@ -94,9 +94,8 @@ describe("carrito", () => {
     );
     expect(resumirCarrito(c, "abc", con).error).toBe("Descuento general inválido.");
   });
-  it("sinDescuentos borra los descuentos de línea y conserva el estado si no hay ninguno", () => {
+  it("sinDescuentos borra los descuentos de línea", () => {
     const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
-    expect(reducirCarrito(c, { tipo: "sinDescuentos" })).toBe(c);
     const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });
     expect(reducirCarrito(d, { tipo: "sinDescuentos" })[0]?.descuentoTexto).toBe("");
   });
@@ -106,6 +105,15 @@ describe("carrito", () => {
     expect(resumirCarrito(c, "?", con, "pct").errorDescuento).toBe(true);
     expect(resumirCarrito(c, "30", con).errorDescuento).toBe(true); // supera el tope
     expect(resumirCarrito(c, "1", con).errorDescuento).toBeFalsy();
+    // Tope superado solo por el descuento de una línea: el campo general no es el culpable.
+    const linea = reducirCarrito(c, {
+      tipo: "cambiar",
+      id: "l1",
+      cambios: { descuentoTexto: "20" },
+    });
+    const r = resumirCarrito(linea, "", con);
+    expect(r.error).toMatch(/tope/);
+    expect(r.errorDescuento).toBe(false);
     const mala = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { cantidadTexto: "x" } });
     expect(resumirCarrito(mala, "?", con).errorDescuento).toBe(false);
   });

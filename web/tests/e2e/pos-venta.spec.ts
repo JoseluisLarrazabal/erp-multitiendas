@@ -1273,6 +1273,42 @@ test.describe("descuento general en %", () => {
       await fijarTope(original);
     }
   });
+
+  test("si el tope baja a 0 con el descuento escrito, el descuento se borra y el cobro no queda bloqueado", async ({
+    page,
+    context,
+  }) => {
+    const original = Number(
+      (
+        (await apiComo("dueno", `negocios?select=tope_descuento&id=eq.${tienda}`)).json as {
+          tope_descuento: number;
+        }[]
+      )[0]!.tope_descuento,
+    );
+    const fijarTope = (p_tope: number) =>
+      apiComo("dueno", "rpc/fijar_tope_descuento", {
+        metodo: "POST",
+        cuerpo: { p_negocio_id: tienda, p_tope },
+      });
+    try {
+      await fijarTope(20);
+      const a = await crearProductoConPrecio({ contado: 50, stock: 5 });
+      await abrirCajaPorUI(page, "0");
+      await agregarPorCodigo(page, a.codigo);
+      await page.getByLabel("Descuento general (Bs)").fill("5");
+      await expect(page.getByTestId("total")).toHaveText("Bs 45,00");
+      // El tope cambia en el servidor y el POS lo relee al volver la red.
+      await context.setOffline(true);
+      await fijarTope(0);
+      await context.setOffline(false);
+      await volverLaRed(page);
+      await expect(page.getByTestId("total")).toHaveText("Bs 50,00", { timeout: 15_000 });
+      await expect(page.getByLabel("Descuento general (Bs)")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^Cobrar/ }).first()).toBeEnabled();
+    } finally {
+      await fijarTope(original);
+    }
+  });
 });
 
 // E2E-08 (RF-CAT-03, RNF-01): lector simulado por teclado con 2.000 productos activos y búsqueda bajo 200 ms.

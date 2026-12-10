@@ -37,7 +37,7 @@ export type AccionCarrito =
   | { tipo: "cambiar"; id: string; cambios: Partial<Omit<Linea, "id" | "producto">> }
   | { tipo: "lista"; id: string; lista: Lista }
   | { tipo: "reemplazar"; productos: ReadonlyMap<string, ProductoPos> }
-  // Sin permiso o tope para descontar: borra los descuentos de línea (devuelve el mismo estado si no hay ninguno).
+  // Sin permiso o tope para descontar: borra los descuentos de línea (el llamador comprueba antes que haya alguno: en render, un estado nuevo cada vez sería un bucle).
   | { tipo: "sinDescuentos" }
   | { tipo: "vaciar" };
 
@@ -142,9 +142,7 @@ export function reducirCarrito(estado: readonly Linea[], accion: AccionCarrito):
         ];
       });
     case "sinDescuentos":
-      return estado.some((l) => l.descuentoTexto !== "")
-        ? estado.map((l) => (l.descuentoTexto === "" ? l : { ...l, descuentoTexto: "" }))
-        : (estado as Linea[]);
+      return estado.map((l) => ({ ...l, descuentoTexto: "" }));
     case "vaciar":
       return [];
   }
@@ -236,7 +234,7 @@ export function resumirCarrito(
   let errorDescuento = false;
   if (!error && totales.excedeTope) {
     error = `El descuento supera el tope de ${permisos.tope} %.`;
-    errorDescuento = true;
+    errorDescuento = descuentoVenta > 0; // el exceso puede venir de una línea
   }
   if (!error && totales.sumaLineas - descuentoVenta <= 0) {
     error = "El total debe ser mayor a cero.";
