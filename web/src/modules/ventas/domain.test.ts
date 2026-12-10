@@ -6,6 +6,8 @@ import {
   calcularTotales,
   crearIndice,
   descontarStock,
+  descuentoDesdePorcentaje,
+  repartirDescuento,
   formatearCantidad,
   formatearNumero,
   motivoNoVendible,
@@ -278,5 +280,57 @@ describe("descontarStock", () => {
   it("deja negativo el stock agotado (RN-04)", () => {
     const r = descontarStock([p("a", 1, 0)], "u1", [{ producto_id: "a", cantidad: 3 }]);
     expect(r[0]?.stockPorUbicacion.u1).toBe(-2);
+  });
+});
+
+describe("descuentoDesdePorcentaje", () => {
+  it("redondea hacia abajo: escribir el tope exacto no lo excede", () => {
+    expect(descuentoDesdePorcentaje(12345, 1000)).toBe(1234); // 10 % de 123,45 = 12,345 -> 12,34
+    expect(descuentoDesdePorcentaje(10109, 1000)).toBe(1010); // 10,109 -> 10,10
+    expect(descuentoDesdePorcentaje(10000, 1050)).toBe(1050); // 10,5 %
+    expect(descuentoDesdePorcentaje(999, 50)).toBe(4); // 0,04995
+    expect(descuentoDesdePorcentaje(5000, 0)).toBe(0);
+    expect(descuentoDesdePorcentaje(5000, 10000)).toBe(5000);
+  });
+  it("con el % igual al tope el descuento no excede tope * base", () => {
+    for (const suma of [12345, 10109, 999, 1, 77777]) {
+      const d = descuentoDesdePorcentaje(suma, 1000);
+      expect(d * 10000).toBeLessThanOrEqual(suma * 1000);
+    }
+  });
+});
+
+const L = (productoId: string, importe: number) => ({ productoId, importe });
+
+describe("repartirDescuento (replica registrar_venta)", () => {
+  it("acumulado redondeado con 3 importes distintos (ids ya en orden)", () => {
+    // acum 333 -> 4,995 = 5; acum 833 -> 12,495 = 12; acum 1000 -> 15
+    expect(repartirDescuento([L("a", 333), L("b", 500), L("c", 167)], 15)).toEqual([5, 7, 3]);
+    // 100 * 1000/6000 = 16,67 -> 17; 100 * 3000/6000 = 50; 100
+    expect(repartirDescuento([L("a", 1000), L("b", 2000), L("c", 3000)], 100)).toEqual([
+      17, 33, 50,
+    ]);
+  });
+  it("el .5 exacto sube y la última línea absorbe el resto", () => {
+    expect(repartirDescuento([L("a", 1), L("b", 1)], 1)).toEqual([1, 0]);
+  });
+  it("el orden es el del servidor (producto_id), no el del carrito", () => {
+    // Carrito [b, a]; servidor recorre a y luego b: el centavo va a "a" aunque esté segunda.
+    expect(repartirDescuento([L("b", 1000), L("a", 1000)], 1)).toEqual([0, 1]);
+    // Tres iguales, 10 centavos: en orden de id los repartos son 3, 4, 3 (la del medio por id lleva el 4).
+    expect(repartirDescuento([L("c", 1000), L("a", 1000), L("b", 1000)], 10)).toEqual([3, 3, 4]);
+    // Mayúsculas y minúsculas comparan igual (uuid se ordena por su valor).
+    expect(repartirDescuento([L("B", 1000), L("a", 1000)], 1)).toEqual([0, 1]);
+  });
+  it("mismo producto en dos líneas: desempate por posición", () => {
+    expect(repartirDescuento([L("a", 1000), L("a", 1000)], 1)).toEqual([1, 0]);
+  });
+  it("una línea de importe 0 no recibe descuento", () => {
+    expect(repartirDescuento([L("a", 0), L("b", 1000), L("c", 500)], 150)).toEqual([0, 100, 50]);
+  });
+  it("suma exacta y sin descuento devuelve ceros", () => {
+    const partes = repartirDescuento([L("d", 1999), L("a", 3501), L("c", 777), L("b", 4)], 1234);
+    expect(partes.reduce((x, y) => x + y, 0)).toBe(1234);
+    expect(repartirDescuento([L("a", 100), L("b", 200)], 0)).toEqual([0, 0]);
   });
 });

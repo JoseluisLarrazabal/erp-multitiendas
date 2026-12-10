@@ -226,8 +226,7 @@ export function VentaEnCurso({
           alCambiarCliente={v.setCliente}
           despachar={v.despachar}
           bloqueado={v.bloqueado}
-          descuentoTexto={v.descuentoVentaTexto}
-          alCambiarDescuento={v.setDescuentoVentaTexto}
+          descuento={v.descuento}
           motivoBloqueo={v.motivoBloqueo}
           puedeCobrar={v.puedeCobrar}
           abrirCobro={v.abrirCobro}

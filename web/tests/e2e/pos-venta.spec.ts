@@ -18,7 +18,8 @@ import {
   venderApi,
   ventasDeLaCaja,
 } from "./pos-helpers";
-import { MAX_NUMERO_DUPLICADO } from "../../src/modules/ventas/domain";
+import { MAX_NUMERO_DUPLICADO, repartirDescuento } from "../../src/modules/ventas/domain";
+import { formatearBs } from "../../src/lib/format/moneda";
 
 // E2E-04 y E2E-08 comparten archivo a propósito: el equipo C1 y su caja son únicos, y los archivos corren en paralelo.
 // Sesión guardada del vendedor (rol sin `descontar`, con `vender` y `caja`). Un solo equipo (C1) y una sola caja:
@@ -183,7 +184,7 @@ test("sin permiso de descuento el POS lo indica y no deja bajar del mínimo", as
   await page.keyboard.type(a.codigo);
   await page.keyboard.press("Enter");
   await expect(page.getByText(/Sin permiso de descuento/)).toBeVisible();
-  await expect(page.getByLabel(`Descuento de ${a.nombre}`)).toHaveCount(0);
+  await expect(page.getByLabel(`Descuento de este producto: ${a.nombre}`)).toHaveCount(0);
   // Entre el piso y la lista no pide permiso.
   await page.getByLabel(`Precio de ${a.nombre}`).fill("90");
   await expect(page.getByTestId("total")).toHaveText("Bs 90,00");
@@ -1129,6 +1130,148 @@ test.describe("re-chequeo de fondo con varios negocios", () => {
     }, NEGOCIOS.lavanderia.id);
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("list", { name: "Carrito" }).getByRole("listitem")).toHaveCount(1);
+  });
+});
+
+test.describe("descuento general en %", () => {
+  test.use({ storageState: rutaAuth("dueno") });
+  test("10 % con 3 productos: el carrito muestra el reparto y coincide con venta_items.descuento_venta", async ({
+    page,
+  }) => {
+    const leerTope = async () => {
+      const r = await apiComo("dueno", `negocios?select=tope_descuento&id=eq.${tienda}`);
+      return Number((r.json as { tope_descuento: number }[])[0]!.tope_descuento);
+    };
+    const original = await leerTope();
+    const fijarTope = (p_tope: number) =>
+      apiComo("dueno", "rpc/fijar_tope_descuento", {
+        metodo: "POST",
+        cuerpo: { p_negocio_id: tienda, p_tope },
+      });
+    try {
+      await fijarTope(20);
+      const a = await crearProductoConPrecio({ contado: 33.33, stock: 5 });
+      const b = await crearProductoConPrecio({ contado: 47.77, stock: 5 });
+      const c = await crearProductoConPrecio({ contado: 19.99, stock: 5 });
+      await abrirCajaPorUI(page, "0");
+      for (const p of [a, b, c]) {
+        await agregarPorCodigo(page, p.codigo);
+        await expect(page.getByLabel(`Cantidad de ${p.nombre}`)).toBeVisible();
+      }
+      await expect(page.getByTestId("total")).toHaveText("Bs 101,09");
+
+      await page.getByRole("button", { name: "%", exact: true }).click();
+      await page.getByLabel("Descuento general (%)").fill("10");
+      // 10 % de 101,09 = 10,109 -> 10,10 (hacia abajo). El servidor reparte en orden de producto_id.
+      await expect(page.getByTestId("total")).toHaveText("Bs 90,99");
+      await expect(
+        page.locator("p").filter({ hasText: /^Descuento general\s*−Bs 10,10$/ }),
+      ).toBeVisible();
+      const importes: Record<string, number> = {
+        [a.id]: 3333,
+        [b.id]: 4777,
+        [c.id]: 1999,
+      };
+      const porId = [a, b, c].sort((x, y) => (x.id < y.id ? -1 : 1));
+      const esperado = repartirDescuento(
+        porId.map((p) => ({ productoId: p.id, importe: importes[p.id]! })),
+        1010,
+      );
+      // Mostrado en el carrito por producto.
+      for (const [k, p] of porId.entries()) {
+        const fila = page.getByRole("list", { name: "Carrito" }).getByRole("listitem").filter({
+          hasText: p.nombre,
+        });
+        await expect(
+          fila.getByText(`Desc. general −${formatearBs(esperado[k]! / 100)}`),
+        ).toBeVisible();
+      }
+
+      await confirmarVenta(page);
+      await expect(page.getByRole("article", { name: /Nota de venta/ })).toBeVisible();
+
+      const cajaId = await sesionAbierta(equipoId);
+      const ventas = await apiComo(
+        "dueno",
+        `ventas?select=id,total,descuento&caja_sesion_id=eq.${cajaId}`,
+      );
+      const fila = (ventas.json as { id: string; total: number; descuento: number }[])[0]!;
+      expect(fila).toMatchObject({ total: 90.99, descuento: 10.1 });
+      const items = await apiComo(
+        "dueno",
+        `venta_items?select=producto_id,descuento_venta&venta_id=eq.${fila.id}`,
+      );
+      const enBase = Object.fromEntries(
+        (items.json as { producto_id: string; descuento_venta: number }[]).map((i) => [
+          i.producto_id,
+          Math.round(i.descuento_venta * 100),
+        ]),
+      );
+      expect(porId.map((p) => enBase[p.id])).toEqual(esperado);
+      expect(esperado.reduce((x, y) => x + y, 0)).toBe(1010);
+    } finally {
+      await fijarTope(original);
+    }
+  });
+
+  test("el centavo de redondeo cae según el orden del servidor (producto_id), no el del carrito", async ({
+    page,
+  }) => {
+    const original = Number(
+      (
+        (await apiComo("dueno", `negocios?select=tope_descuento&id=eq.${tienda}`)).json as {
+          tope_descuento: number;
+        }[]
+      )[0]!.tope_descuento,
+    );
+    const fijarTope = (p_tope: number) =>
+      apiComo("dueno", "rpc/fijar_tope_descuento", {
+        metodo: "POST",
+        cuerpo: { p_negocio_id: tienda, p_tope },
+      });
+    try {
+      await fijarTope(20);
+      const ps = [
+        await crearProductoConPrecio({ contado: 10, stock: 5 }),
+        await crearProductoConPrecio({ contado: 10, stock: 5 }),
+        await crearProductoConPrecio({ contado: 10, stock: 5 }),
+      ].sort((x, y) => (x.id < y.id ? -1 : 1));
+      // 0,10 sobre 3 x 10,00: por id los repartos son 0,03 / 0,04 / 0,03. En el carrito la de id medio va primera,
+      // así que repartir en orden de carrito pondría el 0,04 en otro producto.
+      const carritoEn = [ps[1]!, ps[0]!, ps[2]!];
+      await abrirCajaPorUI(page, "0");
+      for (const p of carritoEn) {
+        await agregarPorCodigo(page, p.codigo);
+        await expect(page.getByLabel(`Cantidad de ${p.nombre}`)).toBeVisible();
+      }
+      await page.getByLabel("Descuento general (Bs)").fill("0,10");
+      await expect(page.getByTestId("total")).toHaveText("Bs 29,90");
+      const esperado = { [ps[0]!.id]: 3, [ps[1]!.id]: 4, [ps[2]!.id]: 3 };
+      for (const p of ps) {
+        const fila = page.getByRole("list", { name: "Carrito" }).getByRole("listitem").filter({
+          hasText: p.nombre,
+        });
+        await expect(fila.getByText(`Desc. general −Bs 0,0${esperado[p.id]}`)).toBeVisible();
+      }
+      await confirmarVenta(page);
+      await expect(page.getByRole("article", { name: /Nota de venta/ })).toBeVisible();
+      const cajaId = await sesionAbierta(equipoId);
+      const ventas = await apiComo("dueno", `ventas?select=id&caja_sesion_id=eq.${cajaId}`);
+      const ventaId = (ventas.json as { id: string }[])[0]!.id;
+      const items = await apiComo(
+        "dueno",
+        `venta_items?select=producto_id,descuento_venta&venta_id=eq.${ventaId}`,
+      );
+      const enBase = Object.fromEntries(
+        (items.json as { producto_id: string; descuento_venta: number }[]).map((i) => [
+          i.producto_id,
+          Math.round(i.descuento_venta * 100),
+        ]),
+      );
+      expect(enBase).toEqual(esperado);
+    } finally {
+      await fijarTope(original);
+    }
   });
 });
 

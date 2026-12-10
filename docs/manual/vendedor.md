@@ -400,7 +400,7 @@ no dé el recibo por válido hasta saber qué pasó: use "Descartar y verificar"
 | "Este equipo ya tiene una caja abierta." | No abrir otra. Seguir vendiendo con la caja abierta. |
 | "No hay efectivo suficiente en la caja para esa operación." | El gasto, retiro o devolución de anticipo es mayor al efectivo disponible. Registrar un monto menor o avisar al encargado. |
 | "Un producto del carrito ya no tiene precio en esa lista (contado o crédito)." | Quitar el producto o cambiar de lista. Avisar al encargado para que cargue el precio. |
-| "El descuento supera el tope permitido." | Bajar el descuento. Avisar al encargado. |
+| "El descuento supera el tope de N %." | Bajar el descuento. Avisar al encargado. |
 | "El número de nota ya existe." | Reintentar. Si se repite, avisar al encargado. |
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | Usar "Elegir" y buscar al cliente por su CI o NIT. |
 | "No hay stock suficiente para reservar esa cantidad en este equipo." | Reservar una cantidad menor. |

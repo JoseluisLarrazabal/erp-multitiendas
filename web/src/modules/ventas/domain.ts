@@ -83,6 +83,40 @@ export function calcularTotales(
 
 export { parsearMonto } from "@/lib/format/moneda";
 
+// Descuento general en %: `pct` en centésimas de punto (parsearMonto: 10,5 % = 1050). Centavos hacia abajo: escribir
+// exactamente el tope nunca lo excede por redondeo.
+export const descuentoDesdePorcentaje = (sumaLineasCentavos: number, pct: number) =>
+  Math.floor((sumaLineasCentavos * pct) / 10000);
+
+// Reparto del descuento de la venta entre las líneas. `importe` = total_linea en centavos, en el orden del carrito.
+// Replica registrar_venta (20261108160000_credito.sql:923-925 y 1063-1073): el servidor recorre las líneas ordenadas por
+// (producto_id, posición en el payload); en ese orden toma el acumulado redondeado round(desc * acum / suma, 2) y cada
+// línea recibe la diferencia (suma exacta; el centavo de redondeo cae según ese orden, no el del carrito).
+// uuid de Postgres ordena bytewise = hex en minúscula lexicográfico. BigInt: desc * acum excede 2^53.
+// Devuelve los repartos en el orden original del carrito.
+export function repartirDescuento(
+  lineas: readonly { productoId: string; importe: number }[],
+  descuentoCentavos: number,
+): number[] {
+  const suma = lineas.reduce((a, l) => a + l.importe, 0);
+  const partes = lineas.map(() => 0);
+  if (suma <= 0 || descuentoCentavos <= 0) return partes;
+  const S = BigInt(suma);
+  const D = BigInt(descuentoCentavos);
+  const orden = lineas
+    .map((l, i) => ({ id: l.productoId.toLowerCase(), i, importe: l.importe }))
+    .sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : x.i - y.i));
+  let acum = BigInt(0);
+  let previo = BigInt(0);
+  for (const l of orden) {
+    acum += BigInt(l.importe);
+    const asignado = (2n * D * acum + S) / (2n * S);
+    partes[l.i] = Number(asignado - previo);
+    previo = asignado;
+  }
+  return partes;
+}
+
 export const ETIQUETA_MEDIO: Record<"efectivo" | "qr" | "anticipo", string> = {
   efectivo: "Efectivo",
   qr: "QR",
