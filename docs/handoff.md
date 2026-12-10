@@ -12,7 +12,25 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
-- **Plan activo (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
+- **Plan activo (2026-12-09, aprobado por el CTO): fotos en el POS, descuento general en Bs o % y venta oculta con
+  la caja cerrada** (`docs/plan-pos-fotos-descuento-caja.md`). Son tres PRs en orden: `fix(pos)` caja cerrada,
+  `feat(pos)` fotos y `feat(ventas)` descuento. El CTO descartó el QR en el cobro de cuotas: el cliente no ve la
+  pantalla, y el campo "Pago por QR (Bs)" ya existe.
+  - PR 1 (`fix(pos)`, rama `fix/pos-venta-caja-cerrada`): sin caja se oculta solo la zona de venta (grilla, barra
+    "Cobrar" móvil, F2 y "/"). El carrito sigue en memoria. Siguen a la vista "Cambiar equipo", los avisos de cobros
+    sin confirmar y la nota. Un primer intento ocultaba todo `VentaEnCurso`; `/code-review` mostró que eso escondía
+    avisos de cobro pendiente y la nota, así que se rehízo.
+    - Decisiones del chairman: Consulta elegida a mano con la caja cerrada se sigue viendo (RF-VEN-08). Al volver del
+      cierre se pasa a "vender". En lavandería la pestaña Órdenes sigue disponible sin caja, como antes.
+    - Evidencia local: 63/63 e2e (`pos-venta`, `lavanderia`, `pos-sesion` y `caja-tardia`), más typecheck, lint,
+      formato y vitest. Codex `verify-fix`: `fixes_root_cause`.
+    - Riesgo conocido: si la caja se cierra desde otro lado con el diálogo de cobro abierto y sin envío en curso, el
+      diálogo se cierra y se pierde lo tipeado.
+  - PR 2 (`feat(pos)` fotos): el código está en el worktree `../erp-wt-fotos` (rama `feat/pos-fotos`). Falta probarlo
+    en el navegador y pasar los gates.
+  - Pendiente de respuesta del CTO: unir en un solo modal el cobro de cuotas (monto + QR + efectivo). Hoy son dos
+    pasos, y el primero parece "solo efectivo".
+- **Plan anterior (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
   ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado al 2026-12-01, 18:20:
   - **Planilla Lider (bajada el 2026-12-01 sin login, con los links de abajo):**
     - 591 filas de datos y 589 aceptadas; las filas 2 y 3 ahora son productos reales.

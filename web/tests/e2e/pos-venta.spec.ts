@@ -1088,12 +1088,13 @@ test("caja cerrada al cobrar: el POS pide abrirla y conserva el carrito", async 
   const cobro = await abrirCobro(page);
   await cobro.getByRole("button", { name: "Confirmar cobro" }).click();
   await expect(page.getByRole("heading", { name: /Abrir caja/ })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Carrito" }).getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: /^Cobrar/ }).first()).toBeDisabled();
+  // Con la caja cerrada la venta queda oculta; el carrito sigue en memoria.
+  await expect(page.getByRole("list", { name: "Carrito" })).toBeHidden();
 
   await page.getByLabel("Efectivo inicial (Bs)").fill("0");
   await page.getByRole("button", { name: "Abrir caja" }).click();
   await expect(page.getByRole("heading", { name: /Abrir caja/ })).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Carrito" }).getByRole("listitem")).toHaveCount(1);
   const cobro2 = await abrirCobro(page);
   await cobro2.getByRole("button", { name: "Confirmar cobro" }).click();
   await expect(page.getByRole("article", { name: /Nota de venta/ })).toBeVisible();
@@ -1315,6 +1316,33 @@ test("caja en /pos: movimientos, error por falta de efectivo y cierre con la dif
   await page.getByRole("button", { name: "Listo" }).click();
   await expect(page.getByLabel("Efectivo inicial (Bs)")).toBeVisible();
   expect(await sesionAbierta(equipoId)).toBeNull();
+});
+
+test("con la caja cerrada solo se ve Abrir caja y el carrito reaparece al reabrirla", async ({
+  page,
+}) => {
+  const a = await crearProductoConPrecio({ contado: 12, stock: 3 });
+  await abrirCajaPorUI(page, "0");
+  await agregarPorCodigo(page, a.codigo);
+  await page.getByRole("button", { name: "Caja", exact: true }).click();
+  await page.getByLabel("Efectivo contado (Bs)").fill("0");
+  await page.getByRole("button", { name: "Cerrar caja" }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cerrar caja" }).click();
+  await expect(page.getByTestId("cierre-esperado")).toBeVisible();
+  await page.getByRole("button", { name: "Listo" }).click();
+
+  await expect(page.getByLabel("Efectivo inicial (Bs)")).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Buscar producto" })).toBeHidden();
+  await expect(page.getByText("Venta actual")).toBeHidden();
+  // Los atajos no actúan sin caja: F2 no abre el cobro. "Cambiar equipo" sigue disponible.
+  await page.keyboard.press("F2");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cambiar equipo" })).toBeVisible();
+
+  await page.getByLabel("Efectivo inicial (Bs)").fill("0");
+  await page.getByRole("button", { name: "Abrir caja" }).click();
+  await expect(page.getByRole("list", { name: "Carrito" }).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("searchbox", { name: "Buscar producto" })).toBeVisible();
 });
 
 test.describe("panel: ventas, cajas, clientes y descuento", () => {
