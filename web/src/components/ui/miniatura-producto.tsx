@@ -20,24 +20,31 @@ export function MiniaturaProducto({
 }) {
   // Foto que no carga (URL vencida): ícono. Se reintenta si cambia la URL.
   const [rota, setRota] = useState<string>();
-  if (!url || rota === url) {
-    return (
-      <span className={cn(BASE, className)}>
-        <Package className="size-1/2" aria-hidden />
-      </span>
-    );
-  }
+  const icono = <Package className="size-1/2" aria-hidden />;
+  if (!url) return <span className={cn(BASE, className)}>{icono}</span>;
+  // Con foto rota el botón sigue: al abrirlo la ventana avisa que no cargó (y no se desmonta si ya estaba abierta).
   return (
     <FotoAmpliable url={url} nombre={nombre} className={cn(BASE, className)}>
-      {/* Decorativa: el botón ya lleva el nombre. URL firmada con vencimiento: next/image no la cachea bien. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={url}
-        alt=""
-        className="size-full object-cover"
-        loading="lazy"
-        onError={() => setRota(url)}
-      />
+      {rota === url ? (
+        icono
+      ) : (
+        <>
+          {/* Decorativa: el botón ya lleva el nombre. URL firmada con vencimiento: next/image no la cachea bien. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={url}
+            alt=""
+            className="size-full object-cover"
+            loading="lazy"
+            // Con SSR la imagen puede fallar antes de hidratar y el onError se pierde: al montar se revisa si ya falló.
+            // Un lazy aún no pedido tiene complete=false, no cuenta como rota.
+            ref={(img) => {
+              if (img?.complete && img.naturalWidth === 0) setRota(url);
+            }}
+            onError={() => setRota(url)}
+          />
+        </>
+      )}
     </FotoAmpliable>
   );
 }

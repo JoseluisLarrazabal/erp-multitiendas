@@ -241,7 +241,11 @@ test.describe("dueño: catálogo", () => {
     // Se corta antes de entrar a la lista: la caché de imágenes del navegador no deja forzar el fallo de otro modo.
     await page.route("**/storage/v1/object/sign/**", (ruta) => ruta.fulfill({ status: 400 }));
     await ir(page, `/panel/productos?q=${p.codigo}`);
-    await page.getByRole("button", { name: `Ampliar foto de ${p.nombre}` }).click();
+    const miniatura = page.getByRole("button", { name: `Ampliar foto de ${p.nombre}` });
+    // Espera a que la miniatura ya haya fallado (ícono, sin <img>): así el clic nunca gana la carrera al onError.
+    await expect(miniatura).toBeVisible();
+    await expect(miniatura.locator("img")).toHaveCount(0);
+    await miniatura.click();
     const ventana = page.getByRole("dialog", { name: p.nombre });
     await expect(ventana.getByRole("status")).toHaveText(/No se pudo cargar la foto/);
     await expect(ventana.getByRole("img")).toHaveCount(0);
