@@ -22,6 +22,7 @@ export function Cobro({
   titulo = "Cobrar venta",
   detalle,
   anticipo = 0,
+  monto,
   congelado,
   alVerificar,
   estado,
@@ -34,6 +35,8 @@ export function Cobro({
   detalle?: string;
   // Reserva: anticipo ya recibido (centavos). Se cobra solo el saldo.
   anticipo?: number;
+  // Monto editable (cuota, RF-CRE-04): `total` es el valor inicial; se valida entre 0 y `maximo` (centavos).
+  monto?: { maximo: number; ayuda: string; error: string };
   // Cobro de reserva sin confirmar: lo enviado (centavos) queda fijo y solo se puede reintentar idéntico o verificar.
   congelado?: { efectivo: number; qr: number };
   alVerificar?: () => void;
@@ -46,7 +49,14 @@ export function Cobro({
   }) => void;
   alCerrar: () => void;
 }) {
-  const total = totalVenta - anticipo;
+  const [montoTexto, setMontoTexto] = useState(textoMonto(totalVenta));
+  // Con `congelado` el monto queda fijo (reintento idéntico): no se vuelve a validar contra el máximo.
+  const montoPedido = monto && !congelado ? parsearMonto(montoTexto) : totalVenta;
+  const montoValido =
+    !monto ||
+    !!congelado ||
+    (montoPedido !== null && montoPedido > 0 && montoPedido <= monto.maximo);
+  const total = (montoValido ? (montoPedido ?? 0) : 0) - anticipo;
   const [qrTexto, setQrTexto] = useState(
     congelado && congelado.qr > 0 ? textoMonto(congelado.qr) : "",
   );
@@ -62,7 +72,9 @@ export function Cobro({
   const qr = qrTexto.trim() === "" ? 0 : parsearMonto(qrTexto);
   const recibido = parsearMonto(recibidoTexto);
   const calculo =
-    qr === null || recibido === null ? null : calcularCobro(total, qr, recibido, qrOk || sinRed);
+    !montoValido || qr === null || recibido === null
+      ? null
+      : calcularCobro(total, qr, recibido, qrOk || sinRed);
   const aplicado = qr === null ? total : Math.max(total - qr, 0);
   const ocupado = estado.t === "enviando" || estado.t === "verificando";
 
@@ -72,6 +84,14 @@ export function Cobro({
     setQrOk(false);
     const n = v.trim() === "" ? 0 : parsearMonto(v);
     if (!recibidoEditado && n !== null) setRecibidoTexto(textoMonto(Math.max(total - n, 0)));
+  }
+
+  // Otro monto es otro pago: el efectivo por defecto y la confirmación del QR se recalculan.
+  function cambiarMonto(v: string) {
+    setMontoTexto(v);
+    setQrOk(false);
+    const n = parsearMonto(v);
+    if (!recibidoEditado && n !== null) setRecibidoTexto(textoMonto(Math.max(n - (qr ?? 0), 0)));
   }
 
   return (
@@ -113,6 +133,24 @@ export function Cobro({
           )}
 
           <fieldset disabled={ocupado || !!congelado} className="flex flex-col gap-3">
+            {monto && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cobro-monto">Monto a cobrar (Bs)</Label>
+                <Input
+                  id="cobro-monto"
+                  ref={primero}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  className="cifra h-12 text-right text-xl md:text-xl"
+                  value={montoTexto}
+                  onChange={(e) => cambiarMonto(e.target.value)}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+                <p role="status" className="text-muted-foreground text-sm empty:hidden">
+                  {montoTexto.trim() !== "" && !montoValido ? monto.error : monto.ayuda}
+                </p>
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="cobro-qr">
                 <QrCode className="size-4" aria-hidden /> Pago por QR (Bs)
@@ -162,7 +200,7 @@ export function Cobro({
               </Label>
               <Input
                 id="cobro-efectivo"
-                ref={primero}
+                ref={monto ? undefined : primero}
                 inputMode="decimal"
                 autoComplete="off"
                 className="cifra h-12 text-right text-xl md:text-xl"

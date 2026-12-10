@@ -2,15 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { formatearDia } from "@/lib/format/fecha";
 import { formatearBs } from "@/lib/format/moneda";
 import { useSinRed } from "@/lib/offline/red";
@@ -31,7 +23,7 @@ import {
   PRUEBAN_NO_REGISTRADO,
   type CuotaPendiente,
 } from "../cobro-cuota";
-import { aCentavos, bs, parsearMonto, textoMonto } from "../domain";
+import { aCentavos, bs } from "../domain";
 import { MENSAJE_EN_VUELO, MENSAJE_NO_GUARDADO, type EstadoEnvio } from "../use-envio";
 import { Cobro } from "./cobro";
 
@@ -90,8 +82,7 @@ export function CreditosPos({
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [elegida, setElegida] = useState<Elegida | null>(null);
-  const [montoTexto, setMontoTexto] = useState("");
-  // Monto (centavos) ya pedido: con él se abre el cobro. Un cobro sin confirmar reabre con lo que se envió.
+  // Monto (centavos) con el que abre el cobro: la próxima cuota o, si hay un cobro sin confirmar, lo que se envió.
   const [monto, setMonto] = useState<number | null>(null);
   const [estado, setEstado] = useState<EstadoEnvio>({ t: "libre" });
   // Un id por intento: un cobro nuevo estrena id; reintentar el mismo (sin confirmar) conserva el suyo.
@@ -148,8 +139,7 @@ export function CreditosPos({
       setMonto(aCentavos(previo.payload.efectivo + previo.payload.qr));
       return;
     }
-    setMonto(null);
-    setMontoTexto(textoMonto(aCentavos(Math.min(c.proximoMonto || c.saldo, c.saldo))));
+    setMonto(aCentavos(Math.min(c.proximoMonto || c.saldo, c.saldo)));
   }
 
   async function confirmar(c: { efectivo: number; qr: number }) {
@@ -254,10 +244,6 @@ export function CreditosPos({
     );
     void cargar(cliente);
   }
-
-  const saldoMax = elegida?.saldo != null ? aCentavos(elegida.saldo) : 0;
-  const montoPedido = parsearMonto(montoTexto);
-  const montoValido = montoPedido !== null && montoPedido > 0 && montoPedido <= saldoMax;
 
   return (
     <section aria-label="Cobrar cuotas" className="flex flex-col gap-3">
@@ -386,51 +372,14 @@ export function CreditosPos({
         ))}
       </ul>
 
-      {elegida && monto === null && (
-        <AlertDialog open onOpenChange={(abierto) => !abierto && cerrarCobro()}>
-          <AlertDialogContent className="w-[calc(100%-1rem)] data-[size=default]:max-w-sm">
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (montoValido) setMonto(montoPedido);
-              }}
-            >
-              <AlertDialogTitle>Cobrar cuota</AlertDialogTitle>
-              <p className="text-[15px] tabular-nums">
-                {elegida.clienteNombre} · saldo {formatearBs(elegida.saldo ?? 0)}
-              </p>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="cuota-monto">Monto a cobrar (Bs)</Label>
-                <Input
-                  id="cuota-monto"
-                  autoFocus
-                  inputMode="decimal"
-                  autoComplete="off"
-                  className="cifra h-12 text-right text-xl md:text-xl"
-                  value={montoTexto}
-                  onChange={(e) => setMontoTexto(e.target.value)}
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-                <p role="status" className="text-muted-foreground text-sm empty:hidden">
-                  {montoTexto.trim() !== "" && !montoValido
-                    ? `Escribe un monto mayor a 0 y hasta el saldo (${formatearBs(elegida.saldo ?? 0)}).`
-                    : "Un pago parcial se aplica a la cuota más vieja."}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <AlertDialogCancel size="xl">Volver</AlertDialogCancel>
-                <Button type="submit" size="xl" className="flex-1" aria-disabled={!montoValido}>
-                  Continuar
-                </Button>
-              </div>
-            </form>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
       {elegida && monto !== null && (
         <Cobro
           total={monto}
+          monto={{
+            maximo: elegida.saldo != null ? aCentavos(elegida.saldo) : 0,
+            ayuda: "Un pago parcial se aplica a la cuota más vieja.",
+            error: `Escribe un monto mayor a 0 y hasta el saldo (${formatearBs(elegida.saldo ?? 0)}).`,
+          }}
           titulo="Cobrar cuota"
           detalle={`${elegida.clienteNombre} · ${elegida.etiqueta}${elegida.saldo !== null ? ` · saldo ${formatearBs(elegida.saldo)}` : ""}.`}
           congelado={congelado}
