@@ -14,6 +14,7 @@ export function ZonaProductos({
   campo,
   consulta,
   resultados,
+  fotos,
   ubicacionId,
   tipoNegocio,
   lista,
@@ -26,6 +27,7 @@ export function ZonaProductos({
   campo: React.RefObject<HTMLInputElement | null>;
   consulta: boolean;
   resultados: readonly ProductoPos[];
+  fotos: Readonly<Record<string, string>>;
   ubicacionId: string;
   tipoNegocio: string;
   lista: Lista;
@@ -54,6 +56,7 @@ export function ZonaProductos({
       {catalogo && resultados.length > 0 && (
         <ListaResultados
           productos={resultados}
+          fotos={fotos}
           ubicaciones={catalogo.ubicaciones}
           ubicacionId={ubicacionId}
           consulta={consulta}

@@ -17,6 +17,7 @@ import { FormCreditoVenta } from "./form-credito-venta";
 export function PanelVenta({
   consulta,
   resumen,
+  fotos,
   cantidadLineas,
   permisos,
   negocioId,
@@ -39,6 +40,7 @@ export function PanelVenta({
 }: {
   consulta: boolean;
   resumen: ResumenCarrito;
+  fotos: Readonly<Record<string, string>>;
   cantidadLineas: number;
   permisos: Permisos;
   negocioId: string;
@@ -134,6 +136,7 @@ export function PanelVenta({
       )}
       <CarritoLineas
         lineas={resumen.lineas}
+        fotos={fotos}
         permisos={permisos}
         ubicacionId={ubicacionId}
         despachar={despachar}

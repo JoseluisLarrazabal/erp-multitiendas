@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Package } from "lucide-react";
 import { formatearBs } from "@/lib/format/moneda";
 import { Etiqueta } from "@/components/ui/etiqueta";
-import { FotoAmpliable } from "@/components/ui/foto-ampliable";
 import { Fila, ListaFilas } from "@/components/ui/lista-filas";
+import { MiniaturaProducto } from "@/components/ui/miniatura-producto";
 import { ETIQUETA_LISTA, pesoATexto, type Lista, type ProductoLista } from "../domain";
 
 type Props = {
@@ -14,26 +13,6 @@ type Props = {
   // La lista que se muestra como precio (contado o normal).
   listaPrincipal: Lista;
 };
-
-const MINIATURA =
-  "bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center overflow-hidden rounded-md border";
-
-function Miniatura({ url, nombre }: { url?: string; nombre: string }) {
-  if (!url) {
-    return (
-      <span className={MINIATURA}>
-        <Package className="size-4" aria-hidden />
-      </span>
-    );
-  }
-  return (
-    <FotoAmpliable url={url} nombre={nombre} className={MINIATURA}>
-      {/* Decorativa: el botón ya lleva el nombre. URL firmada con vencimiento: next/image no la cachea bien. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt="" className="size-full object-cover" loading="lazy" />
-    </FotoAmpliable>
-  );
-}
 
 function Precio({ p, lista }: { p: ProductoLista; lista: Lista }) {
   if (!p.conPrecio) {
@@ -70,7 +49,11 @@ export function ListaProductos({ productos, fotos, puedeEditar, listaPrincipal }
     >
       {productos.map((p) => (
         <Fila key={p.id} columnas={`grid-cols-[auto_1fr_auto] ${COLUMNAS}`}>
-          <Miniatura url={p.fotoPath ? fotos[p.fotoPath] : undefined} nombre={p.nombre} />
+          <MiniaturaProducto
+            url={p.fotoPath ? fotos[p.fotoPath] : undefined}
+            nombre={p.nombre}
+            className="size-12"
+          />
           <span className="text-muted-foreground font-mono text-xs">
             <span className="sr-only">Código: </span>
             {p.codigo}
