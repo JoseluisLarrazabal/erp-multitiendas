@@ -16,7 +16,8 @@ están en "Registro del 2026-11-11" y en los planes.
   la caja cerrada** (`docs/plan-pos-fotos-descuento-caja.md`). Son tres PRs en orden: `fix(pos)` caja cerrada,
   `feat(pos)` fotos y `feat(ventas)` descuento. El CTO descartó el QR en el cobro de cuotas: el cliente no ve la
   pantalla, y el campo "Pago por QR (Bs)" ya existe.
-  - PR 1 (`fix(pos)`, rama `fix/pos-venta-caja-cerrada`): sin caja se oculta solo la zona de venta (grilla, barra
+  - PR 1: **mergeado como #127 el 2026-12-09** (OK del CTO). No verificado en producción con Playwright.
+    Rama original `fix/pos-venta-caja-cerrada`: sin caja se oculta solo la zona de venta (grilla, barra
     "Cobrar" móvil, F2 y "/"). El carrito sigue en memoria. Siguen a la vista "Cambiar equipo", los avisos de cobros
     sin confirmar y la nota. Un primer intento ocultaba todo `VentaEnCurso`; `/code-review` mostró que eso escondía
     avisos de cobro pendiente y la nota, así que se rehízo.
@@ -26,10 +27,22 @@ están en "Registro del 2026-11-11" y en los planes.
       formato y vitest. Codex `verify-fix`: `fixes_root_cause`.
     - Riesgo conocido: si la caja se cierra desde otro lado con el diálogo de cobro abierto y sin envío en curso, el
       diálogo se cierra y se pierde lo tipeado.
-  - PR 2 (`feat(pos)` fotos): el código está en el worktree `../erp-wt-fotos` (rama `feat/pos-fotos`). Falta probarlo
-    en el navegador y pasar los gates.
-  - Pendiente de respuesta del CTO: unir en un solo modal el cobro de cuotas (monto + QR + efectivo). Hoy son dos
-    pasos, y el primero parece "solo efectivo".
+  - PR 2 (`feat(pos)` fotos, rama `feat/pos-fotos`, worktree `../erp-wt-fotos`): rebasado sobre #127 sin conflicto.
+    Antes del rebase: 121/121 e2e y verificado con Playwright a 890 y 390 px con fotos de prueba. Después del rebase,
+    2 fallas en el proyecto `[ios]` de `catalogo.spec.ts` en investigación. Falta `/ponytail-review`.
+  - PR 3 (`feat(ventas)` descuento, worktree `../erp-wt-descuento`): sin empezar; se rehace desde el plan.
+  - **Cobro de cuotas en un solo diálogo (PR 4, `feat/cobro-cuota-un-modal`; el CTO lo aprobó el 2026-12-09).**
+    - `Cobro` recibe `monto` (editable, de 0 al saldo). "Monto a cobrar", QR y efectivo quedan en el mismo diálogo.
+    - Un cobro sin confirmar deja fijo lo enviado y solo deja reintentar lo mismo.
+    - Enter en el monto pasa al QR. Un monto inválido muestra "—" y apaga "Todo QR".
+    - Si se abre desde una entrada pendiente sin saldo conocido y el servidor prueba que no registró nada, el
+      diálogo se cierra con el aviso. Con la caja cerrada sigue el camino de siempre.
+    - Gates: `/code-review`, `/ponytail-review` y la revisión de dinero de Opus ("ship"; los 2 LOW se aplicaron).
+      Codex: solo el hook.
+    - Evidencia: 65/65 e2e (`credito`, `credito-reversos` y `pos-venta`), más typecheck, lint y formato.
+- **Segunda carga de la planilla Lider (2026-12-10, pedido del CTO)**: `docs/plan-carga-planilla-2026-12-10.md`
+  (rama `feat/importacion-recodificar`). Llegan 120 artículos nuevos con códigos repetidos, que irán desde el 598;
+  19 precios nuevos; 18 productos que pasan de docena a unidad y el cambio de precio del 292.
 - **Plan anterior (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
   ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado al 2026-12-01, 18:20:
   - **Planilla Lider (bajada el 2026-12-01 sin login, con los links de abajo):**

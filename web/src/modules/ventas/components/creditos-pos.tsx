@@ -202,8 +202,9 @@ export function CreditosPos({
       if (!previo || (s.codigo && PRUEBAN_NO_REGISTRADO.includes(s.codigo))) {
         fijar(creditoId, null, payload.id);
         intento.current = null; // el servidor no guardó nada: el próximo intento estrena id
-        if (elegida.saldo === null) {
-          // Abierto desde una entrada pendiente tras recargar: sin saldo conocido no hay cobro editable. Se cierra y se avisa.
+        if (elegida.saldo === null && s.codigo !== "ERP_CAJA_CERRADA") {
+          // Abierto desde una entrada pendiente tras recargar: sin saldo conocido no hay cobro editable. Se cierra y se avisa
+          // (la caja cerrada sigue su camino: cerrarCobro + alCajaCerrada).
           cerrarCobro();
           setAviso(s.error);
           return;

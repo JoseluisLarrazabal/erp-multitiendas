@@ -453,6 +453,54 @@ test("recargar a mitad del cobro de una cuota no la pierde ni la duplica", async
   expect(await saldoTotal()).toBeCloseTo(antes - 1, 2);
 });
 
+// Una cuota sin confirmar abierta tras recargar no tiene saldo conocido: si el servidor la rechaza por exceder el saldo, el
+// diálogo se cierra, se avisa y la entrada pendiente sale.
+test("cuota sin confirmar rechazada por exceder el saldo: se cierra, avisa y limpia la entrada", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await abrirPos(page);
+  await page.getByRole("button", { name: "Cuotas" }).click();
+  await elegirCliente(page, page.getByRole("region", { name: "Cobrar cuotas" }));
+  await page
+    .getByRole("listitem", { name: /Crédito/ })
+    .first()
+    .getByRole("button", { name: /Cobrar cuota de/ })
+    .click();
+  const cobro = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("1");
+  // La respuesta nunca llega: queda la cuota sin confirmar.
+  await page.route("**/rest/v1/rpc/pagar_cuota", (route) => route.abort("failed"));
+  await cobro.getByRole("button", { name: "Confirmar cobro" }).click();
+  await expect(cobro.getByText("Cobro sin confirmar")).toBeVisible();
+  await page.reload();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+
+  // Tras recargar el reintento lo rechaza el servidor: prueba que no se registró.
+  await page.route("**/rest/v1/rpc/pagar_cuota", (route) =>
+    route.fulfill({
+      status: 400,
+      contentType: "application/json",
+      body: JSON.stringify({
+        code: "P0001",
+        message: "ERP_PAGO_EXCEDE_SALDO",
+        details: null,
+        hint: null,
+      }),
+    }),
+  );
+  await page.getByRole("button", { name: "Cuotas" }).click();
+  const pendiente = page.getByRole("list", { name: "Cobros sin confirmar" });
+  await pendiente.getByRole("button", { name: "Reintentar o verificar" }).click();
+  await page
+    .getByRole("alertdialog", { name: "Cobrar cuota" })
+    .getByRole("button", { name: "Reintentar cobro" })
+    .click();
+  await expect(page.getByRole("alertdialog", { name: "Cobrar cuota" })).toHaveCount(0);
+  await expect(page.getByText("El pago supera el saldo del crédito.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Cobros sin confirmar" })).toHaveCount(0);
+});
+
 // Enter en "Monto a cobrar" no envía el cobro (saldría todo en efectivo): pasa al QR.
 test("Enter en el monto de la cuota pasa al QR y no cobra", async ({ page }) => {
   let envios = 0;
