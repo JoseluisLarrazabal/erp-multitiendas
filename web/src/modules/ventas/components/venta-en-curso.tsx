@@ -33,8 +33,12 @@ export function VentaEnCurso({
   const [verCreditos, setVerCreditos] = useState(false);
   const [verPlan, setVerPlan] = useState(false);
   const aparte = verCaja || verReservas || verCreditos;
-  const v = useVenta({ ...opciones, atajosBloqueados: opciones.atajosBloqueados || aparte });
   const { negocio, equipo, cajaId } = opciones;
+  // Sin caja no se vende: la zona de venta y los atajos se apagan (el carrito sigue en memoria).
+  const v = useVenta({
+    ...opciones,
+    atajosBloqueados: opciones.atajosBloqueados || aparte || !cajaId,
+  });
   const { envio } = v;
   // Lo que impide cerrar la caja o cambiar de equipo: la cola, un cobro en línea sin confirmar o una cuota sin confirmar.
   // Las cuotas se leen una vez al montar; después las avisa CreditosPos al fijar o quitar una, y otra pestaña por `storage`.
@@ -158,7 +162,11 @@ export function VentaEnCurso({
           alEncolar={() => opciones.cola.disparar()}
           alCerrar={() => opciones.cajaCerrada(equipo.id)}
           alYaCerrada={() => opciones.verificarCaja(equipo.id)}
-          alVolver={() => setVerCaja(false)}
+          alVolver={() => {
+            setVerCaja(false);
+            // Tras cerrar la caja se vuelve a "vender" (oculto sin caja), no a Consulta.
+            if (!cajaId) v.setConsulta(false);
+          }}
           alVerResultado={opciones.alVerCierre}
         />
       )}
@@ -186,8 +194,9 @@ export function VentaEnCurso({
           alCajaCerrada={v.alCajaCerrada}
         />
       )}
+      {/* Sin caja se oculta la zona de venta (salvo en Consulta, que solo mira precios y stock); avisos, cobros sin confirmar y "Cambiar equipo" siguen a la vista. */}
       <div
-        hidden={aparte}
+        hidden={aparte || (!cajaId && !v.consulta)}
         className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_26rem] [&[hidden]]:hidden"
       >
         <ZonaProductos
@@ -257,7 +266,7 @@ export function VentaEnCurso({
         />
       </div>
 
-      {!v.consulta && !aparte && (
+      {!v.consulta && !aparte && !!cajaId && (
         <div className="bg-card fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t p-3 lg:hidden">
           <p className="cifra min-w-0 flex-1 text-xl min-[360px]:text-2xl">
             {bs(totales?.total ?? 0)}
@@ -274,66 +283,73 @@ export function VentaEnCurso({
         </div>
       )}
 
-      {v.cobrando && totales && (
-        <Cobro
-          total={planCredito ? planCredito.inicial : totales.total}
-          titulo={planCredito ? "Cobrar la inicial del crédito" : undefined}
-          detalle={
-            planCredito
-              ? `Total ${bs(totales.total)}: inicial ${bs(planCredito.inicial)} ahora y ${bs(planCredito.financiado)} en ${planCredito.cuotas} ${planCredito.cuotas === 1 ? "cuota" : "cuotas"}.`
-              : undefined
-          }
-          anticipo={v.reserva ? aCentavos(v.reserva.anticipo) : undefined}
-          congelado={congelado}
-          alVerificar={() => clavePendiente && void envio.descartarYVerificar(clavePendiente)}
-          estado={envio.estado}
-          alCerrar={() => {
-            envio.limpiarRechazo();
-            v.setCobrando(false);
-          }}
-          alConfirmar={(c) => {
-            // Una orden con ficha inválida no se degrada a venta común: se rechaza y se muestra el motivo.
-            if (v.esOrden && !v.fichaValida.ok) {
-              v.setCobrando(false);
-              return v.setAviso(v.fichaValida.motivo);
+      {/* Sin caja el diálogo no se muestra, salvo que haya un cobro en vuelo que no se debe desmontar. */}
+      {v.cobrando &&
+        totales &&
+        (!!cajaId || envio.estado.t === "enviando" || envio.estado.t === "verificando") && (
+          <Cobro
+            total={planCredito ? planCredito.inicial : totales.total}
+            titulo={planCredito ? "Cobrar la inicial del crédito" : undefined}
+            detalle={
+              planCredito
+                ? `Total ${bs(totales.total)}: inicial ${bs(planCredito.inicial)} ahora y ${bs(planCredito.financiado)} en ${planCredito.cuotas} ${planCredito.cuotas === 1 ? "cuota" : "cuotas"}.`
+                : undefined
             }
-            const orden = v.esOrden && v.fichaValida.ok ? v.fichaValida.orden : undefined;
-            const boleta = orden ? datosBoleta(orden, v.cliente) : null;
-            void envio.confirmar(v.resumen, {
-              clienteId: v.cliente?.id ?? null,
-              ...(orden ? { orden } : {}),
-              descuentoVentaTexto: v.descuentoVentaTexto,
-              efectivo: c.efectivo,
-              qr: c.qr,
-              qrConfirmado: c.qrConfirmado,
-              recibido: c.recibido,
-              ...(v.reserva
-                ? { reservaId: v.reserva.id, anticipo: aCentavos(v.reserva.anticipo) }
-                : {}),
-              ...(planCredito
-                ? {
-                    credito: {
-                      cuotas: planCredito.cuotas,
-                      docsCi: v.formCredito.docsCi,
-                      docsDomicilio: v.formCredito.docsDomicilio,
-                      docsPagare: v.formCredito.docsPagare,
-                    },
-                  }
-                : {}),
-              nota: {
-                negocio: { nombre: negocio.nombre, nit: negocio.nit, datosNota: negocio.datosNota },
-                vendedor: v.vendedor,
-                cliente: boleta
-                  ? boleta.cliente
-                  : v.cliente
-                    ? { nombre: v.cliente.nombre, documento: v.cliente.documento }
-                    : null,
-                ...(boleta ? { orden: boleta.orden } : {}),
-              },
-            });
-          }}
-        />
-      )}
+            anticipo={v.reserva ? aCentavos(v.reserva.anticipo) : undefined}
+            congelado={congelado}
+            alVerificar={() => clavePendiente && void envio.descartarYVerificar(clavePendiente)}
+            estado={envio.estado}
+            alCerrar={() => {
+              envio.limpiarRechazo();
+              v.setCobrando(false);
+            }}
+            alConfirmar={(c) => {
+              // Una orden con ficha inválida no se degrada a venta común: se rechaza y se muestra el motivo.
+              if (v.esOrden && !v.fichaValida.ok) {
+                v.setCobrando(false);
+                return v.setAviso(v.fichaValida.motivo);
+              }
+              const orden = v.esOrden && v.fichaValida.ok ? v.fichaValida.orden : undefined;
+              const boleta = orden ? datosBoleta(orden, v.cliente) : null;
+              void envio.confirmar(v.resumen, {
+                clienteId: v.cliente?.id ?? null,
+                ...(orden ? { orden } : {}),
+                descuentoVentaTexto: v.descuentoVentaTexto,
+                efectivo: c.efectivo,
+                qr: c.qr,
+                qrConfirmado: c.qrConfirmado,
+                recibido: c.recibido,
+                ...(v.reserva
+                  ? { reservaId: v.reserva.id, anticipo: aCentavos(v.reserva.anticipo) }
+                  : {}),
+                ...(planCredito
+                  ? {
+                      credito: {
+                        cuotas: planCredito.cuotas,
+                        docsCi: v.formCredito.docsCi,
+                        docsDomicilio: v.formCredito.docsDomicilio,
+                        docsPagare: v.formCredito.docsPagare,
+                      },
+                    }
+                  : {}),
+                nota: {
+                  negocio: {
+                    nombre: negocio.nombre,
+                    nit: negocio.nit,
+                    datosNota: negocio.datosNota,
+                  },
+                  vendedor: v.vendedor,
+                  cliente: boleta
+                    ? boleta.cliente
+                    : v.cliente
+                      ? { nombre: v.cliente.nombre, documento: v.cliente.documento }
+                      : null,
+                  ...(boleta ? { orden: boleta.orden } : {}),
+                },
+              });
+            }}
+          />
+        )}
       <ConfirmarDescarte
         abierto={v.confirmandoEquipo}
         titulo="¿Cambiar de equipo?"
