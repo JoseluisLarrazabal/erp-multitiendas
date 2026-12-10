@@ -155,18 +155,18 @@ test("E2E-12: venta a crédito, plan imprimible, cuotas por caja, arqueo, saldo 
   const fila = page.getByRole("listitem", { name: /Crédito W2-\d{6}/ });
   await expect(fila).toContainText("Saldo Bs 63,02");
   await fila.getByRole("button", { name: /Cobrar cuota de/ }).click();
-  const monto = page.getByRole("alertdialog", { name: "Cobrar cuota" });
-  await expect(monto.getByLabel("Monto a cobrar (Bs)")).toHaveValue("21,01");
-  // Pagar de más no continúa.
-  await monto.getByLabel("Monto a cobrar (Bs)").fill("100");
-  await expect(monto).toContainText("hasta el saldo");
-  await expect(monto.getByRole("button", { name: "Continuar" })).toHaveAttribute(
+  // Un solo diálogo: monto, QR y efectivo a la vista desde el inicio.
+  const cobroCuota = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await expect(cobroCuota.getByLabel("Monto a cobrar (Bs)")).toHaveValue("21,01");
+  await expect(cobroCuota.getByLabel("Pago por QR (Bs)")).toBeVisible();
+  // Pagar de más no se confirma.
+  await cobroCuota.getByLabel("Monto a cobrar (Bs)").fill("100");
+  await expect(cobroCuota).toContainText("hasta el saldo");
+  await expect(cobroCuota.getByRole("button", { name: "Confirmar cobro" })).toHaveAttribute(
     "aria-disabled",
     "true",
   );
-  await monto.getByLabel("Monto a cobrar (Bs)").fill("21,01");
-  await monto.getByRole("button", { name: "Continuar" }).click();
-  const cobroCuota = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobroCuota.getByLabel("Monto a cobrar (Bs)").fill("21,01");
   await cobroCuota.getByRole("button", { name: "Confirmar cobro" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Cuota cobrada: Bs 21,01" }),
@@ -174,9 +174,8 @@ test("E2E-12: venta a crédito, plan imprimible, cuotas por caja, arqueo, saldo 
   expect((await cuentas())[0]!.saldo).toBe(42.01);
 
   await page.getByRole("button", { name: /Cobrar cuota de/ }).click();
-  await page.getByLabel("Monto a cobrar (Bs)").fill("10");
-  await page.getByRole("button", { name: "Continuar" }).click();
   const mixto = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await mixto.getByLabel("Monto a cobrar (Bs)").fill("10");
   await mixto.getByLabel("Pago por QR (Bs)").fill("5");
   await mixto.getByLabel(/Confirmo que recibí/).check();
   await mixto.getByLabel("Efectivo recibido (Bs)").fill("5");
@@ -404,9 +403,8 @@ test("recargar a mitad del cobro de una cuota no la pierde ni la duplica", async
     .first()
     .getByRole("button", { name: /Cobrar cuota de/ })
     .click();
-  await page.getByLabel("Monto a cobrar (Bs)").fill("1");
-  await page.getByRole("button", { name: "Continuar" }).click();
   const cobro = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("1");
 
   // El servidor registra el pago pero la respuesta nunca llega al cliente.
   let guardada!: () => void;
@@ -455,6 +453,112 @@ test("recargar a mitad del cobro de una cuota no la pierde ni la duplica", async
   expect(await saldoTotal()).toBeCloseTo(antes - 1, 2);
 });
 
+// Una cuota sin confirmar abierta tras recargar no tiene saldo conocido: si el servidor la rechaza por exceder el saldo, el
+// diálogo se cierra, se avisa y la entrada pendiente sale.
+test("cuota sin confirmar rechazada por exceder el saldo: se cierra, avisa y limpia la entrada", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await abrirPos(page);
+  await page.getByRole("button", { name: "Cuotas" }).click();
+  await elegirCliente(page, page.getByRole("region", { name: "Cobrar cuotas" }));
+  await page
+    .getByRole("listitem", { name: /Crédito/ })
+    .first()
+    .getByRole("button", { name: /Cobrar cuota de/ })
+    .click();
+  const cobro = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("1");
+  // La respuesta nunca llega: queda la cuota sin confirmar.
+  await page.route("**/rest/v1/rpc/pagar_cuota", (route) => route.abort("failed"));
+  await cobro.getByRole("button", { name: "Confirmar cobro" }).click();
+  await expect(cobro.getByText("Cobro sin confirmar")).toBeVisible();
+  await page.reload();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+
+  // Tras recargar el reintento lo rechaza el servidor: prueba que no se registró.
+  await page.route("**/rest/v1/rpc/pagar_cuota", (route) =>
+    route.fulfill({
+      status: 400,
+      contentType: "application/json",
+      body: JSON.stringify({
+        code: "P0001",
+        message: "ERP_PAGO_EXCEDE_SALDO",
+        details: null,
+        hint: null,
+      }),
+    }),
+  );
+  await page.getByRole("button", { name: "Cuotas" }).click();
+  const pendiente = page.getByRole("list", { name: "Cobros sin confirmar" });
+  await pendiente.getByRole("button", { name: "Reintentar o verificar" }).click();
+  await page
+    .getByRole("alertdialog", { name: "Cobrar cuota" })
+    .getByRole("button", { name: "Reintentar cobro" })
+    .click();
+  await expect(page.getByRole("alertdialog", { name: "Cobrar cuota" })).toHaveCount(0);
+  await expect(page.getByText("El pago supera el saldo del crédito.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Cobros sin confirmar" })).toHaveCount(0);
+});
+
+// Enter en "Monto a cobrar" no envía el cobro (saldría todo en efectivo): pasa al QR.
+test("Enter en el monto de la cuota pasa al QR y no cobra", async ({ page }) => {
+  let envios = 0;
+  await page.route("**/rest/v1/rpc/pagar_cuota", (route) => {
+    envios += 1;
+    return route.fallback();
+  });
+  await abrirPos(page);
+  await page.getByRole("button", { name: "Cuotas" }).click();
+  await elegirCliente(page, page.getByRole("region", { name: "Cobrar cuotas" }));
+  await page
+    .getByRole("listitem", { name: /Crédito/ })
+    .first()
+    .getByRole("button", { name: /Cobrar cuota de/ })
+    .click();
+  const cobro = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("1");
+  await cobro.getByLabel("Monto a cobrar (Bs)").press("Enter");
+  await expect(cobro.getByLabel("Pago por QR (Bs)")).toBeFocused();
+  await expect(cobro).toBeVisible();
+  expect(envios).toBe(0);
+  // Con el monto inválido no hay "Todo QR" ni totales engañosos.
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("0");
+  await expect(cobro.getByRole("button", { name: "Todo QR" })).toBeDisabled();
+  await cobro.getByRole("button", { name: "Volver" }).click();
+});
+
+// Un cobro que queda sin confirmar con el diálogo abierto muestra lo enviado (no el monto sugerido) y se puede reintentar.
+test("cuota sin confirmar con el diálogo abierto: monto fijo y reintento posible", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await abrirPos(page);
+  await page.getByRole("button", { name: "Cuotas" }).click();
+  await elegirCliente(page, page.getByRole("region", { name: "Cobrar cuotas" }));
+  await page
+    .getByRole("listitem", { name: /Crédito/ })
+    .first()
+    .getByRole("button", { name: /Cobrar cuota de/ })
+    .click();
+  const cobro = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("1");
+  // La red falla sin que el servidor reciba nada: el cobro queda sin confirmar con el diálogo aún abierto.
+  await page.route("**/rest/v1/rpc/pagar_cuota", (route) => route.abort("failed"));
+  await cobro.getByRole("button", { name: "Confirmar cobro" }).click();
+  const reintentar = cobro.getByRole("button", { name: "Reintentar cobro" });
+  await expect(reintentar).toBeVisible({ timeout: 90_000 });
+  await expect(cobro.getByLabel("Monto a cobrar (Bs)")).toHaveValue("1,00");
+  await expect(cobro.getByText("Bs 1,00").first()).toBeVisible();
+  await expect(cobro.getByLabel("Efectivo recibido (Bs)")).toHaveValue("1,00");
+  await expect(reintentar).not.toHaveAttribute("aria-disabled", "true");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await reintentar.click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Cuota cobrada: Bs 1,00" }),
+  ).toBeVisible();
+});
+
 // M-7: si un intento anterior con el mismo id SÍ se registró y el reenvío llega con otro monto, el servidor responde
 // ERP_OPERACION_REPETIDA. No se puede cambiar el monto de un cobro pendiente desde la pantalla (queda congelado), así que
 // el segundo envío se reescribe en la red: mismo id, otro monto.
@@ -473,9 +577,8 @@ test("respuesta perdida y reenvío con otro monto: cobrado una vez y con salida"
     .first()
     .getByRole("button", { name: /Cobrar cuota de/ })
     .click();
-  await page.getByLabel("Monto a cobrar (Bs)").fill("1");
-  await page.getByRole("button", { name: "Continuar" }).click();
   const cobro = page.getByRole("alertdialog", { name: "Cobrar cuota" });
+  await cobro.getByLabel("Monto a cobrar (Bs)").fill("1");
 
   let envios = 0;
   await page.route("**/rest/v1/rpc/pagar_cuota", async (route) => {

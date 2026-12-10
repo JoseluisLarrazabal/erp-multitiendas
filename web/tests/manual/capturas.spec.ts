@@ -339,11 +339,7 @@ test.describe("crédito y cuotas (encargado de tienda)", () => {
     await expect(monto.getByLabel("Monto a cobrar (Bs)")).toHaveValue("21,01");
     await foto(page, "pos-cobro-cuota");
     // Se deja una cuota cobrada para que el panel de créditos muestre un pago.
-    await monto.getByRole("button", { name: "Continuar" }).click();
-    await page
-      .getByRole("alertdialog", { name: "Cobrar cuota" })
-      .getByRole("button", { name: "Confirmar cobro" })
-      .click();
+    await monto.getByRole("button", { name: "Confirmar cobro" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Cuota cobrada" })).toBeVisible();
     // Inicio del panel con la caja C2 abierta, la venta sin conexión por revisar y la reserva del POS.
     await fotoTablero(page, "panel-inicio");
