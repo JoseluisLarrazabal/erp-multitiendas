@@ -94,6 +94,12 @@ describe("carrito", () => {
     );
     expect(resumirCarrito(c, "abc", con).error).toBe("Descuento general inválido.");
   });
+  it("sinDescuentos borra los descuentos de línea y conserva el estado si no hay ninguno", () => {
+    const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
+    expect(reducirCarrito(c, { tipo: "sinDescuentos" })).toBe(c);
+    const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });
+    expect(reducirCarrito(d, { tipo: "sinDescuentos" })[0]?.descuentoTexto).toBe("");
+  });
   it("con permiso pero tope 0 no hay descuento", () => {
     const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
     const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });

@@ -37,6 +37,8 @@ export type AccionCarrito =
   | { tipo: "cambiar"; id: string; cambios: Partial<Omit<Linea, "id" | "producto">> }
   | { tipo: "lista"; id: string; lista: Lista }
   | { tipo: "reemplazar"; productos: ReadonlyMap<string, ProductoPos> }
+  // Sin permiso o tope para descontar: borra los descuentos de línea (devuelve el mismo estado si no hay ninguno).
+  | { tipo: "sinDescuentos" }
   | { tipo: "vaciar" };
 
 const precioDe = (p: ProductoPos, lista: Lista) => p.precios[lista];
@@ -139,6 +141,10 @@ export function reducirCarrito(estado: readonly Linea[], accion: AccionCarrito):
           },
         ];
       });
+    case "sinDescuentos":
+      return estado.some((l) => l.descuentoTexto !== "")
+        ? estado.map((l) => (l.descuentoTexto === "" ? l : { ...l, descuentoTexto: "" }))
+        : (estado as Linea[]);
     case "vaciar":
       return [];
   }

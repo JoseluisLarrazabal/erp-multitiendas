@@ -156,7 +156,11 @@ export function useVenta(o: OpcionesVenta) {
   const hayDescuentoEscrito = descuentoBsTexto !== "" || descuentoPctTexto !== "";
   const sinCampoDescuento = carrito.length === 0 || !(puedeDescontar && topeDescuento > 0);
   // Se ajusta durante el render (no en un efecto) para que ningún render use el descuento viejo.
+  // permisos y negocio no tienen valor transitorio (ver use-pos-caja.ts:122/152 y use-pos-sesion.ts:211-214: se reemplazan
+  // solo con el dato nuevo ya leído), así que "sin permiso/tope" siempre es el dato real.
   if (sinCampoDescuento && hayDescuentoEscrito) reiniciarDescuento();
+  if (!(puedeDescontar && topeDescuento > 0) && carrito.some((l) => l.descuentoTexto !== ""))
+    despachar({ tipo: "sinDescuentos" });
   const clienteObligatorio = exigeCliente(o.tipoNegocio) || formCredito.activo;
   // El plan, el mínimo y los vencimientos los calcula el servidor (simular_credito), con debounce.
   const { resultado: credito, reintentar: reintentarPlan } = useSimulacionCredito({
