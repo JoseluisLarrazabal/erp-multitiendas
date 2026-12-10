@@ -86,6 +86,37 @@ describe("carrito", () => {
     expect(resumirCarrito(c, "", sinPermiso).error).toMatch(/encargado/);
     expect(resumirCarrito(c, "", conPermiso).error).toBeNull();
   });
+  it("descuento general inválido: mensaje según la unidad", () => {
+    const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
+    const con = { puedeDescontar: true, tope: 50 };
+    expect(resumirCarrito(c, "?", con, "pct").error).toBe(
+      "Porcentaje inválido (0 a 100, hasta 2 decimales).",
+    );
+    expect(resumirCarrito(c, "abc", con).error).toBe("Descuento general inválido.");
+  });
+  it("sinDescuentos borra los descuentos de línea", () => {
+    const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
+    const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });
+    expect(reducirCarrito(d, { tipo: "sinDescuentos" })[0]?.descuentoTexto).toBe("");
+  });
+  it("errorDescuento marca solo los errores del descuento general", () => {
+    const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
+    const con = { puedeDescontar: true, tope: 10 };
+    expect(resumirCarrito(c, "?", con, "pct").errorDescuento).toBe(true);
+    expect(resumirCarrito(c, "30", con).errorDescuento).toBe(true); // supera el tope
+    expect(resumirCarrito(c, "1", con).errorDescuento).toBeFalsy();
+    // Tope superado solo por el descuento de una línea: el campo general no es el culpable.
+    const linea = reducirCarrito(c, {
+      tipo: "cambiar",
+      id: "l1",
+      cambios: { descuentoTexto: "20" },
+    });
+    const r = resumirCarrito(linea, "", con);
+    expect(r.error).toMatch(/tope/);
+    expect(r.errorDescuento).toBe(false);
+    const mala = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { cantidadTexto: "x" } });
+    expect(resumirCarrito(mala, "?", con).errorDescuento).toBe(false);
+  });
   it("con permiso pero tope 0 no hay descuento", () => {
     const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
     const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });

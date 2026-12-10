@@ -27,8 +27,7 @@ export function PanelVenta({
   alCambiarCliente,
   despachar,
   bloqueado,
-  descuentoTexto,
-  alCambiarDescuento,
+  descuento,
   motivoBloqueo,
   puedeCobrar,
   abrirCobro,
@@ -50,8 +49,12 @@ export function PanelVenta({
   alCambiarCliente: (c: ClienteElegido | null) => void;
   despachar: (a: AccionCarrito) => void;
   bloqueado: boolean;
-  descuentoTexto: string;
-  alCambiarDescuento: (texto: string) => void;
+  descuento: {
+    modo: "bs" | "pct";
+    texto: string;
+    alCambiarModo: (m: "bs" | "pct") => void;
+    alCambiarTexto: (texto: string) => void;
+  };
   motivoBloqueo: string | null;
   puedeCobrar: boolean;
   abrirCobro: () => void;
@@ -80,6 +83,13 @@ export function PanelVenta({
   const totales = resumen.totales;
   const hayLineas = cantidadLineas > 0;
   const puedeBajar = permisos.puedeDescontar && permisos.tope > 0;
+  const hayCampoDescuento = hayLineas && puedeBajar && !reserva;
+  // Error del descuento general: junto a su campo (y no repetido junto al Total, para que se anuncie una sola vez).
+  const errorEnCampo =
+    hayCampoDescuento && resumen.errorDescuento && motivoBloqueo === resumen.error
+      ? resumen.error
+      : null;
+  const descuentoGeneral = totales ? totales.sumaLineas - totales.total : 0;
   return (
     <aside
       aria-label="Venta"
@@ -141,6 +151,7 @@ export function PanelVenta({
         ubicacionId={ubicacionId}
         despachar={despachar}
         bloqueado={bloqueado}
+        descuentoGeneral={resumen.error ? 0 : descuentoGeneral}
         listaFija={orden !== null || !!credito?.form.activo}
       />
       {credito && (
@@ -167,25 +178,72 @@ export function PanelVenta({
           Los descuentos están desactivados (tope 0 %). Un encargado puede configurarlo.
         </p>
       )}
-      {hayLineas && puedeBajar && !reserva && (
-        <label className="flex items-center justify-between gap-2 text-[15px]">
-          <span>Descuento de la venta (Bs)</span>
-          <Input
-            aria-label="Descuento de la venta"
-            inputMode="decimal"
-            placeholder="0,00"
-            className="cifra h-11 w-28 text-right"
-            value={descuentoTexto}
-            disabled={bloqueado}
-            onChange={(e) => alCambiarDescuento(e.target.value)}
-          />
-        </label>
+      {hayCampoDescuento && (
+        <fieldset className="flex flex-col gap-2 text-[15px]">
+          <legend className="font-medium">Descuento general (toda la venta)</legend>
+          <div className="flex items-center gap-2">
+            <div role="group" aria-label="Unidad del descuento" className="flex rounded-lg border">
+              {(["bs", "pct"] as const).map((m) => (
+                <Button
+                  key={m}
+                  type="button"
+                  variant={descuento.modo === m ? "default" : "ghost"}
+                  className="h-11 min-w-11 rounded-none first:rounded-l-lg last:rounded-r-lg"
+                  aria-pressed={descuento.modo === m}
+                  disabled={bloqueado}
+                  onClick={() => descuento.alCambiarModo(m)}
+                >
+                  {m === "bs" ? "Bs" : "%"}
+                </Button>
+              ))}
+            </div>
+            <Input
+              aria-label={`Descuento general (${descuento.modo === "bs" ? "Bs" : "%"})`}
+              inputMode="decimal"
+              placeholder={descuento.modo === "bs" ? "0,00" : "0"}
+              className="cifra h-11 min-w-0 flex-1 text-right"
+              value={descuento.texto}
+              disabled={bloqueado}
+              aria-invalid={errorEnCampo ? true : undefined}
+              aria-describedby={errorEnCampo ? "error-descuento" : undefined}
+              onChange={(e) => descuento.alCambiarTexto(e.target.value)}
+            />
+          </div>
+          {!errorEnCampo && (
+            <p className="text-muted-foreground text-sm">
+              {cantidadLineas === 1
+                ? "Se aplica al producto de la venta."
+                : `Se reparte entre los ${cantidadLineas} productos según su importe.`}{" "}
+              Tope: {permisos.tope} %.
+            </p>
+          )}
+          {/* Siempre montado: un role=status que aparece junto con su texto puede no anunciarse. Reemplaza a la ayuda. */}
+          <p
+            id="error-descuento"
+            role="status"
+            className="text-destructive text-[15px] font-medium empty:hidden"
+          >
+            {errorEnCampo}
+          </p>
+        </fieldset>
       )}
       <div className="border-foreground/80 border-t-2 pt-3">
         {totales && totales.subtotal !== totales.total && (
           <p className="text-muted-foreground flex justify-between text-sm">
             <span>Subtotal</span>
             <span className="cifra">{bs(totales.subtotal)}</span>
+          </p>
+        )}
+        {totales && totales.subtotal > totales.sumaLineas && (
+          <p className="text-muted-foreground flex justify-between text-sm">
+            <span>Descuentos por producto</span>
+            <span className="cifra">−{bs(totales.subtotal - totales.sumaLineas)}</span>
+          </p>
+        )}
+        {descuentoGeneral > 0 && (
+          <p className="text-muted-foreground flex justify-between text-sm">
+            <span>Descuento general</span>
+            <span className="cifra">−{bs(descuentoGeneral)}</span>
           </p>
         )}
         <p className="flex items-baseline justify-between">
@@ -202,7 +260,7 @@ export function PanelVenta({
         </p>
       </div>
       <p role="status" className="text-destructive text-[15px] font-medium empty:hidden">
-        {motivoBloqueo}
+        {errorEnCampo ? null : motivoBloqueo}
       </p>
       <Button
         type="button"

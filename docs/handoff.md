@@ -1,7 +1,7 @@
 # Handoff — ERP Multitiendas
 
 Documento vivo. Fuente de verdad para planificar y ejecutar el proyecto.
-Última actualización: 2026-11-13 (demo local y presentación para el cliente). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
+Última actualización: 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
 rediseño, PR #109; falta la fase 2 de verificación y lo que depende del cliente; plan activo:
 `docs/plan-paralelo-rediseno.md`).
 
@@ -27,11 +27,14 @@ están en "Registro del 2026-11-11" y en los planes.
       formato y vitest. Codex `verify-fix`: `fixes_root_cause`.
     - Riesgo conocido: si la caja se cierra desde otro lado con el diálogo de cobro abierto y sin envío en curso, el
       diálogo se cierra y se pierde lo tipeado.
-  - PR 2 (`feat(pos)` fotos, rama `feat/pos-fotos`, worktree `../erp-wt-fotos`): rebasado sobre #127 sin conflicto.
-    Antes del rebase: 121/121 e2e y verificado con Playwright a 890 y 390 px con fotos de prueba. Después del rebase,
-    2 fallas en el proyecto `[ios]` de `catalogo.spec.ts` en investigación. Falta `/ponytail-review`.
-  - PR 3 (`feat(ventas)` descuento, worktree `../erp-wt-descuento`): sin empezar; se rehace desde el plan.
-  - **Cobro de cuotas en un solo diálogo (PR 4, `feat/cobro-cuota-un-modal`; el CTO lo aprobó el 2026-12-09).**
+  - PR 2 (fotos en el POS): **mergeado como #129 el 2026-12-10** (OK del CTO). Las 2 fallas en `[ios]` eran porque
+    faltaba WebKit en la máquina local; instalado, pasan.
+  - PR 3 (descuento general, #131): selector Bs o %, reparto visible por línea y error junto al campo. El reparto
+    sigue el orden de `registrar_venta` (por `producto_id`). El % se redondea hacia abajo para no pasar el tope.
+    - Evidencia: 571 unitarias, 108/108 e2e y revisión en pantalla a 1280 y 390 px con la demo.
+    - Gates: `/code-review` y dos revisiones de Opus, la última "ship". Codex `verify-fix`: `partial`; los dos puntos
+      que quedan no afectan dinero y están en el PR. Avisado al CTO.
+  - **Cobro de cuotas en un solo diálogo (PR 4): mergeado como #128 el 2026-12-10 (OK del CTO).**
     - `Cobro` recibe `monto` (editable, de 0 al saldo). "Monto a cobrar", QR y efectivo quedan en el mismo diálogo.
     - Un cobro sin confirmar deja fijo lo enviado y solo deja reintentar lo mismo.
     - Enter en el monto pasa al QR. Un monto inválido muestra "—" y apaga "Todo QR".
@@ -40,6 +43,7 @@ están en "Registro del 2026-11-11" y en los planes.
     - Gates: `/code-review`, `/ponytail-review` y la revisión de dinero de Opus ("ship"; los 2 LOW se aplicaron).
       Codex: solo el hook.
     - Evidencia: 65/65 e2e (`credito`, `credito-reversos` y `pos-venta`), más typecheck, lint y formato.
+  - **Pendiente:** ver #127, #128, #129 y #131 en producción con Playwright (hace falta que el CTO inicie sesión).
 - **Segunda carga de la planilla Lider (2026-12-10, pedido del CTO)**: `docs/plan-carga-planilla-2026-12-10.md`
   (rama `feat/importacion-recodificar`). Llegan 120 artículos nuevos con códigos repetidos, que irán desde el 598;
   19 precios nuevos; 18 productos que pasan de docena a unidad y el cambio de precio del 292.

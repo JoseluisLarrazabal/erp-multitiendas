@@ -12,7 +12,14 @@ import {
   type LineaResuelta,
   type Permisos,
 } from "../carrito";
-import { brutoLinea, bs, ETIQUETA_LISTA, textoMonto, type Lista } from "../domain";
+import {
+  brutoLinea,
+  bs,
+  ETIQUETA_LISTA,
+  repartirDescuento,
+  textoMonto,
+  type Lista,
+} from "../domain";
 import { SelectorSerie } from "./selector-serie";
 
 type Cambios = Extract<AccionCarrito, { tipo: "cambiar" }>["cambios"];
@@ -25,7 +32,10 @@ export function CarritoLineas({
   despachar,
   bloqueado,
   listaFija = false,
+  descuentoGeneral = 0,
 }: {
+  // Descuento general de la venta en centavos; se muestra el reparto por línea.
+  descuentoGeneral?: number;
   // Lavandería: la lista la fija el interruptor Express de la orden, no cada línea.
   listaFija?: boolean;
   lineas: readonly LineaResuelta[];
@@ -40,9 +50,21 @@ export function CarritoLineas({
   const usadas = new Set(lineas.map((l) => l.linea.serieId).filter((s): s is string => s !== null));
   if (lineas.length === 0)
     return <EstadoVacio>El carrito está vacío. Escanea un código o busca un producto.</EstadoVacio>;
+  const importes = lineas.map((r) =>
+    r.entrada
+      ? brutoLinea(r.entrada.cantidadMilesimas, r.entrada.precio) - r.entrada.descuento
+      : null,
+  );
+  const repartos = importes.every((x) => x !== null)
+    ? repartirDescuento(
+        lineas.map((r, i) => ({ productoId: r.linea.producto.id, importe: importes[i]! })),
+        descuentoGeneral,
+      )
+    : null;
   return (
     <ul aria-label="Carrito" className="divide-border divide-y">
-      {lineas.map(({ linea: l, entrada, precioLista, error }) => {
+      {lineas.map(({ linea: l, entrada, precioLista, error }, i) => {
+        const descGeneral = repartos?.[i] ?? 0;
         const cambiar = (cambios: Cambios) => despachar({ tipo: "cambiar", id: l.id, cambios });
         const listas = listasDisponibles(l.producto);
         // El nombre accesible empieza por el texto visible de la etiqueta.
@@ -65,6 +87,11 @@ export function CarritoLineas({
                     {l.producto.codigo} · lista {bs(precioLista)}
                     {l.producto.unidad === "kg" && " / kg"}
                   </p>
+                  {descGeneral > 0 && (
+                    <p className="text-muted-foreground text-sm">
+                      Desc. general <span className="cifra">−{bs(descGeneral)}</span>
+                    </p>
+                  )}
                 </div>
               </div>
               <p className="cifra ml-auto text-base min-[360px]:ml-0">
@@ -84,7 +111,7 @@ export function CarritoLineas({
             </div>
             <div
               // Bajo `sm` (390 px) cuatro columnas recortan el select de lista: van de a dos.
-              className="grid grid-cols-2 gap-2 sm:[grid-template-columns:var(--columnas)]"
+              className="grid grid-cols-2 items-end gap-2 sm:[grid-template-columns:var(--columnas)]"
               style={
                 {
                   "--columnas": `5rem repeat(${1 + (puedeBajar ? 1 : 0) + (listas.length > 1 && !listaFija ? 1 : 0)}, minmax(0, 1fr))`,
@@ -120,9 +147,9 @@ export function CarritoLineas({
               </label>
               {puedeBajar && (
                 <label className="flex min-w-0 flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground font-medium">Descuento</span>
+                  <span className="text-muted-foreground font-medium">Desc. producto</span>
                   <Input
-                    aria-label={`Descuento de ${l.producto.nombre}`}
+                    aria-label={`Descuento de este producto: ${l.producto.nombre}`}
                     inputMode="decimal"
                     placeholder="0,00"
                     className="cifra h-11 text-right"

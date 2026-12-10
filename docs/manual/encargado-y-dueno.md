@@ -798,7 +798,7 @@ equipo lleva su propia numeración de notas (`PREFIJO-000123`).
 7,5) y pulsar "Guardar tope".
 
 - El tope arranca en 0 %: con 0 % nadie descuenta. Hasta que el cliente lo defina, el mostrador no puede dar descuentos.
-- El tope se mide sobre el subtotal de la venta. Un descuento mayor se rechaza con "El descuento supera el tope permitido."
+- El tope se mide sobre el subtotal de la venta. Un descuento mayor se rechaza con "El descuento supera el tope de N %."
 - Descontar exige el permiso de descuento: dueño y encargado en tienda y frial; dueño, encargado y empleado en lavandería. El
   vendedor no descuenta. El encargado vende desde su propia sesión: no hay clave de autorización en el equipo del vendedor.
 
@@ -895,7 +895,8 @@ equipo con el POS instalado, se pulsa a mano. Detalle en el manual del vendedor.
 | "No se pudo completar la operación. Intenta de nuevo." | Repita. Si sigue, avise al soporte |
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | Busque al cliente por su documento y úselo |
 | "Un producto del carrito ya no tiene precio en esa lista (contado o crédito)." | Cargue el precio en "Precios" |
-| "El descuento supera el tope permitido." | Baje el descuento, o pida al dueño subir el tope en "Descuento" |
+| "El descuento supera el tope de N %." | Baje el descuento, o pida al dueño subir el tope en "Descuento" |
+| "El descuento supera el tope permitido." (lo rechaza el servidor) | Baje el descuento, o pida al dueño subir el tope en "Descuento" |
 | "La inicial es menor al mínimo del negocio. Sube la inicial." | Suba la inicial, o cambie el mínimo en "Parámetros del crédito" |
 | "El pago supera el saldo del crédito." | Cobre solo el saldo que falta |
 | "No hay stock suficiente para reservar esa cantidad en este equipo." | Registre la entrada o reserve menos |

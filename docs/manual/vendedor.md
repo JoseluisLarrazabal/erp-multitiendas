@@ -178,7 +178,7 @@ cliente; mientras tanto la nota se puede guardar como PDF.
   "Sin permiso de descuento: para bajar precios o descontar, pide a un encargado que venda desde su sesión." o, en la
   línea, "Bajo el mínimo (…). Pide a un encargado."
 - Cuando el encargado da un descuento, tiene un tope fijado por el negocio. Si lo supera aparece "El descuento supera
-  el tope permitido." Por ahora el tope arranca en 0 %: nadie descuenta hasta que el cliente fije el tope.
+  el tope de N %." (o, si lo rechaza el servidor, "El descuento supera el tope permitido.") Por ahora el tope arranca en 0 %: nadie descuenta hasta que el cliente fije el tope.
 
 El cliente que pide rebaja debe ser atendido por el encargado en su propio equipo o sesión.
 
@@ -400,7 +400,8 @@ no dé el recibo por válido hasta saber qué pasó: use "Descartar y verificar"
 | "Este equipo ya tiene una caja abierta." | No abrir otra. Seguir vendiendo con la caja abierta. |
 | "No hay efectivo suficiente en la caja para esa operación." | El gasto, retiro o devolución de anticipo es mayor al efectivo disponible. Registrar un monto menor o avisar al encargado. |
 | "Un producto del carrito ya no tiene precio en esa lista (contado o crédito)." | Quitar el producto o cambiar de lista. Avisar al encargado para que cargue el precio. |
-| "El descuento supera el tope permitido." | Bajar el descuento. Avisar al encargado. |
+| "El descuento supera el tope de N %." | Bajar el descuento. Avisar al encargado. |
+| "El descuento supera el tope permitido." (lo rechaza el servidor) | Bajar el descuento. Avisar al encargado. |
 | "El número de nota ya existe." | Reintentar. Si se repite, avisar al encargado. |
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | Usar "Elegir" y buscar al cliente por su CI o NIT. |
 | "No hay stock suficiente para reservar esa cantidad en este equipo." | Reservar una cantidad menor. |

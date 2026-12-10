@@ -37,6 +37,8 @@ export type AccionCarrito =
   | { tipo: "cambiar"; id: string; cambios: Partial<Omit<Linea, "id" | "producto">> }
   | { tipo: "lista"; id: string; lista: Lista }
   | { tipo: "reemplazar"; productos: ReadonlyMap<string, ProductoPos> }
+  // Sin permiso o tope para descontar: borra los descuentos de línea (el llamador comprueba antes que haya alguno: en render, un estado nuevo cada vez sería un bucle).
+  | { tipo: "sinDescuentos" }
   | { tipo: "vaciar" };
 
 const precioDe = (p: ProductoPos, lista: Lista) => p.precios[lista];
@@ -139,6 +141,8 @@ export function reducirCarrito(estado: readonly Linea[], accion: AccionCarrito):
           },
         ];
       });
+    case "sinDescuentos":
+      return estado.map((l) => ({ ...l, descuentoTexto: "" }));
     case "vaciar":
       return [];
   }
@@ -191,12 +195,15 @@ export type ResumenCarrito = {
   lineas: LineaResuelta[];
   totales: Totales | null;
   error: string | null;
+  // `error` viene del descuento general (no de una línea): el panel lo muestra junto a su campo.
+  errorDescuento?: boolean;
 };
 
 export function resumirCarrito(
   lineas: readonly Linea[],
   descuentoVentaTexto: string,
   permisos: Permisos,
+  modoDescuento: "bs" | "pct" = "bs",
 ): ResumenCarrito {
   const resueltas = lineas.map((l) => resolverLinea(l, permisos));
   const descuentoVenta = descuentoVentaTexto.trim() === "" ? 0 : parsearMonto(descuentoVentaTexto);
@@ -208,18 +215,31 @@ export function resumirCarrito(
     return {
       lineas: resueltas,
       totales: null,
-      error: primerError ?? "Descuento de la venta inválido",
+      error:
+        primerError ??
+        (modoDescuento === "pct"
+          ? "Porcentaje inválido (0 a 100, hasta 2 decimales)."
+          : "Descuento general inválido."),
+      errorDescuento: !primerError,
     };
   if (descuentoVenta > 0 && !puedeBajar)
     return {
       lineas: resueltas,
       totales: null,
       error: "Sin permiso de descuento. Pide a un encargado.",
+      errorDescuento: true,
     };
   const totales = calcularTotales(entradas as EntradaLinea[], descuentoVenta, permisos.tope);
   let error = primerError;
-  if (!error && totales.excedeTope) error = `El descuento supera el tope de ${permisos.tope} %.`;
-  if (!error && totales.sumaLineas - descuentoVenta <= 0) error = "El total debe ser mayor a cero.";
+  let errorDescuento = false;
+  if (!error && totales.excedeTope) {
+    error = `El descuento supera el tope de ${permisos.tope} %.`;
+    errorDescuento = descuentoVenta > 0; // el exceso puede venir de una línea
+  }
+  if (!error && totales.sumaLineas - descuentoVenta <= 0) {
+    error = "El total debe ser mayor a cero.";
+    errorDescuento = descuentoVenta > 0;
+  }
   if (
     !error &&
     resueltas.some(
@@ -229,7 +249,7 @@ export function resumirCarrito(
     )
   )
     error = "El descuento de una línea supera su importe.";
-  return { lineas: resueltas, totales, error };
+  return { lineas: resueltas, totales, error, errorDescuento };
 }
 
 export const listasDisponibles = (p: ProductoPos) => LISTAS.filter((l) => p.precios[l] !== null);

@@ -17,7 +17,9 @@ import {
 import {
   aMilesimas,
   buscar,
+  descuentoDesdePorcentaje,
   formatearCantidad,
+  parsearMonto,
   motivoNoVendible,
   type Lista,
   candidatosExactos,
@@ -81,7 +83,14 @@ export function useVenta(o: OpcionesVenta) {
   }, [catalogoDesde, alCambiarCatalogo]);
   const { estado: estadoCatalogo, indice, recargar, registrarVenta } = catalogoHook;
   const [carrito, despachar] = useReducer(reducirCarrito, []);
-  const [descuentoVentaTexto, setDescuentoVentaTexto] = useState("");
+  // Descuento general: en Bs o en % (el % se convierte a Bs antes de resumir; el servidor solo recibe Bs).
+  const [modoDescuento, setModoDescuento] = useState<"bs" | "pct">("bs");
+  // Cambiar de modo vacía el texto, así que uno solo alcanza.
+  const [descuentoTexto, setDescuentoTexto] = useState("");
+  const reiniciarDescuento = useCallback(() => {
+    setModoDescuento("bs");
+    setDescuentoTexto("");
+  }, []);
   const [cliente, setCliente] = useState<ClienteElegido | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [consulta, setConsulta] = useState(false);
@@ -125,9 +134,22 @@ export function useVenta(o: OpcionesVenta) {
     () => ({ puedeDescontar, tope: topeDescuento }),
     [puedeDescontar, topeDescuento],
   );
+  const sumaLineas = useMemo(
+    () => resumirCarrito(carrito, "", permisosCarrito).totales?.sumaLineas ?? 0,
+    [carrito, permisosCarrito],
+  );
+  // Texto en Bs que viaja al resumen y al servidor. "?" fuerza el error de descuento inválido con un % mal escrito.
+  const descuentoVentaTexto = useMemo(() => {
+    if (modoDescuento === "bs") return descuentoTexto;
+    if (descuentoTexto.trim() === "") return "";
+    const pct = parsearMonto(descuentoTexto);
+    return pct === null || pct > 10000
+      ? "?"
+      : textoMonto(descuentoDesdePorcentaje(sumaLineas, pct));
+  }, [modoDescuento, descuentoTexto, sumaLineas]);
   const resumen = useMemo(
-    () => resumirCarrito(carrito, descuentoVentaTexto, permisosCarrito),
-    [carrito, descuentoVentaTexto, permisosCarrito],
+    () => resumirCarrito(carrito, descuentoVentaTexto, permisosCarrito, modoDescuento),
+    [carrito, descuentoVentaTexto, permisosCarrito, modoDescuento],
   );
   const clienteObligatorio = exigeCliente(o.tipoNegocio) || formCredito.activo;
   // El plan, el mínimo y los vencimientos los calcula el servidor (simular_credito), con debounce.
@@ -161,7 +183,7 @@ export function useVenta(o: OpcionesVenta) {
       setNota(n);
       setNotaEnCola(!enviada);
       despachar({ tipo: "vaciar" });
-      setDescuentoVentaTexto("");
+      reiniciarDescuento();
       setCliente(null);
       setExpress(false);
       setFicha(fichaInicial());
@@ -173,7 +195,7 @@ export function useVenta(o: OpcionesVenta) {
       setAnuncio("");
       registrarVenta(items);
     },
-    [registrarVenta],
+    [registrarVenta, reiniciarDescuento],
   );
   // Parámetros del crédito cambiados desde que se activó (inicial, cuotas): se releen SIN tocar precios ni descuentos.
   const refrescarCredito = useCallback(async () => {
@@ -204,6 +226,21 @@ export function useVenta(o: OpcionesVenta) {
   const { hayPendiente, limpiarRechazo } = envio;
   // Cobro a crédito sin confirmar: el carrito, el cliente y las condiciones quedan fijos hasta saber qué pasó.
   const creditoPendiente = envio.pendientes.has(CLAVE_CREDITO);
+
+  // Sin carrito, o sin permiso/tope para descontar, el campo no existe: el descuento no puede quedar aplicado.
+  // Con un cobro en curso (diálogo abierto o envío sin confirmar) el carrito queda fijo: el total mostrado es el enviado.
+  // Se ajusta durante el render (no en un efecto) para que ningún render use el descuento viejo. permisos y negocio no
+  // tienen valor transitorio (use-pos-caja.ts:122/152, use-pos-sesion.ts:211-214), así que "sin permiso/tope" es el dato real.
+  const sinPermisoDescuento = !(puedeDescontar && topeDescuento > 0);
+  if (!cobrando && envio.pendientes.size === 0) {
+    if (
+      (carrito.length === 0 || sinPermisoDescuento) &&
+      (descuentoTexto !== "" || modoDescuento !== "bs")
+    )
+      reiniciarDescuento();
+    if (sinPermisoDescuento && carrito.some((l) => l.descuentoTexto !== ""))
+      despachar({ tipo: "sinDescuentos" });
+  }
 
   const { registrarGuarda } = o;
   useEffect(() => {
@@ -273,7 +310,7 @@ export function useVenta(o: OpcionesVenta) {
         precioFijo: true,
       },
     });
-    setDescuentoVentaTexto("");
+    reiniciarDescuento();
     setCliente({ id: r.clienteId, nombre: r.clienteNombre, documento: null });
     setReserva(r);
     setAviso(null);
@@ -356,7 +393,16 @@ export function useVenta(o: OpcionesVenta) {
     resumen,
     permisosCarrito,
     descuentoVentaTexto,
-    setDescuentoVentaTexto,
+    descuento: {
+      modo: modoDescuento,
+      texto: descuentoTexto,
+      // Cambiar de modo vacía el texto: "5" escrito como Bs no se reaplica en silencio como 5 %.
+      alCambiarModo: (m: "bs" | "pct") => {
+        setModoDescuento(m);
+        setDescuentoTexto("");
+      },
+      alCambiarTexto: setDescuentoTexto,
+    },
     cliente,
     // Con un cobro a crédito sin confirmar el cliente no cambia: el payload pendiente ya lo lleva.
     setCliente: (c: ClienteElegido | null) => {
