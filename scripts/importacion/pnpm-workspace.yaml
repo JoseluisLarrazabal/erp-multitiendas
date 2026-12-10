@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: false
+overrides:
+  # exceljs 4.4 trae unzipper 0.10, con Zip Slip (GHSA-2756-j7rr-9464); quitar cuando exceljs lo suba.
+  unzipper: 0.12.4
