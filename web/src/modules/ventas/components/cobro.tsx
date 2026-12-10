@@ -50,21 +50,29 @@ export function Cobro({
   alCerrar: () => void;
 }) {
   const [montoTexto, setMontoTexto] = useState(textoMonto(totalVenta));
-  // Con `congelado` el monto queda fijo (reintento idéntico): no se vuelve a validar contra el máximo.
-  const montoPedido = monto && !congelado ? parsearMonto(montoTexto) : totalVenta;
+  // Con `congelado` el monto queda fijo (reintento idéntico): sale de lo enviado y no se vuelve a validar contra el máximo.
+  const montoFijo = monto && congelado ? congelado.efectivo + congelado.qr : totalVenta;
+  const montoPedido = monto && !congelado ? parsearMonto(montoTexto) : montoFijo;
   const montoValido =
     !monto ||
     !!congelado ||
     (montoPedido !== null && montoPedido > 0 && montoPedido <= monto.maximo);
   const total = (montoValido ? (montoPedido ?? 0) : 0) - anticipo;
-  const [qrTexto, setQrTexto] = useState(
-    congelado && congelado.qr > 0 ? textoMonto(congelado.qr) : "",
-  );
-  const [recibidoTexto, setRecibidoTexto] = useState(
+  const [qrEscrito, setQrTexto] = useState("");
+  const [recibidoEscrito, setRecibidoTexto] = useState(
     textoMonto(congelado ? congelado.efectivo : total),
   );
   const [recibidoEditado, setRecibidoEditado] = useState(false);
-  const [qrOk, setQrOk] = useState(!!congelado && congelado.qr > 0);
+  const [qrConfirmado, setQrOk] = useState(false);
+  // Congelado, todo sale de lo enviado (también si el cobro se congela con este diálogo ya abierto).
+  const qrTexto = congelado ? (congelado.qr > 0 ? textoMonto(congelado.qr) : "") : qrEscrito;
+  // Congelado conserva lo que escribió el cajero salvo que no alcance el efectivo enviado (solo cambia el vuelto, no lo enviado).
+  const recibidoTexto =
+    congelado && (parsearMonto(recibidoEscrito) ?? 0) < congelado.efectivo
+      ? textoMonto(congelado.efectivo)
+      : recibidoEscrito;
+  const qrOk = congelado ? congelado.qr > 0 : qrConfirmado;
+  const primeroQr = useRef<HTMLInputElement>(null);
   // Sin conexión el QR no se puede comprobar: se cobra como pendiente de verificar, sin casilla.
   const sinRed = useSinRed();
   const primero = useRef<HTMLInputElement>(null);
@@ -91,7 +99,8 @@ export function Cobro({
     setMontoTexto(v);
     setQrOk(false);
     const n = parsearMonto(v);
-    if (!recibidoEditado && n !== null) setRecibidoTexto(textoMonto(Math.max(n - (qr ?? 0), 0)));
+    if (!recibidoEditado && n !== null)
+      setRecibidoTexto(textoMonto(Math.max(n - anticipo - (qr ?? 0), 0)));
   }
 
   return (
@@ -121,7 +130,7 @@ export function Cobro({
         >
           <div className="flex items-baseline justify-between gap-2">
             <AlertDialogTitle className="text-lg font-semibold">{titulo}</AlertDialogTitle>
-            <p className="cifra text-2xl min-[360px]:text-3xl">{bs(total)}</p>
+            <p className="cifra text-2xl min-[360px]:text-3xl">{montoValido ? bs(total) : "—"}</p>
           </div>
           {detalle && (
             <p className="bg-muted rounded-lg px-3 py-2 text-sm tabular-nums">{detalle}</p>
@@ -142,9 +151,15 @@ export function Cobro({
                   inputMode="decimal"
                   autoComplete="off"
                   className="cifra h-12 text-right text-xl md:text-xl"
-                  value={montoTexto}
+                  value={congelado ? textoMonto(montoFijo) : montoTexto}
                   onChange={(e) => cambiarMonto(e.target.value)}
                   onFocus={(e) => e.currentTarget.select()}
+                  // Enter pasa al QR: no envía el cobro (todo en efectivo) sin haber visto el resto.
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    primeroQr.current?.focus();
+                  }}
                 />
                 <p role="status" className="text-muted-foreground text-sm empty:hidden">
                   {montoTexto.trim() !== "" && !montoValido ? monto.error : monto.ayuda}
@@ -158,6 +173,7 @@ export function Cobro({
               <div className="flex gap-2">
                 <Input
                   id="cobro-qr"
+                  ref={primeroQr}
                   inputMode="decimal"
                   placeholder="0,00"
                   autoComplete="off"
@@ -170,6 +186,7 @@ export function Cobro({
                   variant="outline"
                   size="lg"
                   className="h-12"
+                  disabled={!montoValido}
                   onClick={() => cambiarQr(textoMonto(total))}
                 >
                   Todo QR
@@ -212,7 +229,7 @@ export function Cobro({
                 onFocus={(e) => e.currentTarget.select()}
               />
               <p className="text-muted-foreground text-sm tabular-nums">
-                Efectivo a cobrar: {bs(aplicado)}
+                Efectivo a cobrar: {montoValido ? bs(aplicado) : "—"}
               </p>
             </div>
           </fieldset>

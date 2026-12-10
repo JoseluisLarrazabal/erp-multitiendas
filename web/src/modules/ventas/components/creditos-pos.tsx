@@ -202,6 +202,12 @@ export function CreditosPos({
       if (!previo || (s.codigo && PRUEBAN_NO_REGISTRADO.includes(s.codigo))) {
         fijar(creditoId, null, payload.id);
         intento.current = null; // el servidor no guardó nada: el próximo intento estrena id
+        if (elegida.saldo === null) {
+          // Abierto desde una entrada pendiente tras recargar: sin saldo conocido no hay cobro editable. Se cierra y se avisa.
+          cerrarCobro();
+          setAviso(s.error);
+          return;
+        }
       }
       setEstado({ t: "rechazada", mensaje: s.error });
       // Caja cerrada: el POS vuelve a comprobar la sesión del equipo, como al cobrar una venta.
