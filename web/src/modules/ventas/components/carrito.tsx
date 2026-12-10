@@ -111,7 +111,7 @@ export function CarritoLineas({
             </div>
             <div
               // Bajo `sm` (390 px) cuatro columnas recortan el select de lista: van de a dos.
-              className="grid grid-cols-2 gap-2 sm:[grid-template-columns:var(--columnas)]"
+              className="grid grid-cols-2 items-end gap-2 sm:[grid-template-columns:var(--columnas)]"
               style={
                 {
                   "--columnas": `5rem repeat(${1 + (puedeBajar ? 1 : 0) + (listas.length > 1 && !listaFija ? 1 : 0)}, minmax(0, 1fr))`,
@@ -147,9 +147,7 @@ export function CarritoLineas({
               </label>
               {puedeBajar && (
                 <label className="flex min-w-0 flex-col gap-1 text-sm">
-                  <span className="text-muted-foreground font-medium">
-                    Descuento de este producto
-                  </span>
+                  <span className="text-muted-foreground font-medium">Desc. producto</span>
                   <Input
                     aria-label={`Descuento de este producto: ${l.producto.nombre}`}
                     inputMode="decimal"

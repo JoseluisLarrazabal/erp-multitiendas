@@ -100,6 +100,15 @@ describe("carrito", () => {
     const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });
     expect(reducirCarrito(d, { tipo: "sinDescuentos" })[0]?.descuentoTexto).toBe("");
   });
+  it("errorDescuento marca solo los errores del descuento general", () => {
+    const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
+    const con = { puedeDescontar: true, tope: 10 };
+    expect(resumirCarrito(c, "?", con, "pct").errorDescuento).toBe(true);
+    expect(resumirCarrito(c, "30", con).errorDescuento).toBe(true); // supera el tope
+    expect(resumirCarrito(c, "1", con).errorDescuento).toBeFalsy();
+    const mala = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { cantidadTexto: "x" } });
+    expect(resumirCarrito(mala, "?", con).errorDescuento).toBe(false);
+  });
   it("con permiso pero tope 0 no hay descuento", () => {
     const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
     const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });

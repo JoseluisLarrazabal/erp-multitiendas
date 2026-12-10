@@ -92,7 +92,7 @@ de siempre y se anota el número de la boleta.
 
 El empleado de lavandería sí puede dar descuentos, dentro del tope fijado por el negocio.
 
-- El descuento de un producto se escribe en "Descuento de este producto" (solo en Bs). El de toda la venta, en "Descuento general (toda la venta)", en Bs o en %.
+- El descuento de un producto se escribe en "Desc. producto" (solo en Bs). El de toda la venta, en "Descuento general (toda la venta)", en Bs o en %.
 - Si lo supera, aparece "El descuento supera el tope de N %." (si lo rechaza el servidor: "El descuento supera el tope permitido.")
 - Por ahora el tope arranca en 0 %: nadie descuenta hasta que el cliente fije el tope. Mientras tanto aparece "Los
   descuentos están desactivados (tope 0 %). Un encargado puede configurarlo."

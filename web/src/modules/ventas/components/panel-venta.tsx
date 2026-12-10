@@ -84,6 +84,12 @@ export function PanelVenta({
   const totales = resumen.totales;
   const hayLineas = cantidadLineas > 0;
   const puedeBajar = permisos.puedeDescontar && permisos.tope > 0;
+  const hayCampoDescuento = hayLineas && puedeBajar && !reserva;
+  // Error del descuento general: junto a su campo (y no repetido junto al Total, para que se anuncie una sola vez).
+  const errorEnCampo =
+    hayCampoDescuento && resumen.errorDescuento && motivoBloqueo === resumen.error
+      ? resumen.error
+      : null;
   const descuentoGeneral = totales ? totales.sumaLineas - totales.total : 0;
   return (
     <aside
@@ -173,7 +179,7 @@ export function PanelVenta({
           Los descuentos están desactivados (tope 0 %). Un encargado puede configurarlo.
         </p>
       )}
-      {hayLineas && puedeBajar && !reserva && (
+      {hayCampoDescuento && (
         <fieldset className="flex flex-col gap-2 text-[15px]">
           <legend className="font-medium">Descuento general (toda la venta)</legend>
           <div className="flex items-center gap-2">
@@ -199,6 +205,8 @@ export function PanelVenta({
               className="cifra h-11 min-w-0 flex-1 text-right"
               value={descuento.modo === "bs" ? descuento.bsTexto : descuento.pctTexto}
               disabled={bloqueado}
+              aria-invalid={errorEnCampo ? true : undefined}
+              aria-describedby={errorEnCampo ? "error-descuento" : undefined}
               onChange={(e) => descuento.alCambiarTexto(e.target.value)}
             />
           </div>
@@ -206,9 +214,17 @@ export function PanelVenta({
             {cantidadLineas === 1
               ? "Se aplica al producto de la venta."
               : `Se reparte entre los ${cantidadLineas} productos según su importe.`}{" "}
-            Para descontar un solo producto, usa el descuento de esa línea. El % se calcula sobre el
-            importe de los productos. Tope: {permisos.tope} % de la venta.
+            Tope: {permisos.tope} %.
           </p>
+          {errorEnCampo && (
+            <p
+              id="error-descuento"
+              role="status"
+              className="text-destructive text-[15px] font-medium"
+            >
+              {errorEnCampo}
+            </p>
+          )}
         </fieldset>
       )}
       <div className="border-foreground/80 border-t-2 pt-3">
@@ -244,7 +260,7 @@ export function PanelVenta({
         </p>
       </div>
       <p role="status" className="text-destructive text-[15px] font-medium empty:hidden">
-        {motivoBloqueo}
+        {errorEnCampo ? null : motivoBloqueo}
       </p>
       <Button
         type="button"
