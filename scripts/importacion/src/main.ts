@@ -4,6 +4,9 @@ import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
+  evaluarGuarda,
+  idsConInicial,
+  productosPorCodigo,
   escribir,
   leerEstado,
   type Cliente,
@@ -11,7 +14,7 @@ import {
   type ResultadoEscritura,
 } from "./escribir.ts";
 import { escribirFotos, leerFotos, planificarFotos, type ResultadoFotos } from "./fotos.ts";
-import { leerProductos } from "./leer.ts";
+import { acotarFilas, leerProductos, parsearRecorte, type Rango, type Recodificacion } from "./leer.ts";
 import { construirPlan } from "./plan.ts";
 import {
   armarReporte,
@@ -31,7 +34,13 @@ export type Opciones = {
   esperadas?: number;
   /** Solo sube y asigna fotos a productos que ya existen: no crea categorías ni productos ni registra stock. */
   soloFotos?: boolean;
+  /** Limita la importación a estas filas de la planilla; las demás no se escriben ni cuentan en la conciliación. */
+  filas?: Rango;
+  /** Con `filas`: el código de cada fila del rango pasa a ser n, n+1, … */
+  codigoDesde?: number;
 };
+
+export type ReporteImportacion = Reporte & { recodificacion: Recodificacion[] };
 
 export async function importar({
   archivo,
@@ -40,14 +49,31 @@ export async function importar({
   rutaReporte,
   esperadas,
   soloFotos = false,
-}: Opciones): Promise<Reporte> {
-  const plan = construirPlan(await leerProductos(archivo));
-  const leidas = await leerFotos(archivo);
+  filas,
+  codigoDesde,
+}: Opciones): Promise<ReporteImportacion> {
+  const { filas: crudas, mapa } = acotarFilas(await leerProductos(archivo), { filas, codigoDesde });
+  const plan = construirPlan(crudas);
+  const leida = await leerFotos(archivo);
+  // Las fotos de otras filas no son de este recorte: sin esto saldrían como avisos "foto_fila_sin_producto".
+  const leidas = filas
+    ? { ...leida, anclas: leida.anclas.filter((a) => a.fila >= filas.desde && a.fila <= filas.hasta) }
+    : leida;
   const planFotos = planificarFotos(plan, leidas);
   let escritura: ResultadoEscritura | null = null;
   let escrituraFotos: ResultadoFotos | null = null;
   let estado: EstadoBase | null = null;
   if (cliente) {
+    // Antes de cualquier escritura (incluidas las fotos): un recorte no puede tocar productos ajenos.
+    if (filas) {
+      const existentes = await productosPorCodigo(cliente, negocioId, plan.aceptadas.map((p) => p.codigo));
+      const conInicial = soloFotos ? new Set<string>() : await idsConInicial(cliente, negocioId, [...existentes.values()].map((e) => e.id));
+      const g = evaluarGuarda(plan.aceptadas, existentes, conInicial, soloFotos);
+      if (g.ajenos.length > 0)
+        throw new Error(`--filas: ${g.ajenos.length} códigos ya son de otro producto (${g.ajenos.slice(0, 5).join(", ")}…): no se escribió nada. Usa --codigo-desde`);
+      if (g.sinInicial.length > 0)
+        throw new Error(`--filas: ${g.sinInicial.length} productos propios no tienen stock inicial y se les sumaría (${g.sinInicial.slice(0, 5).join(", ")}…): no se escribió nada`);
+    }
     if (!soloFotos) escritura = await escribir(cliente, negocioId, plan);
     escrituraFotos = await escribirFotos(cliente, negocioId, planFotos, leidas.imagenes, soloFotos);
     estado = await leerEstado(
@@ -61,8 +87,9 @@ export async function importar({
     plan: planFotos,
     escritura: escrituraFotos,
   });
-  escribirReporte(rutaReporte, reporte);
-  return reporte;
+  const completo = { ...reporte, recodificacion: mapa };
+  escribirReporte(rutaReporte, completo);
+  return completo;
 }
 
 const LOCALES = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -83,6 +110,8 @@ async function cli(): Promise<number> {
       esperadas: { type: "string" },
       produccion: { type: "boolean", default: false },
       "solo-fotos": { type: "boolean", default: false },
+      filas: { type: "string" },
+      "codigo-desde": { type: "string" },
     },
     strict: true,
   });
@@ -91,8 +120,15 @@ async function cli(): Promise<number> {
     values.esperadas === undefined ? undefined : /^\d+$/.test(values.esperadas) ? Number(values.esperadas) : NaN;
   if (!values.archivo || !negocio.success || !values.reporte || Number.isNaN(esperadas)) {
     console.error(
-      "Uso: node src/main.ts --archivo <xlsx> --negocio <uuid> --reporte <ruta.json> [--esperadas <n>] [--seco] [--solo-fotos] [--produccion]",
+      "Uso: node src/main.ts --archivo <xlsx> --negocio <uuid> --reporte <ruta.json> [--esperadas <n>] [--seco] [--solo-fotos] [--filas <desde>-<hasta> [--codigo-desde <n>]] [--produccion]",
     );
+    return 1;
+  }
+  let recorte: ReturnType<typeof parsearRecorte>;
+  try {
+    recorte = parsearRecorte(values.filas, values["codigo-desde"]);
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : "opciones inválidas");
     return 1;
   }
   // Antes de tocar la base: el reporte lista filas del cliente y no puede acabar en un repo.
@@ -129,6 +165,7 @@ async function cli(): Promise<number> {
     rutaReporte: values.reporte,
     esperadas,
     soloFotos: values["solo-fotos"],
+    ...recorte,
   });
   for (const linea of resumenConsola(reporte)) console.log(linea);
   console.log("Reporte escrito en el archivo indicado");

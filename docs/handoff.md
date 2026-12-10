@@ -44,9 +44,15 @@ están en "Registro del 2026-11-11" y en los planes.
       Codex: solo el hook.
     - Evidencia: 65/65 e2e (`credito`, `credito-reversos` y `pos-venta`), más typecheck, lint y formato.
   - **Pendiente:** ver #127, #128, #129 y #131 en producción con Playwright (hace falta que el CTO inicie sesión).
-- **Segunda carga de la planilla Lider (2026-12-10, pedido del CTO)**: `docs/plan-carga-planilla-2026-12-10.md`
-  (rama `feat/importacion-recodificar`). Llegan 120 artículos nuevos con códigos repetidos, que irán desde el 598;
-  19 precios nuevos; 18 productos que pasan de docena a unidad y el cambio de precio del 292.
+- **Segunda carga de la planilla Lider (2026-12-10, pedido del CTO)**: `docs/plan-carga-planilla-2026-12-10.md`, PR #130.
+  Detalle con datos del cliente, reportes y `correr.sh`: `~/.cache/erp-recupera/precios-2026-12-10/` (fuera del repo).
+  - Precios: seco contra producción hecho el 2026-12-10, sin fallas. Hay 34 por cargar: 19 que no tenían precio y 15
+    que ya se renombraron en el panel. Falta `precios-escribir`, que corre el CTO.
+  - Con #130 en `main`: `nuevos-control`, `nuevos` y `nuevos-precios` (120 artículos, códigos desde el 598); después
+    `unidades-seco` y `unidades-escribir` (18 de docena a unidad y una baja de precio), con las cajas cerradas.
+  - Para el cliente: 11 productos con nombre distinto, 22 sin precio, 2 que dicen "unidad" con stock y precio de
+    docena, 2 filas sin código, 31 diferencias de stock para el conteo y 2 productos de la base con código de prueba.
+  - #132 fijó `unzipper` 0.12.4 en el importador: `pnpm audit` fallaba por una vulnerabilidad que no nos alcanza.
 - **Plan anterior (2026-12-01, aprobado por el CTO): capacitación de la encargada, planilla Lider nueva y foto
   ampliable** (`docs/plan-capacitacion-planilla-fotos.md`). Estado al 2026-12-01, 18:20:
   - **Planilla Lider (bajada el 2026-12-01 sin login, con los links de abajo):**
