@@ -210,21 +210,22 @@ export function PanelVenta({
               onChange={(e) => descuento.alCambiarTexto(e.target.value)}
             />
           </div>
-          <p className="text-muted-foreground text-sm">
-            {cantidadLineas === 1
-              ? "Se aplica al producto de la venta."
-              : `Se reparte entre los ${cantidadLineas} productos según su importe.`}{" "}
-            Tope: {permisos.tope} %.
-          </p>
-          {errorEnCampo && (
-            <p
-              id="error-descuento"
-              role="status"
-              className="text-destructive text-[15px] font-medium"
-            >
-              {errorEnCampo}
+          {!errorEnCampo && (
+            <p className="text-muted-foreground text-sm">
+              {cantidadLineas === 1
+                ? "Se aplica al producto de la venta."
+                : `Se reparte entre los ${cantidadLineas} productos según su importe.`}{" "}
+              Tope: {permisos.tope} %.
             </p>
           )}
+          {/* Siempre montado: un role=status que aparece junto con su texto puede no anunciarse. Reemplaza a la ayuda. */}
+          <p
+            id="error-descuento"
+            role="status"
+            className="text-destructive text-[15px] font-medium empty:hidden"
+          >
+            {errorEnCampo}
+          </p>
         </fieldset>
       )}
       <div className="border-foreground/80 border-t-2 pt-3">
