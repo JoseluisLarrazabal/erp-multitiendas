@@ -29,6 +29,9 @@ están en "Registro del 2026-11-11" y en los planes.
       diálogo se cierra y se pierde lo tipeado.
   - PR 2 (fotos en el POS): **mergeado como #129 el 2026-12-10** (OK del CTO). Las 2 fallas en `[ios]` eran porque
     faltaba WebKit en la máquina local; instalado, pasan.
+    - Regresión de #129, corregida en `fix/foto-rota-ampliable`: con la foto rota, la miniatura dejaba de abrir la ventana
+      que lo avisa. Además, si la imagen fallaba antes de hidratar, el `onError` se perdía.
+    - Pendiente menor, anterior a #129: la vista previa de `foto-campo.tsx` no maneja una foto que no carga.
   - PR 3 (descuento general, #131): selector Bs o %, reparto visible por línea y error junto al campo. El reparto
     sigue el orden de `registrar_venta` (por `producto_id`). El % se redondea hacia abajo para no pasar el tope.
     - Evidencia: 571 unitarias, 108/108 e2e y revisión en pantalla a 1280 y 390 px con la demo.
