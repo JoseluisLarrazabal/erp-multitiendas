@@ -88,6 +88,7 @@ export function useVenta(o: OpcionesVenta) {
   const [descuentoBsTexto, setDescuentoBsTexto] = useState("");
   const [descuentoPctTexto, setDescuentoPctTexto] = useState("");
   const reiniciarDescuento = useCallback(() => {
+    setModoDescuento("bs");
     setDescuentoBsTexto("");
     setDescuentoPctTexto("");
   }, []);
@@ -138,7 +139,7 @@ export function useVenta(o: OpcionesVenta) {
     () => resumirCarrito(carrito, "", permisosCarrito).totales?.sumaLineas ?? 0,
     [carrito, permisosCarrito],
   );
-  // Texto en Bs que viaja al resumen y al servidor. "?" fuerza "Descuento de la venta inválido" con un % mal escrito.
+  // Texto en Bs que viaja al resumen y al servidor. "?" fuerza el error de descuento inválido con un % mal escrito.
   const descuentoVentaTexto = useMemo(() => {
     if (modoDescuento === "bs") return descuentoBsTexto;
     if (descuentoPctTexto.trim() === "") return "";
@@ -148,9 +149,14 @@ export function useVenta(o: OpcionesVenta) {
       : textoMonto(descuentoDesdePorcentaje(sumaLineas, pct));
   }, [modoDescuento, descuentoBsTexto, descuentoPctTexto, sumaLineas]);
   const resumen = useMemo(
-    () => resumirCarrito(carrito, descuentoVentaTexto, permisosCarrito),
-    [carrito, descuentoVentaTexto, permisosCarrito],
+    () => resumirCarrito(carrito, descuentoVentaTexto, permisosCarrito, modoDescuento),
+    [carrito, descuentoVentaTexto, permisosCarrito, modoDescuento],
   );
+  // Sin carrito, o sin permiso/tope para descontar, el campo no existe: el descuento no puede quedar aplicado.
+  const hayDescuentoEscrito = descuentoBsTexto !== "" || descuentoPctTexto !== "";
+  const sinCampoDescuento = carrito.length === 0 || !(puedeDescontar && topeDescuento > 0);
+  // Se ajusta durante el render (no en un efecto) para que ningún render use el descuento viejo.
+  if (sinCampoDescuento && hayDescuentoEscrito) reiniciarDescuento();
   const clienteObligatorio = exigeCliente(o.tipoNegocio) || formCredito.activo;
   // El plan, el mínimo y los vencimientos los calcula el servidor (simular_credito), con debounce.
   const { resultado: credito, reintentar: reintentarPlan } = useSimulacionCredito({
@@ -382,7 +388,12 @@ export function useVenta(o: OpcionesVenta) {
       modo: modoDescuento,
       bsTexto: descuentoBsTexto,
       pctTexto: descuentoPctTexto,
-      alCambiarModo: setModoDescuento,
+      // Cambiar de modo vacía el texto: "5" escrito como Bs no se reaplica en silencio como 5 %.
+      alCambiarModo: (m: "bs" | "pct") => {
+        setModoDescuento(m);
+        setDescuentoBsTexto("");
+        setDescuentoPctTexto("");
+      },
       alCambiarTexto: modoDescuento === "bs" ? setDescuentoBsTexto : setDescuentoPctTexto,
     },
     cliente,

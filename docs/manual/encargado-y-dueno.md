@@ -896,6 +896,7 @@ equipo con el POS instalado, se pulsa a mano. Detalle en el manual del vendedor.
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | Busque al cliente por su documento y úselo |
 | "Un producto del carrito ya no tiene precio en esa lista (contado o crédito)." | Cargue el precio en "Precios" |
 | "El descuento supera el tope de N %." | Baje el descuento, o pida al dueño subir el tope en "Descuento" |
+| "El descuento supera el tope permitido." (lo rechaza el servidor) | Baje el descuento, o pida al dueño subir el tope en "Descuento" |
 | "La inicial es menor al mínimo del negocio. Sube la inicial." | Suba la inicial, o cambie el mínimo en "Parámetros del crédito" |
 | "El pago supera el saldo del crédito." | Cobre solo el saldo que falta |
 | "No hay stock suficiente para reservar esa cantidad en este equipo." | Registre la entrada o reserve menos |

@@ -92,8 +92,8 @@ de siempre y se anota el número de la boleta.
 
 El empleado de lavandería sí puede dar descuentos, dentro del tope fijado por el negocio.
 
-- El descuento por línea o por toda la venta se escribe en "Descuento de este producto" (por línea) o en "Descuento general (toda la venta)", en Bs o en %.
-- Si lo supera, aparece "El descuento supera el tope de N %."
+- El descuento de un producto se escribe en "Descuento de este producto" (solo en Bs). El de toda la venta, en "Descuento general (toda la venta)", en Bs o en %.
+- Si lo supera, aparece "El descuento supera el tope de N %." (si lo rechaza el servidor: "El descuento supera el tope permitido.")
 - Por ahora el tope arranca en 0 %: nadie descuenta hasta que el cliente fije el tope. Mientras tanto aparece "Los
   descuentos están desactivados (tope 0 %). Un encargado puede configurarlo."
 
@@ -238,6 +238,7 @@ reintentar: solo descartar. Mientras haya una operación rechazada, el equipo no
 | "No hay efectivo suficiente en la caja para esa operación." | Registrar un monto menor o avisar al encargado. |
 | "Un producto del carrito ya no tiene precio en esa lista (contado o crédito)." | Un servicio perdió su precio. Quitarlo y avisar al encargado. |
 | "El descuento supera el tope de N %." | Bajar el descuento. |
+| "El descuento supera el tope permitido." (lo rechaza el servidor) | Bajar el descuento. |
 | "El número de nota ya existe." | Reintentar. Si se repite, avisar al encargado. |
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | Usar "Elegir" y buscar al cliente por su CI o NIT. |
 | "La orden no puede pasar a ese estado." | Solo se avanza o se vuelve un paso. Revisar el estado actual de la orden. |

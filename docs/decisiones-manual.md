@@ -194,7 +194,7 @@ de la preentrega (`PP`, `AUDP`): las reglas que cambiaron se corrigieron y las n
   "PR 1" (B-1); `use-venta.ts`
 - **El tope de descuento de cada negocio arranca en 0 %: nadie descuenta hasta que se configure** (panel, "Descuento",
   solo con `usuarios`). Lo define el cliente. _Pendiente (cliente, D-03)_ · PF-2:70-71; H:254
-- **Descuento: por línea y por venta, en Bs.** Se rechaza si supera el tope (`ERP_DESCUENTO_TOPE`), medido sobre el
+- **Descuento: por línea en Bs; general de la venta en Bs o en %.** Se rechaza si supera el tope (`ERP_DESCUENTO_TOPE`), medido sobre el
   subtotal. _Vigente_ · PF-2:62-64; `erp-errores.ts:17`
 - **Piso de precio = el menor entre el precio `mínimo` y el de la lista elegida.** Hasta el piso se negocia sin permiso;
   por debajo exige `descontar` y cuenta para el tope. El precio final siempre es mayor a 0 y el total de una venta mayor a 0.

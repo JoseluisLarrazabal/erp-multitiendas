@@ -197,6 +197,7 @@ export function resumirCarrito(
   lineas: readonly Linea[],
   descuentoVentaTexto: string,
   permisos: Permisos,
+  modoDescuento: "bs" | "pct" = "bs",
 ): ResumenCarrito {
   const resueltas = lineas.map((l) => resolverLinea(l, permisos));
   const descuentoVenta = descuentoVentaTexto.trim() === "" ? 0 : parsearMonto(descuentoVentaTexto);
@@ -208,7 +209,11 @@ export function resumirCarrito(
     return {
       lineas: resueltas,
       totales: null,
-      error: primerError ?? "Descuento de la venta inválido",
+      error:
+        primerError ??
+        (modoDescuento === "pct"
+          ? "Porcentaje inválido (0 a 100, hasta 2 decimales)."
+          : "Descuento general inválido."),
     };
   if (descuentoVenta > 0 && !puedeBajar)
     return {

@@ -146,7 +146,7 @@ export function PanelVenta({
         ubicacionId={ubicacionId}
         despachar={despachar}
         bloqueado={bloqueado}
-        descuentoGeneral={descuentoGeneral}
+        descuentoGeneral={resumen.error ? 0 : descuentoGeneral}
         listaFija={orden !== null || !!credito?.form.activo}
       />
       {credito && (
@@ -203,9 +203,11 @@ export function PanelVenta({
             />
           </div>
           <p className="text-muted-foreground text-sm">
-            Se reparte entre los {cantidadLineas} productos según su importe. Para descontar un solo
-            producto, usa el descuento de esa línea. El % se calcula sobre el importe de los
-            productos. Tope: {permisos.tope} % de la venta.
+            {cantidadLineas === 1
+              ? "Se aplica al producto de la venta."
+              : `Se reparte entre los ${cantidadLineas} productos según su importe.`}{" "}
+            Para descontar un solo producto, usa el descuento de esa línea. El % se calcula sobre el
+            importe de los productos. Tope: {permisos.tope} % de la venta.
           </p>
         </fieldset>
       )}

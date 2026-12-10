@@ -86,6 +86,14 @@ describe("carrito", () => {
     expect(resumirCarrito(c, "", sinPermiso).error).toMatch(/encargado/);
     expect(resumirCarrito(c, "", conPermiso).error).toBeNull();
   });
+  it("descuento general inválido: mensaje según la unidad", () => {
+    const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
+    const con = { puedeDescontar: true, tope: 50 };
+    expect(resumirCarrito(c, "?", con, "pct").error).toBe(
+      "Porcentaje inválido (0 a 100, hasta 2 decimales).",
+    );
+    expect(resumirCarrito(c, "abc", con).error).toBe("Descuento general inválido.");
+  });
   it("con permiso pero tope 0 no hay descuento", () => {
     const c = reducirCarrito([], { tipo: "agregar", producto: producto(), id: "l1" });
     const d = reducirCarrito(c, { tipo: "cambiar", id: "l1", cambios: { descuentoTexto: "1" } });
