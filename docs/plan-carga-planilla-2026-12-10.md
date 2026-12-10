@@ -68,3 +68,20 @@ El CTO pidió el 2026-12-10 revisar la planilla de carga y cargar lo nuevo: art�
 - La integración con un producto con reservas: solo está la prueba unitaria.
 - Que los nombres de los 18 en producción contengan "docena". Lo dice el seco.
 - La integración `precios.test.ts` falló una vez (`reading 'sheets'` en exceljs) y pasó en 5 corridas seguidas. Parece la carrera de lectura que ya describe `leer.ts`.
+
+## Resultado (2026-12-10, cerrado)
+Las corridas las hizo el CTO desde su terminal. Claude revisó cada reporte antes del paso siguiente y miró el resultado en producción con Playwright. Los reportes, con los datos del cliente, están en `~/.cache/erp-recupera/precios-2026-12-10/`, fuera del repo.
+
+| Paso | Reporte | Resultado |
+|---|---|---|
+| `precios-escribir` | `precios-precios-escribir-20261210-080441.json` | 34 precios y 34 costos, 0 fallidas. Los 502 previos no se tocaron. En el panel se ven los 34. |
+| `nuevos-control` | `nuevos-control-20261210-084112.json` | Los 120 códigos (598 a 717) estaban libres. |
+| `nuevos` | `nuevos-20261210-084112.json` | 120 productos, 120 fotos y 1.445 unidades en Depósito (la planilla dice depósito en las 120 filas). 2 categorías nuevas. Los 9 controles de conciliación dan OK. |
+| `nuevos-precios` | `nuevos-precios-20261210-092050.json` | 120 precios y 120 costos, 0 fallidas. |
+| `unidades-escribir` | `unidades-20261210-092405.json` | 19 aplicados (18 de docena a unidad y una baja de precio), 0 fallidos y 0 a medias. El stock por 12 coincide con la planilla en los 18. |
+
+- En el panel se comprobaron el código 598 (foto y precio), los convertidos 212 y 216 (nombre "unidad" y precio por unidad) y el 292 con su precio nuevo.
+- Cajas de Multitienda Lider: ninguna abierta antes de `unidades-escribir`. Lo de las ventas sin sincronizar lo confirmó el CTO, porque desde el panel no se ve.
+- El precio y el costo por unidad que trae la planilla no son el de la docena dividido entre 12: en la mayoría salen entre un 40 % y un 50 % más altos. Se cargaron tal cual, como decidió el CTO, y el punto queda para confirmar con el cliente.
+- Incidente: al CTO no le funcionaba la `service_role` porque había copiado la de otro proyecto de Supabase (otro `ref`). Además pegó en el chat esa clave y la contraseña del dueño de producción. Claude no usó ninguna de las dos. Hay que rotar la clave del otro proyecto y cambiar la contraseña del dueño.
+- La CLI de Supabase de esta máquina tiene sesión con una cuenta sin acceso al proyecto de producción (403 al pedir las claves). Por eso el modo `fotos` de `correr.sh` siempre termina pidiendo la clave a mano.

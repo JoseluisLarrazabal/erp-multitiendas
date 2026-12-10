@@ -1,7 +1,7 @@
 # Handoff — ERP Multitiendas
 
 Documento vivo. Fuente de verdad para planificar y ejecutar el proyecto.
-Última actualización: 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
+Última actualización: 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla hecha). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
 rediseño, PR #109; falta la fase 2 de verificación y lo que depende del cliente; plan activo:
 `docs/plan-paralelo-rediseno.md`).
 
@@ -16,7 +16,8 @@ están en "Registro del 2026-11-11" y en los planes.
   la caja cerrada** (`docs/plan-pos-fotos-descuento-caja.md`). Son tres PRs en orden: `fix(pos)` caja cerrada,
   `feat(pos)` fotos y `feat(ventas)` descuento. El CTO descartó el QR en el cobro de cuotas: el cliente no ve la
   pantalla, y el campo "Pago por QR (Bs)" ya existe.
-  - PR 1: **mergeado como #127 el 2026-12-09** (OK del CTO). No verificado en producción con Playwright.
+  - PR 1: **mergeado como #127 el 2026-12-09** (OK del CTO). En producción (2026-12-10, Playwright): con la caja
+    cerrada solo se ve "Abrir caja".
     Rama original `fix/pos-venta-caja-cerrada`: sin caja se oculta solo la zona de venta (grilla, barra
     "Cobrar" móvil, F2 y "/"). El carrito sigue en memoria. Siguen a la vista "Cambiar equipo", los avisos de cobros
     sin confirmar y la nota. Un primer intento ocultaba todo `VentaEnCurso`; `/code-review` mostró que eso escondía
@@ -29,7 +30,7 @@ están en "Registro del 2026-11-11" y en los planes.
       diálogo se cierra y se pierde lo tipeado.
   - PR 2 (fotos en el POS): **mergeado como #129 el 2026-12-10** (OK del CTO). Las 2 fallas en `[ios]` eran porque
     faltaba WebKit en la máquina local; instalado, pasan.
-    - Regresión de #129, corregida en `fix/foto-rota-ampliable`: con la foto rota, la miniatura dejaba de abrir la ventana
+    - Regresión de #129, **corregida en #133 (mergeado el 2026-12-10, OK del CTO)**: con la foto rota, la miniatura dejaba de abrir la ventana
       que lo avisa. Además, si la imagen fallaba antes de hidratar, el `onError` se perdía.
     - Pendiente menor, anterior a #129: la vista previa de `foto-campo.tsx` no maneja una foto que no carga.
   - PR 3 (descuento general, #131): selector Bs o %, reparto visible por línea y error junto al campo. El reparto
@@ -46,13 +47,19 @@ están en "Registro del 2026-11-11" y en los planes.
     - Gates: `/code-review`, `/ponytail-review` y la revisión de dinero de Opus ("ship"; los 2 LOW se aplicaron).
       Codex: solo el hook.
     - Evidencia: 65/65 e2e (`credito`, `credito-reversos` y `pos-venta`), más typecheck, lint y formato.
-  - **Pendiente:** ver #127, #128, #129 y #131 en producción con Playwright (hace falta que el CTO inicie sesión).
+  - **En producción (2026-12-10):** Productos carga las 25 fotos de la página sin errores en consola. **Sin ver:** el
+    POS con caja abierta (fotos en buscador y carrito, descuento general) y el cobro de cuotas. Abrir una caja deja un
+    registro contable real: se hace cuando el cliente abra caja o con el OK del CTO.
+  - Pendiente: la lista de Productos baja las fotos originales (unos 4,2 MB por página de 25). Conviene una
+    miniatura (transformación de Storage o una copia chica al subir). Va en un PR aparte.
 - **Segunda carga de la planilla Lider (2026-12-10, pedido del CTO)**: `docs/plan-carga-planilla-2026-12-10.md`, PR #130.
   Detalle con datos del cliente, reportes y `correr.sh`: `~/.cache/erp-recupera/precios-2026-12-10/` (fuera del repo).
-  - Precios: seco contra producción hecho el 2026-12-10, sin fallas. Hay 34 por cargar: 19 que no tenían precio y 15
-    que ya se renombraron en el panel. Falta `precios-escribir`, que corre el CTO.
-  - Con #130 en `main`: `nuevos-control`, `nuevos` y `nuevos-precios` (120 artículos, códigos desde el 598); después
-    `unidades-seco` y `unidades-escribir` (18 de docena a unidad y una baja de precio), con las cajas cerradas.
+  - **Hecha el 2026-12-10, con todos los pasos sin fallas** (resultado y reportes en la sección "Resultado" del plan):
+    34 precios, 120 artículos nuevos con foto, stock y precio, 18 productos de docena a unidad y una baja de precio.
+  - Incidente: el CTO pegó en el chat la contraseña del dueño de producción y la `service_role` de **otro** proyecto
+    de Supabase. **Pendiente del CTO:** cambiar esa contraseña y rotar esa clave.
+  - Para confirmar con el cliente: el precio y el costo por unidad de los 18 convertidos salen entre un 40 % y un
+    50 % más altos que la docena dividida entre 12. También hay marcas mal escritas en las filas nuevas.
   - Para el cliente: 11 productos con nombre distinto, 22 sin precio, 2 que dicen "unidad" con stock y precio de
     docena, 2 filas sin código, 31 diferencias de stock para el conteo y 2 productos de la base con código de prueba.
   - #132 fijó `unzipper` 0.12.4 en el importador: `pnpm audit` fallaba por una vulnerabilidad que no nos alcanza.
