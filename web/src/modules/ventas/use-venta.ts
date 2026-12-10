@@ -32,6 +32,7 @@ import type { DatosNegocio, Equipo } from "./queries";
 import type { VentaPayload } from "./schemas";
 import { useAtajos } from "./use-atajos";
 import { useCatalogo } from "./use-catalogo";
+import { useFotosPos } from "./use-fotos-pos";
 import { useSimulacionCredito } from "./use-simulacion-credito";
 import type { ColaPos } from "./use-cola";
 import { CLAVE_CREDITO, useEnvio } from "./use-envio";
@@ -210,6 +211,11 @@ export function useVenta(o: OpcionesVenta) {
   }, [registrarGuarda, hayPendiente]);
 
   const resultados = useMemo(() => (indice ? buscar(indice, busqueda) : []), [indice, busqueda]);
+  const idsConFoto = useMemo(
+    () => [...resultados.map((p) => p.id), ...carrito.map((l) => l.producto.id)],
+    [resultados, carrito],
+  );
+  const fotos = useFotosPos(catalogoHook.fotosPath, idsConFoto);
 
   function agregar(p: ProductoPos) {
     if (reserva)
@@ -342,6 +348,7 @@ export function useVenta(o: OpcionesVenta) {
 
   return {
     ...catalogoHook,
+    fotos,
     campo,
     titulo,
     carrito,

@@ -211,7 +211,8 @@ test.describe("dueño: catálogo", () => {
     await expect(ventana).toBeVisible();
     await cargada().toBeGreaterThan(0);
     const grande = (await foto.boundingBox())!;
-    expect(grande.width).toBeGreaterThan(chica.width * 4);
+    // La miniatura mide 48 px y el diálogo amplía a 192 px como mínimo.
+    expect(grande.width).toBeGreaterThan(chica.width * 3);
     await expect(ventana.getByRole("button", { name: "Cerrar" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(ventana).toBeHidden();

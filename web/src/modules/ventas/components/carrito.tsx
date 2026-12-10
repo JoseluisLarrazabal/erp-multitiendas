@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Input } from "@/components/ui/input";
+import { MiniaturaProducto } from "@/components/ui/miniatura-producto";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import {
   listasDisponibles,
@@ -18,6 +19,7 @@ type Cambios = Extract<AccionCarrito, { tipo: "cambiar" }>["cambios"];
 
 export function CarritoLineas({
   lineas,
+  fotos,
   permisos,
   ubicacionId,
   despachar,
@@ -27,6 +29,8 @@ export function CarritoLineas({
   // Lavandería: la lista la fija el interruptor Express de la orden, no cada línea.
   listaFija?: boolean;
   lineas: readonly LineaResuelta[];
+  // URL firmada de la foto, por id de producto.
+  fotos: Readonly<Record<string, string>>;
   permisos: Permisos;
   ubicacionId: string;
   despachar: (a: AccionCarrito) => void;
@@ -49,12 +53,19 @@ export function CarritoLineas({
         return (
           <li key={l.id} className="flex flex-col gap-2 py-2.5">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1 min-[360px]:flex-nowrap">
-              <div className="min-w-0 basis-full min-[360px]:flex-1 min-[360px]:basis-0">
-                <p className="text-[15px] font-semibold break-words">{l.producto.nombre}</p>
-                <p className="text-muted-foreground text-sm">
-                  {l.producto.codigo} · lista {bs(precioLista)}
-                  {l.producto.unidad === "kg" && " / kg"}
-                </p>
+              <div className="flex min-w-0 basis-full items-start gap-3 min-[360px]:flex-1 min-[360px]:basis-0">
+                <MiniaturaProducto
+                  url={fotos[l.producto.id]}
+                  nombre={l.producto.nombre}
+                  className="size-10"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-semibold break-words">{l.producto.nombre}</p>
+                  <p className="text-muted-foreground text-sm">
+                    {l.producto.codigo} · lista {bs(precioLista)}
+                    {l.producto.unidad === "kg" && " / kg"}
+                  </p>
+                </div>
               </div>
               <p className="cifra ml-auto text-base min-[360px]:ml-0">
                 {total === null ? "—" : bs(total)}

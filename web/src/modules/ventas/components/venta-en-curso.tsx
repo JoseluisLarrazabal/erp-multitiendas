@@ -207,6 +207,7 @@ export function VentaEnCurso({
           campo={v.campo}
           consulta={v.consulta}
           resultados={v.resultados}
+          fotos={v.fotos}
           ubicacionId={equipo.ubicacionId}
           tipoNegocio={opciones.tipoNegocio}
           lista={v.listaVenta}
@@ -215,6 +216,7 @@ export function VentaEnCurso({
         <PanelVenta
           consulta={v.consulta}
           resumen={v.resumen}
+          fotos={v.fotos}
           cantidadLineas={v.carrito.length}
           permisos={v.permisosCarrito}
           negocioId={opciones.negocioId}

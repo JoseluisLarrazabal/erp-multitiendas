@@ -3,6 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { errorRpc, esFalloDeRed, MENSAJE_RED } from "@/lib/erp-errores";
 import { TIEMPO_ENVIO_MS } from "@/lib/supabase/sesion";
 import { falla, type Resultado } from "@/modules/usuarios";
+import { FOTO_TTL_S } from "./fotos-pos";
 import {
   leerCatalogo,
   respuestaVentaSchema,
@@ -92,26 +93,48 @@ export async function cargarCatalogo(
     : falla("El catálogo llegó con un formato inesperado.");
 }
 
-// catalogo_pos no devuelve la marca: se pide aparte, por páginas, y la búsqueda funciona sin ella. Si una página falla se devuelve lo cargado y `completas: false`.
-export async function cargarMarcas(
+// catalogo_pos no devuelve la marca ni la foto: se piden aparte, por páginas, y la búsqueda funciona sin ellas. Si una página falla se devuelve lo cargado y `completas: false`.
+export async function cargarMarcasYFotos(
   supabase: Cliente,
   negocioId: string,
-): Promise<{ marcas: Map<string, string>; completas: boolean }> {
+): Promise<{
+  marcas: Map<string, string>;
+  fotos: Map<string, string>;
+  completas: boolean;
+}> {
   const marcas = new Map<string, string>();
+  const fotos = new Map<string, string>();
   for (let desde = 0; ; desde += 1000) {
     const { data, error } = await supabase
       .from("productos")
-      .select("id, marca")
+      .select("id, marca, foto_path")
       .eq("negocio_id", negocioId)
       .eq("activo", true)
-      .not("marca", "is", null)
+      .or("marca.not.is.null,foto_path.not.is.null")
       .order("id")
       .range(desde, desde + 999);
-    if (error || !data) return { marcas, completas: false };
-    for (const f of data) if (f.marca) marcas.set(f.id, f.marca);
+    if (error || !data) return { marcas, fotos, completas: false };
+    for (const f of data) {
+      if (f.marca) marcas.set(f.id, f.marca);
+      if (f.foto_path) fotos.set(f.id, f.foto_path);
+    }
     if (data.length < 1000) break;
   }
-  return { marcas, completas: true };
+  return { marcas, fotos, completas: true };
+}
+
+// URLs firmadas en lote. Aparte de catalogo/queries: ese módulo arrastra server actions que /pos (precacheado) no debe cargar.
+export async function firmarFotos(
+  supabase: Cliente,
+  rutas: readonly string[],
+): Promise<Map<string, string>> {
+  const urls = new Map<string, string>();
+  if (rutas.length === 0) return urls;
+  const { data } = await supabase.storage
+    .from("productos")
+    .createSignedUrls([...rutas], FOTO_TTL_S);
+  for (const f of data ?? []) if (f.path && f.signedUrl) urls.set(f.path, f.signedUrl);
+  return urls;
 }
 
 export type SerieDisponible = { id: string; serie: string };

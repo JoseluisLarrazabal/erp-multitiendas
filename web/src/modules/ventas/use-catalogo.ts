@@ -5,7 +5,7 @@ import { avisarRed, leerSinRed, useSinRed } from "@/lib/offline/red";
 import { createClient } from "@/lib/supabase/browser";
 import { guardarCatalogoLocal, leerCatalogoLocal } from "./contexto-ventas";
 import { crearIndice, descontarStock, type ProductoPos } from "./domain";
-import { cargarCatalogo, cargarMarcas } from "./queries";
+import { cargarCatalogo, cargarMarcasYFotos } from "./queries";
 import type { Catalogo, VentaPayload } from "./schemas";
 
 export type EstadoCatalogo =
@@ -20,10 +20,10 @@ const SIN_CATALOGO =
 export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: string) {
   const [estado, setEstado] = useState<EstadoCatalogo>({ t: "cargando" });
   const [marcas, setMarcas] = useState<ReadonlyMap<string, string>>(new Map());
+  // Rutas de foto por producto: no se guardan en IndexedDB (las URLs firmadas vencen); sin red no hay fotos.
+  const [fotosPath, setFotosPath] = useState<ReadonlyMap<string, string>>(new Map());
   const [desde, setDesde] = useState<number | null>(null);
   const ultimaCarga = useRef(0);
-  // Las marcas son opcionales: si su carga quedó incompleta, la siguiente recarga del catálogo las pide otra vez.
-  const marcasCargadas = useRef(false);
   const actual = useRef<{
     catalogo: Catalogo | null;
     marcas: ReadonlyMap<string, string>;
@@ -40,10 +40,10 @@ export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: s
     });
   }, [usuarioId, negocioId, ubicacionId]);
   const guardarMarcas = useCallback(
-    (r: Awaited<ReturnType<typeof cargarMarcas>>) => {
-      marcasCargadas.current = r.completas;
+    (r: Awaited<ReturnType<typeof cargarMarcasYFotos>>) => {
       actual.current.marcas = r.marcas;
       setMarcas(r.marcas);
+      setFotosPath(r.fotos);
       persistir();
     },
     [persistir],
@@ -60,7 +60,6 @@ export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: s
     const g = await leerCatalogoLocal(usuarioId, negocioId, ubicacionId);
     if (!g) return false;
     ultimaCarga.current = g.guardadoEn;
-    marcasCargadas.current = false;
     actual.current.marcas = new Map(g.marcas);
     setMarcas(actual.current.marcas);
     publicar(g.catalogo, g.guardadoEn);
@@ -78,7 +77,8 @@ export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: s
     ultimaCarga.current = Date.now();
     publicar(r.data, ultimaCarga.current);
     persistir();
-    if (!marcasCargadas.current) void cargarMarcas(createClient(), negocioId).then(guardarMarcas);
+    // Marcas y rutas de foto en cada recarga: una foto cambiada durante el día debe llegar al POS abierto.
+    void cargarMarcasYFotos(createClient(), negocioId).then(guardarMarcas);
     return new Map(r.data.productos.map((p) => [p.id, p]));
   }, [ubicacionId, negocioId, guardarMarcas, publicar, persistir]);
 
@@ -137,6 +137,7 @@ export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: s
   useEffect(() => {
     let cancelado = false;
     (async () => {
+      setFotosPath(new Map());
       const sinCopia = () => !cancelado && setEstado({ t: "error", mensaje: SIN_CATALOGO });
       if (!navigator.onLine) return (await usarGuardado()) || sinCopia();
       const supabase = createClient();
@@ -151,7 +152,7 @@ export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: s
       ultimaCarga.current = Date.now();
       publicar(r.data, ultimaCarga.current);
       persistir();
-      const m = await cargarMarcas(supabase, negocioId);
+      const m = await cargarMarcasYFotos(supabase, negocioId);
       if (!cancelado) guardarMarcas(m);
     })();
     return () => {
@@ -164,5 +165,5 @@ export function useCatalogo(negocioId: string, ubicacionId: string, usuarioId: s
     () => (catalogo ? crearIndice(catalogo.productos, marcas) : null),
     [catalogo, marcas],
   );
-  return { estado, catalogo, indice, recargar, registrarVenta, desde };
+  return { estado, catalogo, indice, recargar, registrarVenta, desde, fotosPath };
 }

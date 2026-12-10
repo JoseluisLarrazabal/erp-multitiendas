@@ -3,6 +3,7 @@
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MiniaturaProducto } from "@/components/ui/miniatura-producto";
 import {
   bs,
   ETIQUETA_LISTA,
@@ -62,6 +63,7 @@ const cantidad = (n: number) => formatearCantidad(Math.round(n * 1000));
 
 export function ListaResultados({
   productos,
+  fotos,
   ubicaciones,
   ubicacionId,
   consulta,
@@ -70,6 +72,8 @@ export function ListaResultados({
   alAgregar,
 }: {
   productos: readonly ProductoPos[];
+  // URL firmada de la foto, por id de producto.
+  fotos: Readonly<Record<string, string>>;
   ubicaciones: readonly { id: string; nombre: string }[];
   ubicacionId: string;
   consulta: boolean;
@@ -87,6 +91,7 @@ export function ListaResultados({
         const motivo = motivoNoVendible(p, tipoNegocio, lista);
         return (
           <li key={p.id} className="flex items-start gap-3 px-3 py-3">
+            <MiniaturaProducto url={fotos[p.id]} nombre={p.nombre} className="size-14" />
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold break-words">{p.nombre}</p>
               <p className="text-muted-foreground font-mono text-sm">
