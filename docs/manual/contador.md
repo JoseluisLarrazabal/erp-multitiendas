@@ -19,7 +19,7 @@ Los textos entre comillas son los que aparecen en pantalla.
 
 ## Conozca la pantalla
 
-Esta es la pantalla de Inicio del contador.
+Esta es la pantalla de Inicio del contador. El menú muestra solo lo que su rol puede ver.
 
 <!-- captura: panel-inicio-contador | /panel con el contador de la tienda de demostración; negocio tienda; día con ventas, una caja abierta y una venta por revisar | marcas: 1=recuadro con el nombre del negocio, arriba del menú, 2=menú de la izquierda con los grupos "Ventas", "Inventario" y "Dinero", 3=botón "Ver reportes", 4=bloque "Ventas de hoy", 5=bloque "Por atender", 6=bloque "Cajas abiertas" | viewport: 1280x800 -->
 ![Inicio del contador con ventas de hoy, por atender y cajas abiertas](img/panel-inicio-contador.png)
@@ -34,11 +34,6 @@ Esta es la pantalla de Inicio del contador.
 6. **Cajas abiertas.** Muestra qué equipos tienen la caja abierta ahora. "Ver cajas" abre el detalle.
 
 Más abajo el Inicio muestra "Créditos y pagos" (solo las "Cuotas vencidas"), "Stock bajo" y "Más vendidos de la semana".
-
-::: bueno-saber
-- El menú muestra solo lo que su rol puede ver. Si falta una pantalla, su rol no la tiene.
-- Los costos, la ganancia y el valor del stock los ven solo el dueño, el encargado y el contador. El vendedor no los ve.
-:::
 
 ## Entrar y elegir el negocio
 
@@ -178,6 +173,7 @@ interpretarse como fórmula. Revise los textos raros antes de usar el archivo.
 - Un producto sin costo cargado no suma ganancia y se cuenta aparte. El reporte avisa "línea sin costo cargado: la
   ganancia está incompleta" (o "líneas sin costo cargado").
 - Los servicios de lavandería no tienen costo.
+- Los costos, la ganancia y el valor del stock los ven solo el dueño, el encargado y el contador.
 - En "Stock", el valor sale del costo de cada producto. Si hay productos con stock y sin costo, el reporte avisa que el
   valor está incompleto.
 - El total del valor solo aparece con "Mostrar: Todo". Con otro filtro la celda queda vacía.

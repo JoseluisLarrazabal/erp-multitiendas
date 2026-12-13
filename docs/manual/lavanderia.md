@@ -14,7 +14,7 @@ Léalo en este orden la primera vez: «Su día en 5 pasos» y «Conozca la panta
 
 ## Conozca la pantalla
 
-Esta es la pantalla de la lavandería con la caja abierta.
+Esta es la pantalla de la lavandería con la caja abierta. Con la caja cerrada solo se ve "Abrir caja" (ver «Abrir la caja»).
 
 <!-- captura: lav-pantalla | /pos, empleado de lavandería, equipo L1, caja abierta, pestaña "Nueva orden" con 1 servicio en el carrito y cliente elegido | marcas: 1=texto "Equipo ... caja abierta" y botón "Cambiar equipo", 2=pestañas "Nueva orden" y "Órdenes", 3=campo de búsqueda de servicios, 4=panel "Venta actual" con el servicio, 5=selector "Cliente:", 6=bloque "Datos de la orden", 7=Total, 8=botón "Cobrar" | viewport: 1280x800 -->
 ![Pantalla de la lavandería con sus zonas numeradas](img/lav-pantalla.png)
@@ -28,11 +28,7 @@ Esta es la pantalla de la lavandería con la caja abierta.
 7. **Total.** Lo que paga el cliente.
 8. **Cobrar.** Abre la ventana de cobro. También se abre con la tecla F2.
 
-También están los botones "Consulta rápida" y "Caja", que se usan igual que en la tienda.
-
-::: bueno-saber
-Con la caja cerrada la zona de recepción no aparece: solo se ve "Abrir caja". Ver «Abrir la caja».
-:::
+"Consulta rápida" muestra los precios sin crear una orden. "Caja" abre los movimientos y el cierre.
 
 ## Primer ingreso
 

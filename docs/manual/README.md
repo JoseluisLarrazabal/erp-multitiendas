@@ -38,7 +38,7 @@ migraciones) no entra en ningún manual.
 
 ## Cómo se declaran las capturas
 
-Cada imagen lleva en la línea anterior un comentario. El spec de capturas (`web/tests/manual/capturas.spec.ts`) está escrito a mano y no lo lee de forma automática: el comentario es su especificación, y quien cambia uno debe cambiar el otro.
+Cada imagen lleva en la línea anterior un comentario. Los specs de capturas (`web/tests/manual/*.spec.ts`) están escritos a mano: el comentario es su especificación, y quien cambia uno debe cambiar el otro. El último, `99-completo.spec.ts`, lee los nombres de los comentarios y falla si una captura falta, es vieja o sobra; no comprueba las marcas ni el estado.
 
 ```
 <!-- captura: pos-carrito | /pos con la caja abierta y dos productos en el carrito | marcas: 1=buscador, 2=botón "Cobrar" | viewport: 1280x800 -->
@@ -84,7 +84,9 @@ base y el puerto son compartidos: correr un solo verificador a la vez.
 
 ## Regenerar los PDF
 
-Desde la raíz del repo: `scripts/manual/exportar.sh`. Necesita `pandoc` y `pnpm --dir web install`. Los PDF quedan en
+Desde la raíz del repo: `scripts/manual/exportar.sh`. Necesita `pandoc`, `python3`, `poppler` (`pdftotext`, `pdfinfo`) y `pnpm --dir web install`.
+`scripts/manual/paginas.py` escribe la página de cada encabezado en el índice y en las remisiones «Título» (pág. N): renderiza, ubica
+cada encabezado y repite hasta que los números coinciden. Si una remisión «…» no coincide con un encabezado, el export falla nombrándola. Los PDF quedan en
 `docs/manual/dist/`. Esa carpeta no se versiona: los PDF se entregan, no se guardan en el repo.
 
 ## Regla de mantenimiento

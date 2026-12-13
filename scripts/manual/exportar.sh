@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Exporta cada manual de docs/manual/*.md a HTML (pandoc) y a PDF A4 (Playwright). Sale en docs/manual/dist/.
-# Requiere pandoc y `pnpm --dir web install` (Chromium de Playwright instalado).
+# Exporta cada manual de docs/manual/*.md a HTML (pandoc) y a PDF A4 (Playwright, con páginas en índice y remisiones: paginas.py). Sale en docs/manual/dist/.
+# Requiere pandoc, python3, poppler (pdfinfo) y `pnpm --dir web install` (Chromium de Playwright instalado).
 # MANUAL_DIR (opcional): otra carpeta con los .md, manual.css e img/, para probar el script sin tocar docs/manual.
 set -euo pipefail
 
@@ -23,7 +23,8 @@ for nombre in vendedor lavanderia encargado-y-dueno contador; do
     --resource-path="$manual" --metadata pagetitle="${titulos[$nombre]}" --metadata lang=es \
     --toc --toc-depth=3 --metadata toc-title=Contenido \
     -o "$dist/$nombre.html"
-  pnpm --dir "$raiz/web" exec playwright pdf --paper-format A4 \
-    "file://$dist/$nombre.html" "$dist/$nombre.pdf"
+  # Dos pasadas o más: escribe en el índice y en las remisiones la página real de cada encabezado
+  python3 "$raiz/scripts/manual/paginas.py" "$raiz" "$dist/$nombre.html" "$dist/$nombre.pdf" "${titulos[$nombre]}" \
+    $([[ $nombre == encargado-y-dueno ]] && echo dos-columnas)
   echo "OK $dist/$nombre.pdf"
 done

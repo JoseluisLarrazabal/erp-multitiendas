@@ -161,7 +161,7 @@ Para qué sirve: corregir lo que lleva el cliente antes de cobrar.
 2. Cambie la "Cantidad" si lleva más de uno.
 3. Si el cliente pide otro precio, cambie "Precio". Solo puede bajarlo hasta el precio mínimo del producto.
 4. Si corresponde otra lista, cámbiela en "Lista": "Contado" (la normal), "Mayorista" o "Mínimo". Solo aparecen las listas en que el producto tiene precio.
-5. Para quitar una línea, pulse el botón de basura de esa línea ("Quitar" seguido del nombre).
+5. Para quitar una línea, pulse el botón de basura de esa línea.
 
 <!-- captura: pos-carrito | /pos, vendedor de la tienda, caja abierta, carrito con 2 productos con foto (uno con cantidad 2) | marcas: 1=línea del producto (foto y nombre), 2=campo "Cantidad", 3=campo "Precio", 4=selector "Lista", 5=botón de quitar (basura) | viewport: 1280x800 -->
 ![Carrito con fotos, cantidad, precio y lista](img/pos-carrito.png)
