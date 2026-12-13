@@ -384,17 +384,18 @@ Para anular una orden:
 - Anular necesita permiso de anular (dueño y encargado). Si la caja de la orden sigue abierta, se devuelve el efectivo. Si ya
   cerró, no se toca el dinero: la pantalla dice "La caja de esa orden ya cerró: si corresponde, registra una devolución en
   Ventas."
-- Una orden ya entregada no se anula: "La orden ya se entregó: registra una devolución en lugar de anular."
+- Una orden ya entregada no se anula: su pantalla no tiene "Anular orden". Si hace falta devolver dinero, use "Devolver" en la
+  venta (ver «Devolver una venta»).
 - El cobro es el total al recibir la ropa (efectivo, QR o mixto). No hay saldos por cobrar en lavandería. Solo se cobra en Bs.
-  Por ahora es así; está por confirmar con el cliente.
+  Por ahora es así; está por confirmar con el dueño.
 - Por número de boleta la búsqueda funciona sin más; por nombre de cliente todavía distingue tildes ("Maria" no encuentra
   "María").
 - La lista se pasa de página con "Siguientes". Si una orden cambia de estado mientras se pasa de página, puede saltarse en
   la lista: si falta una, vuelva a "Volver al inicio".
 - "Sin recoger" lista las órdenes listas hace más de 30 días. Es un aviso: qué hacer con la ropa lo decide una persona.
 - Una orden creada sin conexión lleva el cliente escrito a mano y queda marcada "Sin cliente registrado" en Reconciliación.
-- Los precios por servicio (normal y express, por kilo o por pieza) los carga el cliente. Los valores supuestos por ahora (kilo
-  de lavado, prendas, planchado, recargo express, cobro mínimo) están por confirmar con el cliente. Si una prenda se daña o
+- Los precios por servicio (normal y express, por kilo o por pieza) los carga el negocio. Los valores supuestos por ahora (kilo
+  de lavado, prendas, planchado, recargo express, cobro mínimo) están por confirmar con el dueño. Si una prenda se daña o
   se pierde, se anota en la nota de la orden (también por confirmar).
 :::
 
@@ -430,7 +431,7 @@ quiere dejar registrada la deuda o el pago, use «Compras y proveedores».
   el lote al vender. Una entrada sin lote desplaza a los lotes viejos en esa cuenta.
 - Los productos con número de serie no cargan las series en la entrada: se cargan aparte, desde el kardex del producto con
   "Registrar series" (una serie por línea; no pueden superar el stock de la ubicación).
-- Por ahora los dos depósitos cuentan como uno solo; está por confirmar con el cliente.
+- Por ahora los dos depósitos cuentan como uno solo; está por confirmar con el dueño.
 :::
 
 ### Compras y proveedores
@@ -559,8 +560,8 @@ La deuda del proveedor sube ese monto; el pago no se borra, queda con su reverso
   revise esas reservas.
 - Las diferencias quedan registradas como ajustes en el kardex.
 - Si cambia el stock de un producto ya importado, hágalo con un ajuste o un conteo, no volviendo a importar.
-- Antes de arrancar, el cliente repite el conteo físico inicial; si no, el punto de partida es el stock importado. Está por
-  confirmar con el cliente.
+- Antes de arrancar, el negocio repite el conteo físico inicial; si no, el punto de partida es el stock importado. Está por
+  confirmar con el dueño.
 :::
 
 ### Vencimientos (frial)
@@ -647,11 +648,11 @@ limpia. Un producto sin precio en alguna lista lleva una etiqueta ámbar ("Sin p
 ::: bueno-saber
 - Los precios no se cargan aquí: se cargan en "Precios" (ver «Precios y listas»).
 - El "Código" y el "Código de barras" no se repiten dentro del negocio. Los productos de la importación inicial conservan como
-  código interno el número que traían. Es lo que se supone por ahora; está por confirmar con el cliente.
+  código interno el número que traían. Es lo que se supone por ahora; está por confirmar con el dueño.
 - Una variante (otro color, otra talla) es otro producto, con su código y su stock.
 - Un producto que ya tiene movimientos no cambia de tipo ni de unidad, ni se le quita el control de serie. Activar el control de
   serie en un producto que ya tiene stock sin series tampoco se puede.
-- Qué productos llevan número de serie se decide con el cliente (por ahora, solo los equipos grandes) y se marca aquí. La
+- Qué productos llevan número de serie lo decide el dueño (por ahora, solo los equipos grandes) y se marca aquí. La
   importación no activa series.
 - En el frial, si cambia el peso de un paquete, los kilos de las ventas pasadas se calculan con el peso nuevo. Si el paquete es
   otro, cree otro producto.
@@ -689,7 +690,8 @@ Los números de la captura:
 2. Botón "Cerrar".
 
 ::: bueno-saber
-Esa misma foto aparece, chica, en el buscador y en el carrito del punto de venta.
+Esa misma foto aparece, chica, en el buscador y en el carrito del punto de venta. Allí también se toca para verla en grande.
+Sin internet no se ven las fotos: queda el dibujo de un paquete.
 :::
 
 #### Categorías
@@ -726,10 +728,10 @@ Listas de precios:
   tiene precio en esa lista (contado o crédito)."
 - En una fila, los precios van todos en Bs o todos en USD.
 - Con precio en USD, el precio en Bs se calcula con el tipo de cambio vigente y se redondea a 2 decimales (regla de redondeo
-  supuesta por ahora; está por confirmar con el cliente). Si no hay tipo de cambio, la fila dice "Falta tipo de cambio" y el
+  supuesta por ahora; está por confirmar con el dueño). Si no hay tipo de cambio, la fila dice "Falta tipo de cambio" y el
   producto queda sin precio en Bs.
-- El cliente cobra siempre en Bs. El dólar solo sirve para fijar precios; no se cobra en dólares. Es lo que se supone por
-  ahora; está por confirmar con el cliente.
+- Se cobra siempre en Bs. El dólar solo sirve para fijar precios; no se cobra en dólares. Es lo que se supone por
+  ahora; está por confirmar con el dueño.
 - Se guarda solo lo que se cambió: la fila cambiada muestra "Modificada".
 - La columna "Costo (Bs)" aparece solo para quien puede ver costos y ajustar inventario. Si un producto tiene costos distintos por
   ubicación, la grilla muestra "Varía"; escribir un costo nuevo los reemplaza a todos. Los servicios no tienen costo.
@@ -847,7 +849,7 @@ Se agrega un movimiento que devuelve la cantidad al stock; el consumo original q
 ::: bueno-saber
 - El consumo puede dejar el stock del insumo en negativo, como una venta.
 - Por ahora solo el dueño y el encargado registran consumo; el empleado de lavandería no. Es un supuesto, por confirmar con el
-  cliente: si quiere que el empleado también lo haga, se cambia el permiso.
+  dueño: si quiere que el empleado también lo haga, se cambia el permiso.
 - El gasto en insumos se ve en "Reportes", reporte "Insumos".
 :::
 
@@ -901,11 +903,11 @@ crédito»). Los parámetros por defecto del negocio son:
   un solo interés por negocio.
 - El interés vive en las cuotas: no se suma al total de la venta ni a los reportes de ventas.
 - El cálculo del interés es un supuesto: por ahora, sobre el saldo, con cuota fija; la última cuota absorbe la diferencia de
-  redondeo. Está por confirmar con el cliente. Si el cliente dice que es sobre el total, solo cambia el plan de cuotas.
+  redondeo. Está por confirmar con el dueño. Si el cliente dice que es sobre el total, solo cambia el plan de cuotas.
 - Un cobro admite pago parcial. Cubre las cuotas de la más vieja a la más nueva. No se puede pagar más que el saldo: "El pago
   supera el saldo del crédito."
 - Si el cliente paga todo el saldo de una vez, por ahora se cobra el interés completo de todas las cuotas, también el de los
-  meses que todavía no pasaron. Está por confirmar con el cliente.
+  meses que todavía no pasaron. Está por confirmar con el dueño.
 - Los documentos del crédito son tres casillas ("CI", "Comprobante de domicilio" y "Pagaré"); no se guardan archivos. Se pueden
   marcar o desmarcar después de vender: en el detalle del crédito, "Documentos entregados", cambie las casillas y pulse
   "Guardar documentos". Cada cambio queda registrado.
@@ -959,8 +961,8 @@ El saldo del crédito sube ese monto y el pago queda marcado como anulado; no se
 ::: bueno-saber
 - No genera venta ni mueve la caja, y se carga sin interés: el monto es lo que se debe. Las demás cuotas vencen el mismo día de
   los meses siguientes.
-- La forma en que el cliente entrega los saldos (carga manual, de 1 a 20 créditos) es un supuesto; está por confirmar con el
-  cliente.
+- La forma en que el negocio entrega los saldos (carga manual, de 1 a 20 créditos) es un supuesto; está por confirmar con el
+  dueño.
 :::
 
 Para anular un saldo inicial, entre al crédito y pulse "Anular saldo inicial". Escriba el "Motivo de la anulación" y confirme.
@@ -1054,8 +1056,8 @@ Necesita conexión: no se guarda para enviar después. La venta con crédito no 
 ::: bueno-saber
 - Todo se hace en un solo diálogo: monto, QR y efectivo.
 - Un pago parcial se aplica a la cuota más vieja. No se cobra más que el saldo.
-- Si se recarga la página a mitad del cobro, queda el aviso "Cobro sin confirmar" con "Verificar cobro": consulta el estado sin
-  volver a enviar. Mientras haya un cobro sin confirmar no se cierra la caja.
+- Si se recarga la página a mitad del cobro, en "Cuotas" queda el aviso "Cobro sin confirmar de Bs … a …". Pulse
+  "Reintentar o verificar" y no cobre otra vez al cliente hasta saber si quedó registrado. Mientras haya un cobro sin confirmar no se cierra la caja.
 - No hay recibo impreso: el saldo en pantalla es el comprobante.
 :::
 
@@ -1064,7 +1066,7 @@ Necesita conexión: no se guarda para enviar después. La venta con crédito no 
 Las reservas (solo tienda y frial) las crean el dueño, el encargado y el vendedor, con conexión y caja abierta. Cancelar una
 reserva libera el stock y devuelve el anticipo por la caja de quien la cancela, por el mismo medio y monto. Cancelar exige
 además el permiso de anular: el vendedor ve "Para cancelar la reserva, pide a un encargado." y la cancela el encargado o el dueño. Que el
-anticipo se devuelva así es lo que se supone por ahora; está por confirmar con el cliente.
+anticipo se devuelva así es lo que se supone por ahora; está por confirmar con el dueño.
 
 ### Actualización del punto de venta
 
@@ -1108,8 +1110,8 @@ Los números de la captura:
 La contraseña no se vuelve a mostrar.
 :::
 
-Por ahora faltan los correos y roles del personal del cliente; se cargan aquí cuando el cliente los entregue. Las personas de la
-lavandería que también trabajan en la tienda se asignan a ambos negocios; es un supuesto, por confirmar con el cliente.
+Por ahora faltan los correos y roles del personal; se cargan aquí cuando el negocio los defina. Las personas de la
+lavandería que también trabajan en la tienda se asignan a ambos negocios; es un supuesto, por confirmar con el dueño.
 
 #### Agregar una persona de otro negocio
 
@@ -1195,7 +1197,7 @@ Un prefijo no se repite dentro del negocio. Sin equipo elegido no se vende, y ca
 ![Pantalla del tope de descuento](img/panel-descuento.png)
 
 ::: bueno-saber
-- El tope arranca en 0 %: con 0 % nadie descuenta. Hasta que el cliente lo defina, el mostrador no puede dar descuentos.
+- El tope arranca en 0 %: con 0 % nadie descuenta. Hasta que el dueño lo defina, el mostrador no puede dar descuentos.
 - El tope se mide sobre el subtotal de la venta. Un descuento mayor se rechaza con "El descuento supera el tope de N %."
 - Descontar exige el permiso de descuento: dueño y encargado en tienda y frial; dueño, encargado y empleado en lavandería. El
   vendedor no descuenta.
@@ -1210,7 +1212,7 @@ vive el sistema.
 - **Qué se pierde en el peor caso.** Si el servicio se pierde por completo, se pierden los datos posteriores a la última copia:
   en el uso normal, hasta unas 15 horas; hasta unas 27 si el servicio que las corre se salta una corrida. De las fotos se
   pierden las subidas desde el último domingo, hasta 7 días. Con el servicio funcionando, las fotos no se pierden.
-- **La clave privada.** Las copias se cifran con una clave pública; para leerlas hace falta la clave privada (llamada `age`).
+- **La clave de las copias.** Las copias se guardan cifradas; para leerlas hace falta una clave secreta.
   Está fuera del sistema, en poder del proveedor. Si se pierde, ningún respaldo se puede leer. Pida una copia fuera de línea de
   esa clave y guárdela en un lugar seguro y aparte.
 - **Qué no cubre.** No copia nada fuera de la base y las fotos de productos, ni la configuración del proyecto.
@@ -1237,7 +1239,7 @@ Pendientes del lado del negocio (por ahora):
 
 ::: bueno-saber
 - La importación inicial de la tienda dejó en "Tienda" los productos sin ubicación, y los códigos de barras repetidos quedaron
-  solo en la primera fila. Los posibles productos duplicados no se unieron: lo decide el cliente.
+  solo en la primera fila. Los posibles productos duplicados no se unieron: lo decide el dueño.
 - Mientras el sistema y el cuaderno se usen a la vez (marcha en paralelo), el cuaderno sigue siendo el registro oficial: cada venta se
   anota también allí.
 - La impresión de la nota se hace desde el navegador (ticket de 80 mm o A4) o guardando el PDF. No hay factura electrónica: la nota
@@ -1287,15 +1289,18 @@ conteo (ver «Stock negativo»).
 | "No tienes permiso para esta operación. Pídele a un encargado que la haga." | Su rol no puede hacerlo. | Pídalo al dueño o al encargado. |
 | "No tienes permiso para esto. Pasadas 24 horas de la venta, anular o devolver exige el permiso de devolución fuera de plazo." | La venta pasó de 24 horas. | Solo quien tiene permiso de devolución fuera de plazo (dueño y encargado) puede continuar. |
 | "La caja está cerrada. Una venta de una caja cerrada solo se devuelve, con la caja abierta de un equipo." | La venta es de una caja ya cerrada. | Abra una caja en el punto de venta y use "Devolver". |
-| "La venta tiene devoluciones." | Ya se devolvió parte. | No se puede anular. Devuelva lo que falta. |
-| "La venta está anulada." | Ya se anuló. | No admite devolución ni otros cambios. |
+| "La venta ya tiene devoluciones y no se puede anular. Devuelve lo que falte." | Ya se devolvió parte. | Use "Devolver" para lo que falta. |
+| "La venta está anulada: no admite devolución." | Ya se anuló. | No hay nada que devolver. |
+| "El pago QR de esta venta fue rechazado: solo se puede devolver lo cobrado." | Ese QR nunca llegó a la cuenta. | Devuelva solo lo que sí se cobró. |
+| "La caja de la venta no tiene efectivo suficiente para reponer lo cobrado. Repón efectivo con un ingreso." | Al anular, el dinero sale de la caja de esa venta y no alcanza. | Registre un ingreso en esa caja y repita. |
+| "La caja no tiene efectivo suficiente para esta devolución. Repón efectivo con un ingreso o usa otra caja." | El cajón elegido no tiene ese dinero. | Registre un ingreso o elija otra caja. |
 | "Esa venta es una orden de lavandería: anúlala desde la orden." | La venta nació de una orden. | Anule desde "Órdenes". |
 | "La orden no puede pasar a ese estado." | Los estados avanzan de a un paso. | Revise el estado actual. |
 | "Esa venta completó una reserva: no se puede anular ni devolver desde el sistema." | No tiene reverso automático. | Consulte con el dueño. |
 | "Esa venta tiene un crédito: no se puede anular ni devolver desde el sistema." | No tiene reverso automático. | Consulte con el dueño. |
-| "No hay efectivo suficiente en la caja para esa operación." | El cajón no tiene ese efectivo. | Reponga efectivo con un ingreso o use otra caja. |
+| "No hay efectivo suficiente en la caja para esa operación." | En el punto de venta, el gasto o retiro supera el efectivo. | Registre un monto menor o un ingreso antes. |
 | "Esta operación necesita conexión. Revisa la red y vuelve a intentar." | Falta internet. | Revise internet y repita. |
-| "Sin conexión con el servidor. Revisa la red y vuelve a intentar." | Falta internet. | Revise internet y repita. |
+| "Sin conexión con el servidor. Revisa la red y vuelve a intentar." / "No pudimos conectar. Intenta de nuevo." | Falta internet. | Revise internet y repita. |
 | "No se pudo completar la operación. Intenta de nuevo." | Fallo no identificado. | Repita. Si sigue, avise al soporte. |
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | El CI o NIT ya está cargado. | Busque al cliente por su documento y úselo. |
 | "Un producto del carrito ya no tiene precio en esa lista (contado o crédito)." | Falta el precio. | Cárguelo en "Precios". |

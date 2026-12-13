@@ -135,8 +135,8 @@ Para qué sirve: recibir la ropa y cobrarla. **Se cobra el total al recibir la r
 
 ::: bueno-saber
 - Los precios de los servicios (por kilo, por prenda, planchado, recargo exprés y cobro mínimo) los carga el negocio en el sistema. Si un servicio no tiene precio, no se puede vender: avise al encargado.
-- Por ahora el daño o la pérdida de una prenda se registra solo como nota en la orden; está por confirmar con el cliente.
-- Por ahora la lavandería no maneja saldos por cobrar: se cobra todo al recibir y entregar la ropa no revisa el pago; está por confirmar con el cliente.
+- Por ahora el daño o la pérdida de una prenda se registra solo como nota en la orden; está por confirmar con el dueño.
+- Por ahora la lavandería no maneja saldos por cobrar: se cobra todo al recibir y entregar la ropa no revisa el pago; está por confirmar con el dueño.
 - En la lavandería solo se venden servicios.
 :::
 
@@ -155,7 +155,7 @@ El empleado de lavandería sí puede dar descuentos, dentro del tope fijado por 
 - Si lo supera, aparece "El descuento supera el tope de N %."
 
 ::: bueno-saber
-Por ahora el tope arranca en 0 %: nadie descuenta hasta que el cliente fije el tope. Mientras tanto aparece "Los descuentos están desactivados (tope 0 %). Un encargado puede configurarlo."
+Por ahora el tope arranca en 0 %: nadie descuenta hasta que el dueño fije el tope. Mientras tanto aparece "Los descuentos están desactivados (tope 0 %). Un encargado puede configurarlo."
 :::
 
 ### Cobrar la orden
@@ -189,7 +189,7 @@ Para qué sirve: el cliente necesita la boleta para retirar su ropa.
 
 ::: bueno-saber
 - El NIT y los demás datos del negocio salen en la boleta solo si el dueño los cargó en "Datos del negocio".
-- Por ahora la lavandería no tiene impresora; está por confirmar con el cliente. Si no se puede imprimir, se usa el talonario de siempre y se anota el número de la boleta.
+- Por ahora la lavandería no tiene impresora; está por confirmar con el dueño. Si no se puede imprimir, se usa el talonario de siempre y se anota el número de la boleta.
 - Una boleta guardada en el equipo que no se imprimió no se puede reimprimir después. Imprímala al cobrar.
 :::
 
@@ -376,7 +376,7 @@ Cuando hay una versión nueva, el sistema se actualiza solo al abrirlo si nadie 
 |---|---|
 | Crear órdenes y cobrarlas | Anular una orden |
 | Avanzar el estado de una orden y entregarla | Devolver una venta |
-| Dar descuentos, dentro del tope del negocio | Registrar el consumo de insumos (detergente, bolsas, ganchos); por ahora, está por confirmar con el cliente |
+| Dar descuentos, dentro del tope del negocio | Registrar el consumo de insumos (detergente, bolsas, ganchos); por ahora, está por confirmar con el dueño |
 | Abrir y cerrar su caja; registrar ingresos, gastos y retiros | Cambiar precios de los servicios, usuarios ni equipos |
 | Cambiar su propia contraseña | Descartar una operación rechazada |
 | | Ver costos ni ganancias |
@@ -398,10 +398,10 @@ No. Avise al encargado.
 En la lavandería el cliente es obligatorio. Pulse "Nuevo cliente". Sin internet, escriba el nombre y el teléfono a mano.
 
 **¿Cómo marco una prenda dañada o perdida?**
-Anótelo en "Nota (opcional)" de la orden. Por ahora no hay otro registro; está por confirmar con el cliente.
+Anótelo en "Nota (opcional)" de la orden. Por ahora no hay otro registro; está por confirmar con el dueño.
 
 **¿Dónde descuento el detergente o las bolsas que uso?**
-Eso lo registra el encargado, por ahora; está por confirmar con el cliente si lo hará el empleado.
+Eso lo registra el encargado, por ahora; está por confirmar con el dueño si lo hará el empleado.
 
 **¿Por qué no puedo cerrar la caja?**
 Hay operaciones sin enviar. Espere a tener internet.
@@ -422,8 +422,9 @@ Hay operaciones sin enviar. Espere a tener internet.
 | "Ya existe un cliente con ese documento. Búscalo y selecciónalo." | El CI o NIT ya está registrado. | Use "Elegir" y búsquelo. |
 | "La orden no puede pasar a ese estado." | Solo se avanza o se vuelve un paso. | Revise el estado actual de la orden. |
 | "Esa venta es una orden de lavandería: anúlala desde la orden." | La anulación se hace desde la orden. | Avise al encargado. |
+| "No se pudo guardar la venta en este equipo, así que no se cobró. Revisa el espacio y los permisos del navegador, o recarga la página." | El equipo no pudo guardar la venta. | La orden no se registró. Avise al encargado antes de recargar: puede faltar espacio en el equipo. |
 | "Esta operación necesita conexión. Revisa la red y vuelve a intentar." | Esa tarea no funciona sin internet. | Espere a que vuelva la red. |
-| "Sin conexión con el servidor. Revisa la red y vuelve a intentar." | No hay comunicación. | Revise el wifi o los datos y reintente. |
+| "Sin conexión con el servidor. Revisa la red y vuelve a intentar." / "No pudimos conectar. Intenta de nuevo." | No hay comunicación. | Revise el wifi o los datos y reintente. |
 | "No se pudo completar la operación. Intenta de nuevo." | Falló sin causa conocida. | Reintente. Si se repite, avise al encargado y no cobre de nuevo sin verificar. |
 | "Hay operaciones sin enviar, una apertura de caja rechazada o cobros sin confirmar en este equipo. Resuélvelos antes de cerrar la caja." | Hay algo pendiente. | Espere el envío. Si hay apertura rechazada, avise al encargado. |
 | "Hay N operaciones rechazadas sin resolver…" | Hay órdenes rechazadas. | No impide cerrar. Avise al encargado. |

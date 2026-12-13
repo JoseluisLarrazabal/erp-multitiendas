@@ -64,8 +64,8 @@ Si el negocio tiene varios equipos, aparece "¿En qué equipo estás?":
 :::
 
 ::: si-falla
-- Si dice "Este negocio no tiene equipos registrados. Pide a quien administra los usuarios que registre uno en el panel.", avise al encargado: el equipo se registra en el panel.
-- Si no recuerda su contraseña, pida al encargado o al dueño que se la restablezca.
+- Si dice "Este negocio no tiene equipos registrados. Pide a quien administra los usuarios que registre uno en el panel.", avise al dueño: en la tienda y en el frial solo él registra equipos, en el panel.
+- Si no recuerda su contraseña, pida al dueño que se la restablezca: en la tienda y en el frial solo él puede.
 :::
 
 ### Instalar la aplicación en el equipo
@@ -144,7 +144,8 @@ La tecla "/" lleva el cursor a la búsqueda desde cualquier parte de la pantalla
 ![Buscador con fotos de los productos](img/pos-buscador-fotos.png)
 
 ::: bueno-saber
-- Cada producto muestra su foto. Si no tiene foto, se ve un recuadro vacío.
+- Toque la foto de un producto para verla en grande, aquí o en el carrito. Pulse "Cerrar" para volver.
+- Si el producto no tiene foto, o no hay internet, en su lugar se ve el dibujo de un paquete. Se puede vender igual.
 - Si el código coincide con más de un producto, no se agrega ninguno y dice "Ese código coincide con N productos: elige uno." Elija el correcto de la lista.
 - Si un producto muestra "Stock aquí: 0" en rojo, el sistema deja venderlo igual. Avise al encargado para que revise el conteo; el stock queda en negativo.
 - Los servicios de lavandería se ven en la consulta, pero no se pueden vender en la tienda ni en el frial.
@@ -166,10 +167,11 @@ Para qué sirve: corregir lo que lleva el cliente antes de cobrar.
 ![Carrito con fotos, cantidad, precio y lista](img/pos-carrito.png)
 
 ::: bueno-saber
+- Un producto sin precio mínimo cargado no se puede rebajar.
 - El precio mínimo se negocia sin permiso. Por debajo del mínimo hace falta permiso de descuento, y el vendedor no lo tiene. Ver «Descuentos».
 - La lista "Crédito" no se elige por línea: la usa solo la venta a crédito, que hace el encargado.
-- Los productos con número de serie se venden de a una unidad por línea y hay que elegir la serie. Esto necesita internet. Por ahora la mayoría de los productos no llevan serie; está por confirmar con el cliente.
-- Todo se cobra en bolivianos (Bs). Por ahora el dólar solo sirve para fijar los precios; está por confirmar con el cliente.
+- Los productos con número de serie se venden de a una unidad por línea y hay que elegir la serie. Esto necesita internet. Por ahora la mayoría de los productos no llevan serie; está por confirmar con el dueño.
+- Todo se cobra en bolivianos (Bs). Por ahora el dólar solo sirve para fijar los precios; está por confirmar con el dueño.
 :::
 
 ### Descuentos
@@ -201,7 +203,7 @@ Cuando el cliente pide una rebaja mayor, llame al encargado. Él vende desde su 
 5. Total ya con el descuento.
 
 ::: bueno-saber
-- Por ahora el tope arranca en 0 %: nadie descuenta hasta que el cliente fije el tope. Mientras tanto, a quien tiene permiso le aparece "Los descuentos están desactivados (tope 0 %). Un encargado puede configurarlo."
+- Por ahora el tope arranca en 0 %: nadie descuenta hasta que el dueño fije el tope. Mientras tanto, a quien tiene permiso le aparece "Los descuentos están desactivados (tope 0 %). Un encargado puede configurarlo."
 - Sin conexión, el servidor no revisa los precios: una venta bajo el mínimo se acepta y queda marcada para que el encargado la revise. No venda por debajo del mínimo.
 :::
 
@@ -273,7 +275,7 @@ Para qué sirve: entregar al cliente el comprobante de la venta.
 ::: bueno-saber
 - La nota lleva el nombre del negocio, número, vendedor, cliente, productos, garantía, descuentos y pagos. El NIT, la dirección y el teléfono salen solo si el dueño los cargó en "Datos del negocio".
 - No es una factura: el sistema no está conectado a Impuestos Nacionales.
-- El cajón de dinero no se abre solo al imprimir. Qué impresora usará cada negocio está por confirmar con el cliente; mientras tanto se puede guardar la nota como PDF.
+- El cajón de dinero no se abre solo al imprimir. Qué impresora usará cada negocio está por confirmar con el dueño; mientras tanto se puede guardar la nota como PDF.
 - Una nota guardada en el equipo que no se imprimió no se puede reimprimir después. Imprímala al cobrar.
 - Al llegar al número 999999 el equipo avisa "Numeración del equipo agotada, avisa al encargado."
 :::
@@ -382,7 +384,7 @@ El cierre no se puede deshacer ni cambiar. Si lo repite con el mismo monto da el
 :::
 
 ::: si-falla
-Si dice "Hay operaciones sin enviar, una apertura de caja rechazada o cobros sin confirmar en este equipo. Resuélvelos antes de cerrar la caja.", vuelva a tener internet, espere a que se envíen las ventas y use "Verificar cobro" en los cobros sin confirmar. Si hay una apertura rechazada, avise al encargado.
+Si dice "Hay operaciones sin enviar, una apertura de caja rechazada o cobros sin confirmar en este equipo. Resuélvelos antes de cerrar la caja.", vuelva a tener internet, espere a que se envíen las ventas y resuelva los cobros sin confirmar (ver «Cobro sin confirmar»). Si hay una apertura rechazada, avise al encargado.
 :::
 
 ## Reservas y cuotas
@@ -408,7 +410,7 @@ Para qué sirve: apartar un producto para un cliente que deja un anticipo. Solo 
 3. Cobre. El total ya descuenta el anticipo: "Total … menos el anticipo de la reserva …".
 4. Si quiere soltar la reserva sin vender, pulse "Descartar reserva".
 
-**Cancelar una reserva.** No la hace el vendedor: el botón "Cancelar" no aparece. Llame al encargado. Él confirma "Cancelar reserva"; se libera el stock y, por ahora, se devuelve el anticipo por la caja, por el mismo medio y monto. Esa regla del anticipo está por confirmar con el cliente.
+**Cancelar una reserva.** No la hace el vendedor: el botón "Cancelar" no aparece. Llame al encargado. Él confirma "Cancelar reserva"; se libera el stock y, por ahora, se devuelve el anticipo por la caja, por el mismo medio y monto. Esa regla del anticipo está por confirmar con el dueño.
 
 ::: bueno-saber
 - Las reservas necesitan internet y caja abierta; nunca se guardan para enviar después.
@@ -499,11 +501,17 @@ No borre los datos del navegador ni limpie el equipo mientras haya ventas sin en
 
 ### Cobro sin confirmar
 
-Algunos cobros van directo al servidor y no se guardan para después: el de la venta que completa una reserva y el de una cuota. Si recarga la página o se corta la red a mitad de uno de ellos, arriba queda un aviso fijo: "Cobro sin confirmar: C1-000005, Bs … No entregues el producto hasta verificar."
+Algunos cobros van directo al servidor y no se guardan para después: el de la venta que completa una reserva y el de una cuota. Si recarga la página o se corta la red a mitad de uno de ellos, queda un aviso fijo. **No cobre otra vez al cliente** hasta resolverlo.
 
-1. **No cobre otra vez al cliente.**
-2. Pulse "Verificar cobro". El sistema consulta si la venta quedó registrada, sin cobrar de nuevo.
-3. Si quedó registrada, se da por cobrada. Si no, el aviso se limpia y puede cobrar de nuevo.
+**Si era la venta de una reserva**, arriba dice "Cobro sin confirmar: C1-000005, Bs … No entregues el producto hasta verificar."
+
+1. Pulse "Verificar cobro". El sistema consulta si la venta quedó registrada, sin cobrar de nuevo.
+2. Si quedó registrada, se da por cobrada. Si no, el aviso se limpia y puede cobrar de nuevo.
+
+**Si era una cuota**, el aviso está en "Cuotas": "Cobro sin confirmar de Bs … a …: no des el recibo por válido hasta saber qué pasó."
+
+1. Pulse "Cuotas" y, en ese aviso, "Reintentar o verificar". Hace falta la caja abierta.
+2. En la ventana, pulse "Descartar y verificar" para consultar si quedó registrado, o "Reintentar cobro" para enviarlo de nuevo con el mismo monto. Reintentar no lo cobra dos veces.
 
 ::: bueno-saber
 Mientras haya un cobro sin confirmar no se puede cerrar la caja ni actualizar la aplicación.
@@ -546,10 +554,10 @@ Cuando hay una versión nueva, el sistema se actualiza solo al abrirlo si nadie 
 | Consultar precio y stock | Crear una venta a crédito |
 | Cambiar su propia contraseña | Descartar una operación rechazada |
 | | Ver costos ni ganancias |
-| | Crear usuarios ni equipos, ni cambiar el tope de descuento |
+| | Crear usuarios ni equipos, restablecer contraseñas ni cambiar el tope de descuento (solo el dueño) |
 | | Cambiar productos, precios o inventario |
 
-Si necesita algo de la columna derecha, pídalo al encargado. El encargado lo hace desde su propia sesión.
+Si necesita algo de la columna derecha, pídalo al encargado, salvo lo marcado como solo del dueño. El encargado lo hace desde su propia sesión.
 
 ## Preguntas frecuentes
 
@@ -572,7 +580,7 @@ No: el sistema lo permite y el stock queda en negativo. Avise al encargado para 
 Lo mejor es cerrarla (cuente el efectivo) y abrir una nueva para hoy: así lo de hoy queda en la caja de hoy. Si sigue con la de ayer, lo que venda se cuenta en el día en que esa caja se abrió. Avise al encargado.
 
 **¿Por qué no puedo cerrar la caja?**
-Hay operaciones sin enviar o cobros sin confirmar. Espere a tener internet y use "Verificar cobro" si aparece.
+Hay operaciones sin enviar o cobros sin confirmar. Espere a tener internet y resuelva los cobros sin confirmar (ver «Cobro sin confirmar»).
 
 **El QR no me llegó pero ya lo confirmé.**
 Avise al encargado de inmediato. Una vez confirmado en el mostrador, el QR no se puede marcar como rechazado desde el punto de venta.
@@ -610,12 +618,14 @@ Es recomendable, pero hágalo cuando no esté vendiendo: la página se recarga.
 | "El pago supera el saldo del crédito." | Quiso cobrar más que el saldo. | Cobre un monto menor o igual al saldo. |
 | "La reserva ya quedó registrada con los datos del primer intento; revísala en la lista. Si hace falta otra, envía de nuevo." | El primer intento sí se registró. | No reserve otra vez: mire la lista de "Reservas". |
 | "Ya se registró un cobro con este intento por otro monto; revisa el saldo." | El primer cobro de la cuota sí se registró. | No cobre otra vez: revise el saldo. |
+| "No se pudo guardar la venta en este equipo, así que no se cobró. Revisa el espacio y los permisos del navegador, o recarga la página." | El equipo no pudo guardar la venta. | La venta no se registró. Avise al encargado antes de recargar: puede faltar espacio en el equipo. |
 | "Esta operación necesita conexión. Revisa la red y vuelve a intentar." | Esa tarea no funciona sin internet. | Espere a que vuelva la red. |
-| "Sin conexión con el servidor. Revisa la red y vuelve a intentar." | No hay comunicación. | Revise el wifi o los datos y reintente. |
+| "Sin conexión con el servidor. Revisa la red y vuelve a intentar." / "No pudimos conectar. Intenta de nuevo." | No hay comunicación. | Revise el wifi o los datos y reintente. |
 | "No se pudo completar la operación. Intenta de nuevo." | Falló sin causa conocida. | Reintente. Si se repite, avise al encargado y no cobre de nuevo sin verificar. |
-| "Hay operaciones sin enviar, una apertura de caja rechazada o cobros sin confirmar en este equipo. Resuélvelos antes de cerrar la caja." | Hay algo pendiente. | Espere el envío y use "Verificar cobro". Si hay apertura rechazada, avise al encargado. |
+| "Hay operaciones sin enviar, una apertura de caja rechazada o cobros sin confirmar en este equipo. Resuélvelos antes de cerrar la caja." | Hay algo pendiente. | Espere el envío y resuelva los cobros sin confirmar: "Verificar cobro" arriba, o "Reintentar o verificar" en "Cuotas". Si hay apertura rechazada, avise al encargado. |
 | "Hay N operaciones rechazadas sin resolver…" | Hay ventas rechazadas. | No impide cerrar. Avise al encargado. |
 | "Cobro sin confirmar: C1-000005, Bs … No entregues el producto hasta verificar." | No se sabe si el cobro quedó registrado. | No cobre de nuevo. Pulse "Verificar cobro". |
+| "Cobro sin confirmar de Bs … a …: no des el recibo por válido hasta saber qué pasó." | No se sabe si la cuota quedó cobrada. | No cobre de nuevo. Pulse "Reintentar o verificar". |
 | "Para descartar una operación rechazada avisa al encargado." | Solo el encargado descarta. | Avise al encargado. |
 | "Cantidad inválida (hasta 3 decimales)" | Demasiados decimales en kg. | Escriba hasta 3 decimales. |
 | "Cantidad entera" | El producto es por unidad. | Escriba un número entero. |

@@ -183,7 +183,7 @@ interpretarse como fórmula. Revise los textos raros antes de usar el archivo.
 - El peso de un paquete cambiado afecta los kilos de ventas pasadas del frial, porque el reporte usa el peso actual.
 
 ::: bueno-saber
-Por ahora el costo de un producto se calcula como promedio ponderado de sus entradas. Está por confirmar con el cliente.
+Por ahora el costo de un producto se calcula como promedio ponderado de sus entradas. Está por confirmar con el dueño.
 :::
 
 ## Cajas, ventas y créditos
@@ -263,7 +263,7 @@ Para qué sirve: saber cuánto se debe y qué cuotas están atrasadas. Solo en t
 
 ::: bueno-saber
 - El interés de las cuotas no se suma al total de la venta ni a los reportes de ventas: figura solo en las cuotas.
-- Por ahora el interés se calcula sobre el saldo, con cuota fija; está por confirmar con el cliente.
+- Por ahora el interés se calcula sobre el saldo, con cuota fija; está por confirmar con el dueño.
 - Usted no cobra cuotas ni crea créditos: eso lo hacen el vendedor, el encargado o el dueño.
 :::
 

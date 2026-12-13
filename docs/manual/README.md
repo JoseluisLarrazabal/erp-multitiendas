@@ -22,8 +22,8 @@ Quién recibe qué:
 - Contador: `contador.pdf`.
 
 Otros documentos relacionados: la guía de la sesión de capacitación es `docs/capacitacion.md`; el registro de todas las
-reglas que los manuales deben recoger es `docs/decisiones-manual.md`. Los supuestos sin confirmar con el cliente salen en
-los manuales como "Por ahora …; está por confirmar con el cliente". Lo interno (seguridad de la base, alojamiento,
+reglas que los manuales deben recoger es `docs/decisiones-manual.md`. Los supuestos sin confirmar con el dueño salen en
+los manuales como "Por ahora …; está por confirmar con el dueño". Lo interno (seguridad de la base, alojamiento,
 migraciones) no entra en ningún manual.
 
 ## Estructura de cada manual
