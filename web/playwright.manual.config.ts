@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // defecto y no debe correr esto. Uso: `pnpm build && pnpm manual:capturas` contra el Supabase local con el seed.
 // 99-completo.spec.ts compara contra estas dos variables (los workers las heredan): inicio de la corrida y si es parcial.
 process.env.CAPTURAS_INICIO ??= String(Date.now());
-process.env.CAPTURAS_PARCIAL = process.argv.some((a) =>
+process.env.CAPTURAS_PARCIAL ??= process.argv.some((a) =>
   /^(-g|-gv|--grep(-invert)?(=.*)?|--last-failed|.*\.spec\.ts)$/.test(a),
 )
   ? "1"

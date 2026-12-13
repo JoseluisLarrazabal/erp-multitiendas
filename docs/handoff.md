@@ -12,10 +12,24 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
-- **Plan activo (2026-12-13, aprobado por el CTO): manuales de usuario nuevos, intuitivos y al día**
-  (`docs/plan-manual-intuitivo.md`, rama `docs/manual-intuitivo`). Se borran los 4 manuales de `docs/manual/` y se
-  escriben de nuevo con pasos numerados, capturas con números y cajas "Bueno saber"; entrega en PDF por rol.
-  Estado: textos escritos, en corrección; siguen las capturas (avance al principio del plan).
+- **Manuales de usuario nuevos: hechos el 2026-12-13** (`docs/plan-manual-intuitivo.md`, pedido y plan aprobados por el
+  CTO). Reemplazan a los 4 anteriores: pasos numerados, 67 capturas con los mismos números, cajas "Bueno saber",
+  "Cuidado" y "Si algo sale mal", preguntas frecuentes y tabla de mensajes. Incluyen los cambios #123 a #131.
+  - PDF para entregar: `docs/manual/dist/{vendedor,lavanderia,encargado-y-dueno,contador}.pdf` (36, 28, 63 y 21 páginas). No se
+    versionan: salen con `scripts/manual/exportar.sh`, que escribe la página de cada sección en el índice y en las
+    remisiones, y falla si una remisión «…» no existe.
+  - Capturas: `pnpm manual:capturas` (specs por rol en `web/tests/manual/`), solo contra el seed local. El último spec
+    falla si una captura falta, es vieja o sobra. La corrida borró la demo local: se restaura con
+    `~/.cache/erp-recupera/demo/preparar.sh`.
+  - Evidencia: 48/48 specs de captura; las 67 imágenes miradas una por una; textos citados contrastados con el código;
+    las 61 remisiones apuntan a su página.
+    `/code-review`: 4 hallazgos en los specs de captura, corregidos. Codex: no verificado.
+  - No verificado: los manuales no se probaron con personal real ni impresos en papel; los reportes "Ingresos" y "Más
+    vendidos" se describen sin contrastarlos a fondo. Los supuestos van escritos como "por confirmar con el dueño".
+  - **Pendiente (producto, hallado al escribirlos):** con tope de descuento 0 % el punto de venta dice "Un encargado
+    puede configurarlo", pero en tienda y frial solo puede el dueño. El manual lo aclara; el texto se corrige en otro PR.
+  - **Pendiente:** el artefacto de capacitación y la presentación siguen con capturas y referencias de los manuales
+    viejos (p. ej. "regla del manual §11").
 - **Plan activo (2026-12-09, aprobado por el CTO): fotos en el POS, descuento general en Bs o % y venta oculta con
   la caja cerrada** (`docs/plan-pos-fotos-descuento-caja.md`). Son tres PRs en orden: `fix(pos)` caja cerrada,
   `feat(pos)` fotos y `feat(ventas)` descuento. El CTO descartó el QR en el cobro de cuotas: el cliente no ve la
@@ -116,7 +130,7 @@ están en "Registro del 2026-11-11" y en los planes.
     - 14 módulos por negocio (tienda y lavandería), 51 preguntas y capturas del manual. Fuente:
       `docs/manual/*.md` y `docs/capacitacion.md`.
     - Visto en oscuro a 390 px.
-    - Las capturas del manual pueden ser anteriores al rediseño (#109).
+    - Sus capturas son de los manuales viejos; los nuevos son del 2026-12-13.
     - El CTO decide si lo comparte.
 
 - **Demo para el cliente (2026-11-13, pedido del CTO): entorno local y presentación, listos.** Nada de esto toca
@@ -207,8 +221,8 @@ están en "Registro del 2026-11-11" y en los planes.
 3. Esperar las cargas y respuestas del cliente; mirar `errores_app` en el panel de Supabase al inicio de cada sesión.
 4. Cuando vuelva la cuota de Codex (2026-12-03): correrlo sobre #95, #97, #99, #103, #109, #115, #118 y #120; si encuentra algo, el
    arreglo va en un PR nuevo.
-5. Antes de entregar los manuales: regenerar los PDF (`scripts/manual/exportar.sh`; `docs/manual/dist/` no se
-   versiona).
+5. Entregar los manuales: los PDF del 2026-12-13 están en `docs/manual/dist/`. Si cambia algún `.md` o captura, volver a
+   correr `scripts/manual/exportar.sh`.
 6. Limpieza de ramas: **hecha el 2026-11-12** (el comando lo corrió el CTO; el harness se lo negaba a Claude). Se
    borraron el worktree `.claude/worktrees/wt-push`, las ramas locales `docs/plan-fase-7`, `feat/compras` y
    `fix/cola-intentos-red`, y siete remotas ya mergeadas. Comprobado con `git fetch --prune`: local y remoto quedan

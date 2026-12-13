@@ -78,6 +78,8 @@ Se generan con datos de prueba, nunca con datos del cliente. Nunca correrlas con
 1. En la raíz: `supabase db reset` (carga `supabase/seed.sql`).
 2. En `web/`: `pnpm build`.
 3. En `web/`: `pnpm manual:capturas`.
+4. En la raíz, al terminar: `supabase db reset` otra vez. Las capturas renombran productos y clientes del seed, y los E2E los
+   buscan por su nombre original.
 
 **Esto borra la demo local** (`~/.cache/erp-recupera/demo/`): avisar antes y volver a correr `preparar.sh` si hace falta. La
 base y el puerto son compartidos: correr un solo verificador a la vez.

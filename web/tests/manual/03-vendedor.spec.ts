@@ -32,6 +32,9 @@ async function activarCamara(activa: boolean) {
   });
 }
 
+const ventasOffline = async () =>
+  (await apiComo("dueno", "ventas?select=id&origen=eq.offline")).json as unknown[];
+
 const catalogoListo = (page: import("@playwright/test").Page) =>
   expect(page.getByText(/productos en el catálogo/)).toBeVisible();
 
@@ -305,6 +308,7 @@ test("pos-consulta-rapida, pos-reserva, pos-cobro-cuota y pos-sin-conexion", asy
 
   // Sin conexión: una venta por QR queda guardada en el equipo.
   await agregar(page, "REL-001");
+  const antes = (await ventasOffline()).length;
   await context.setOffline(true);
   await abrirCobro(page);
   const cobro = page.getByRole("alertdialog", { name: "Cobrar venta" });
@@ -327,5 +331,9 @@ test("pos-consulta-rapida, pos-reserva, pos-cobro-cuota y pos-sin-conexion", asy
   await context.setOffline(false);
   await page.reload();
   await expect(buscarProducto(page)).toBeVisible();
+  // El envío corre en segundo plano: se espera a que la venta exista en el servidor, no a que el aviso desaparezca.
+  await expect
+    .poll(async () => (await ventasOffline()).length, { timeout: 30_000 })
+    .toBeGreaterThan(antes);
   await expect(page.getByText("1 venta sin enviar")).toHaveCount(0);
 });

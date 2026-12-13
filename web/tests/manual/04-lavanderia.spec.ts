@@ -75,6 +75,9 @@ test.beforeAll(async ({ browser }) => {
   }
 });
 
+const ventasOffline = async () =>
+  (await apiComo("dueno", "ventas?select=id&origen=eq.offline")).json as unknown[];
+
 const catalogoListo = (page: import("@playwright/test").Page) =>
   expect(page.getByText(/productos en el catálogo/)).toBeVisible();
 const abrirCajaUI = async (page: import("@playwright/test").Page, monto: string) => {
@@ -288,6 +291,7 @@ test("segunda caja: órdenes, entrega y sin conexión", async ({ page, context }
   // Sin conexión: la orden queda guardada en el equipo.
   await page.getByRole("tab", { name: "Nueva orden" }).click();
   await agregar(page, "SRV-001");
+  const antes = (await ventasOffline()).length;
   await context.setOffline(true);
   await page.getByLabel("Nombre", { exact: true }).fill("Rosa Mamani");
   await page.getByLabel("Prendas", { exact: true }).fill("2");
@@ -305,5 +309,9 @@ test("segunda caja: órdenes, entrega y sin conexión", async ({ page, context }
   await context.setOffline(false);
   await page.reload();
   await expect(buscarProducto(page)).toBeVisible();
+  // El envío corre en segundo plano: se espera a que la venta exista en el servidor, no a que el aviso desaparezca.
+  await expect
+    .poll(async () => (await ventasOffline()).length, { timeout: 30_000 })
+    .toBeGreaterThan(antes);
   await expect(page.getByText("1 venta sin enviar")).toHaveCount(0);
 });

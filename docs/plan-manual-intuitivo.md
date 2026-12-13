@@ -1,14 +1,12 @@
 # Plan: manuales de usuario nuevos, intuitivos y al día (PDF por rol)
 
-Estado: aprobado por el CTO el 2026-12-13; en ejecución en la rama `docs/manual-intuitivo`.
+Estado: **terminado el 2026-12-13** (aprobado por el CTO el mismo día). Resultado y pendientes en `docs/handoff.md`.
 
-Avance (2026-12-13):
+Diferencias con lo planeado:
 
-- Pasos 1 y 4 hechos: rama, plan y estilo del PDF (índice, cajas, pie de página), comprobado en un PDF de prueba.
-- Paso 2: los cuatro manuales están escritos. `contador.md` y `README.md`, revisados; `vendedor.md`, `lavanderia.md` y
-  `encargado-y-dueno.md`, en corrección tras la revisión del chairman.
-- Sigue el paso 3 (capturas): cada manual declara las suyas en los comentarios `<!-- captura: … -->`. Convenciones en
-  `docs/manual/README.md`.
+- 67 capturas (se estimaban 45 a 50) repartidas en un spec por rol, en lugar de un solo `capturas.spec.ts`.
+- El PDF lleva números de página en el índice y en las remisiones (`scripts/manual/paginas.py`), y el espaciado se
+  ajustó para evitar páginas casi vacías.
 
 ## Contexto
 

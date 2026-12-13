@@ -560,7 +560,7 @@ test("panel-usuarios", async ({ browser }) => {
     .getByRole("button", { name: /Desactivar|Confirmar/ });
   if (await confirmar.isVisible().catch(() => false)) await confirmar.click();
   try {
-    await expect(fila.getByRole("button", { name: "Activar" })).toBeVisible();
+    await expect(fila.getByRole("button", { name: "Reactivar", exact: true })).toBeVisible();
     const vendedor = page.getByRole("row", { name: /Vendedor Tienda/ });
     await foto(page, "panel-usuarios", [
       [titulo(page, "Cuenta nueva"), 1],
@@ -571,7 +571,7 @@ test("panel-usuarios", async ({ browser }) => {
       [titulo(page, "Agregar persona de otro negocio"), 6],
     ]);
   } finally {
-    await fila.getByRole("button", { name: "Activar" }).click();
+    await fila.getByRole("button", { name: "Reactivar", exact: true }).click();
     await expect(fila.getByRole("button", { name: "Desactivar" })).toBeVisible();
   }
 });
