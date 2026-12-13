@@ -1,15 +1,109 @@
-/* Estilo de impresión A4 de los manuales de usuario. */
-@page { size: A4; margin: 18mm 16mm; }
-body { font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #111; max-width: none; margin: 0; padding: 0; }
-h1 { font-size: 22pt; margin: 0 0 6mm; }
-h2 { font-size: 15pt; margin: 8mm 0 3mm; border-bottom: 1px solid #ccc; padding-bottom: 1mm; }
-h3 { font-size: 12pt; margin: 5mm 0 2mm; }
-h1, h2, h3 { page-break-after: avoid; }
-img { max-width: 100%; height: auto; border: 1px solid #bbb; }
-figure { margin: 4mm 0; text-align: center; page-break-inside: avoid; }
-figcaption { font-size: 9pt; color: #555; }
-table { border-collapse: collapse; width: 100%; margin: 3mm 0; page-break-inside: avoid; }
+/* Estilo de impresión A4 de los manuales de usuario. Sin fuentes externas; se imprime bien en blanco y negro. */
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm;
+  @bottom-center { content: "Página " counter(page); font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-size: 9pt; color: #555; }
+}
+
+html, body { background: #fff; }
+/* Con borde y padding, el 100 % de ancho no debe desbordar el margen (imagen con borde 1px cortada) */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.4;
+  color: #1a1a1a;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  /* Pandoc pone el índice antes del h1: se reordena para que el título vaya primero en la portada */
+  display: flex;
+  flex-direction: column;
+}
+
+p { margin: 0 0 2mm; }
+a { color: inherit; text-decoration: underline; }
+
+/* Título del manual (uno solo) */
+h1 { order: -2; font-size: 26pt; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2px solid #1a1a1a; break-after: avoid; }
+
+/* Capítulo: empieza página nueva, salvo el primero (va a continuación de la presentación) */
+h2 { font-size: 18pt; margin: 0 0 2mm; break-before: page; break-after: avoid; }
+body > h2:first-of-type { break-before: auto; margin-top: 8mm; }
+p, li { orphans: 3; widows: 3; }
+
+/* Tarea */
+h3 { font-size: 13pt; margin: 5mm 0 2mm; break-after: avoid; }
+h4 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+
+/* Índice: el h2 del índice no fuerza salto propio; el índice ocupa su página */
+nav#TOC { order: -1; break-after: page; margin-bottom: 4mm; line-height: 1.3; }
+h2#toc-title { break-before: auto; font-size: 16pt; margin: 0 0 3mm; }
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC li { margin: 1mm 0; break-inside: avoid; }
+/* Título a la izquierda, línea de puntos y número de página a la derecha (los pone paginas.py) */
+nav#TOC a { text-decoration: none; display: flex; align-items: baseline; gap: 1.5mm; }
+nav#TOC a .d { flex: 1 1 auto; min-width: 4mm; border-bottom: 1px dotted #777; }
+nav#TOC a .pg { flex: none; }
+/* Índice largo: capítulos en dos columnas, sin partir un capítulo */
+nav#TOC.dos-columnas > ul > li > ul { column-count: 2; column-gap: 8mm; }
+nav#TOC.dos-columnas > ul > li > ul > li { break-inside: avoid; }
+/* Nivel 1 (título del manual): oculto. Nivel 2 (capítulos): negrita. Nivel 3 (tareas): sangría y más chico. */
+nav#TOC > ul > li > a { display: none; }
+nav#TOC > ul > li > ul > li > a { font-weight: bold; }
+nav#TOC > ul > li > ul > li > ul { padding-left: 7mm; }
+nav#TOC > ul > li > ul > li > ul > li > a { font-size: 10pt; }
+
+/* Imágenes y figuras */
+img { display: block; max-width: 100%; max-height: 165mm; width: auto; height: auto; border: 1px solid #999; border-radius: 4px; margin: 3mm 0; break-inside: avoid; }
+figure { margin: 2.5mm 0; text-align: center; break-inside: avoid; }
+figure img { margin: 0 auto; }
+figcaption { font-size: 9.5pt; color: #333; text-align: center; margin-top: 1.5mm; }
+
+/* Listas ordenadas: números en negrita */
+ol > li::marker { font-weight: bold; }
+li { margin: .5mm 0; }
+ul, ol { margin: 1.5mm 0; }
+
+/* Tablas */
+table { border-collapse: collapse; width: 100%; margin: 3mm 0; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
 th, td { border: 1px solid #999; padding: 2mm 3mm; text-align: left; vertical-align: top; }
-th { background: #eee; }
-code { font-size: 10pt; background: #f2f2f2; padding: 0 1mm; }
+th { background: #e8e8e8; font-weight: bold; }
+
+/* Cajas: bueno-saber, cuidado, si-falla. Se distinguen también en blanco y negro por el tipo de borde. */
+div.bueno-saber, div.cuidado, div.si-falla {
+  border: 1px solid #999;
+  border-radius: 4px;
+  padding: 0 4mm;
+  margin: 4mm 0;
+  /* Las cajas largas se parten entre páginas, con borde en ambos trozos */
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+div.bueno-saber::before, div.cuidado::before, div.si-falla::before {
+  display: block;
+  padding-top: 2.5mm;
+  break-after: avoid;
+  font-weight: bold;
+  margin-bottom: 1mm;
+}
+/* El relleno de abajo va en un ::after que no se separa del último texto (evita un trozo de caja vacío) */
+div.bueno-saber::after, div.cuidado::after, div.si-falla::after { content: ""; display: block; height: 2.5mm; break-before: avoid; }
+div.bueno-saber { border-left: 5px solid #2b6cb0; background: #eef4fb; }
+div.bueno-saber::before { content: "Bueno saber"; }
+div.cuidado { border-left: 6px double #c05621; background: #fdf2ea; }
+div.cuidado::before { content: "Cuidado"; }
+div.si-falla { border-left: 5px dashed #4a5568; background: #f2f2f2; }
+div.si-falla::before { content: "Si algo sale mal"; }
+
+/* Código y teclas */
+code { font-family: ui-monospace, Consolas, monospace; font-size: 10pt; background: #f2f2f2; padding: 0 1mm; border-radius: 2px; }
+pre { background: #f2f2f2; padding: 2mm 3mm; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; }
+kbd { font-family: ui-monospace, Consolas, monospace; font-size: 10pt; background: #fff; border: 1px solid #888; border-bottom-width: 2px; border-radius: 3px; padding: 0 1mm; }
+
 blockquote { margin: 3mm 0; padding: 1mm 4mm; border-left: 3px solid #999; color: #333; }
