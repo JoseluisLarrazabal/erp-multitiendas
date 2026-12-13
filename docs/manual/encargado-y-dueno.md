@@ -51,7 +51,8 @@ Firefox no está soportado. Luego:
 ### El negocio activo
 
 Una misma persona puede tener un rol distinto en cada negocio (por ejemplo, encargado en la tienda y dueño en el frial). El
-panel muestra solo los datos del negocio elegido. Para cambiar de negocio use el selector "Negocio activo".
+panel muestra solo los datos del negocio elegido. Para cambiar de negocio, pulse el recuadro con el nombre del negocio, arriba del
+menú, y elija otro. Este manual lo llama el negocio activo.
 
 ::: cuidado
 Productos, precios, inventario y reportes valen solo para el negocio activo. Antes de cargar algo, mire cuál es.
@@ -59,7 +60,7 @@ Productos, precios, inventario y reportes valen solo para el negocio activo. Ant
 
 ### El tablero de Inicio
 
-<!-- captura: panel-inicio | /panel, dueño, negocio tienda, con una venta hoy, una caja abierta, un producto bajo el mínimo y un aviso en "Por atender" | marcas: 1=botones de acciones frecuentes ("Abrir punto de venta"), 2=bloque "Ventas de hoy", 3=bloque "Por atender", 4=bloque "Cajas abiertas", 5=bloque "Créditos y pagos", 6=bloque "Stock bajo", 7=menú lateral, 8=selector "Negocio activo" | viewport: 1280x800 -->
+<!-- captura: panel-inicio | /panel, dueño, negocio tienda, con una venta hoy, una caja abierta, un producto bajo el mínimo y un aviso en "Por atender" | marcas: 1=botones de acciones frecuentes ("Abrir punto de venta"), 2=bloque "Ventas de hoy", 3=bloque "Por atender", 4=bloque "Cajas abiertas", 5=bloque "Créditos y pagos", 6=bloque "Stock bajo", 7=menú lateral, 8=recuadro con el nombre del negocio, arriba del menú | viewport: 1280x800 -->
 ![Inicio del panel de la tienda con el tablero](img/panel-inicio.png)
 
 Los números de la captura:
@@ -72,7 +73,7 @@ Los números de la captura:
 5. **"Créditos y pagos":** cuotas vencidas, reservas activas y deuda con proveedores.
 6. **"Stock bajo":** productos por debajo de su mínimo.
 7. **Menú lateral:** todas las pantallas, en cinco grupos.
-8. **"Negocio activo":** el negocio que está mirando.
+8. **Negocio activo:** el negocio que está mirando. Si trabaja en más de uno, se cambia aquí.
 
 ### El menú lateral
 
@@ -161,9 +162,9 @@ En la lavandería, "Inicio" se ve así. Los números de la captura:
 4. Mire el "Arqueo": "Efectivo inicial", "Ventas en efectivo", "Ingresos", "Gastos", "Retiros", "Devoluciones en efectivo" y, si hay,
    "Anticipos de reservas en efectivo" y "Cuotas de crédito en efectivo".
 5. Compare "Esperado" (en una caja cerrada, "Esperado al cierre"), "Contado" y "Diferencia".
-6. Mire "QR (cobrado menos devuelto)", "Movimientos" y "Ventas de la sesión".
+6. Mire "QR (cobrado menos devuelto)", "Movimientos" y, al final, "Ventas" (las de esa caja).
 
-<!-- captura: panel-caja-detalle-encargado | /panel/cajas/[id], dueño, una caja ya cerrada con ventas en efectivo y QR, un gasto y una diferencia | marcas: 3="Apertura" y "Cierre", 4=bloque "Arqueo", 5="Esperado al cierre", "Contado" y "Diferencia", 6="QR (cobrado menos devuelto)", "Movimientos" y "Ventas de la sesión" | viewport: 1280x800 -->
+<!-- captura: panel-caja-detalle-encargado | /panel/cajas/[id], dueño, una caja ya cerrada con ventas en efectivo y QR, un gasto y una diferencia | marcas: 3="Apertura" y "Cierre", 4=bloque "Arqueo", 5="Esperado al cierre", "Contado" y "Diferencia", 6="QR (cobrado menos devuelto)", "Movimientos" y "Ventas" | viewport: 1280x800 -->
 ![Detalle de una caja cerrada con su arqueo](img/panel-caja-detalle-encargado.png)
 
 ::: bueno-saber
@@ -174,7 +175,7 @@ En la lavandería, "Inicio" se ve así. Los números de la captura:
 - La diferencia sale como "Sin diferencia", "Sobrante" o "Faltante". En la lista de cajas, sale en rojo si falta dinero y en
   ámbar si sobra.
 - Ver el esperado y el desglose exige poder ver reportes (dueño, encargado y contador).
-- "Ventas de la sesión" muestra las 200 más recientes con el aviso "Mostrando N de M"; los totales no salen de esa lista cortada.
+- "Ventas" muestra las 200 más recientes con el aviso "Mostrando N de M"; los totales no salen de esa lista cortada.
 - Los pagos a proveedor no pasan por la caja del punto de venta. Si se pagó con plata del cajón, pida al cajero registrar
   además un "Gasto" de caja.
 - Los gastos y retiros mayores al efectivo de la caja se rechazan cuando se hacen con conexión. Si se hicieron sin conexión se
@@ -258,12 +259,13 @@ Anular no se puede deshacer.
 **Para qué sirve:** corregir una venta cuya caja ya cerró, devolver solo una parte, o cuando pasó un tiempo.
 
 1. Abra "Ventas", entre a la venta y baje hasta la sección "Devolver".
-2. En "Líneas a devolver", escriba la cantidad de cada línea que se devuelve.
+2. Junto a cada producto, escriba la cantidad que se devuelve. Debajo del nombre dice cuánto se vendió y cuánto queda por
+   devolver.
 3. En "Caja que devuelve", elija la caja abierta de la que sale el dinero.
 4. En "Medio preferido", elija "Efectivo" o "QR". El sistema reparte según lo cobrado: lo pagado por QR vuelve por QR.
 5. Escriba el "Motivo de la devolución" y pulse "Devolver".
 
-<!-- captura: panel-venta-devolver | /panel/ventas/[id], dueño, sección "Devolver" a la vista con su formulario, venta con 2 líneas, una caja abierta | marcas: 1=sección "Devolver", 2="Líneas a devolver", 3="Caja que devuelve", 4="Medio preferido", 5="Motivo de la devolución" y botón "Devolver" | viewport: 1280x800 -->
+<!-- captura: panel-venta-devolver | /panel/ventas/[id], dueño, sección "Devolver" a la vista con su formulario, venta con 2 líneas, una caja abierta | marcas: 1=sección "Devolver", 2=lista de productos con su cantidad a devolver, 3="Caja que devuelve", 4="Medio preferido", 5="Motivo de la devolución" y botón "Devolver" | viewport: 1280x800 -->
 ![Formulario de devolución de una venta](img/panel-venta-devolver.png)
 
 ::: cuidado
@@ -446,7 +448,7 @@ en los tres negocios; en la lavandería, por ejemplo, de insumos.
 3. Elija la "Condición": "Al contado (se paga ahora)" o "A crédito (queda deuda)".
 4. Si es al contado, elija el "Medio de pago".
 5. Agregue los productos: busque el producto y escriba "Cantidad" y "Costo unitario (Bs)". "Agregar producto" suma otra línea;
-   "Quitar línea" la saca.
+   la X de una línea la saca.
 6. Pulse "Registrar compra".
 
 <!-- captura: panel-compra-nueva | /panel/compras/nueva, encargado, tienda, proveedor elegido, condición "Al contado", una línea con producto, cantidad y costo | marcas: 2="Proveedor" y "Ubicación de entrada", 3="Condición", 4="Medio de pago", 5=línea de producto (Cantidad y Costo unitario), 6=botón "Registrar compra" | viewport: 1280x800 -->
@@ -494,18 +496,18 @@ No se puede anular si:
 "Proveedores" lista los proveedores del negocio con lo que se les debe. La deuda es la suma de sus compras menos la suma de
 sus pagos.
 
-<!-- captura: panel-proveedores | /panel/proveedores, encargado, tienda, 2 proveedores con deuda | marcas: 1=botón "Nuevo proveedor", 2=columna de deuda, 3=botón "Pagar", 4=botón "Editar", 5=botón "Anular último pago" | viewport: 1280x800 -->
+<!-- captura: panel-proveedores | /panel/proveedores, encargado, tienda, 2 proveedores con deuda | marcas: 1=bloque "Nuevo proveedor", 2=columna "Deuda", 3=botón "Pagar", 4=botón "Editar", 5=botón "Anular último pago" | viewport: 1280x800 -->
 ![Lista de proveedores con su deuda](img/panel-proveedores.png)
 
 Los números de la captura:
 
-1. Botón "Nuevo proveedor".
+1. Bloque "Nuevo proveedor".
 2. Deuda de cada proveedor.
 3. Botón "Pagar".
 4. Botón "Editar".
 5. Botón "Anular último pago".
 
-Para crear un proveedor: pulse "Nuevo proveedor", escriba "Nombre" y "Contacto" (persona, teléfono o correo) y pulse "Guardar
+Para crear un proveedor: en el bloque "Nuevo proveedor", escriba "Nombre" y "Contacto" (persona, teléfono o correo) y pulse "Guardar
 proveedor". El sistema no impide repetir nombres: revise antes de crear.
 
 Para editarlo: pulse "Editar". Para dejar de ofrecerlo en las compras, desmarque "Activo (aparece al registrar compras)".
@@ -569,10 +571,10 @@ La deuda del proveedor sube ese monto; el pago no se borra, queda con su reverso
 **Para qué sirve:** ver qué lotes de carne están por vencer.
 
 1. Abra "Inventario" y pulse "Vencimientos".
-2. Elija el "Plazo": 7, 15 o 30 días. La lista incluye los lotes que ya vencieron.
+2. Elija el plazo: "7 días", "15 días" o "30 días". La lista incluye los lotes que ya vencieron.
 3. Lea las columnas "Producto", "Lote", "Entró en", "Vence", "Días" y "Saldo estimado".
 
-<!-- captura: panel-vencimientos | /panel/inventario/vencimientos, encargado, negocio frial, con lotes por vencer y uno ya vencido | marcas: 2=selector "Plazo", 3=columnas "Vence", "Días" y "Saldo estimado" | viewport: 1280x800 -->
+<!-- captura: panel-vencimientos | /panel/inventario/vencimientos, encargado, negocio frial, con lotes por vencer y uno ya vencido | marcas: 2=botones "7 días", "15 días" y "30 días", 3=columnas "Vence", "Días" y "Saldo estimado" | viewport: 1280x800 -->
 ![Lotes por vencer en el frial](img/panel-vencimientos.png)
 
 ::: bueno-saber
@@ -859,7 +861,7 @@ Se agrega un movimiento que devuelve la cantidad al stock; el consumo original q
 cliente de un negocio no aparece en otro.
 
 1. Abra "Clientes" y busque por nombre o documento (sin distinguir tildes).
-2. Para crear, pulse "Nuevo cliente", llene "Nombre", "CI o NIT", "Teléfono" y "Dirección" y pulse "Guardar cliente".
+2. Para crear, en el bloque "Nuevo cliente" llene "Nombre", "CI o NIT", "Teléfono" y "Dirección" y pulse "Guardar cliente".
 3. Para editar, pulse "Editar" en la fila, cambie los datos y pulse "Guardar cambios".
 
 ::: bueno-saber
@@ -880,7 +882,7 @@ por la caja; en "Créditos" se consulta, se cargan saldos antiguos y se fijan lo
 Los números de la captura:
 
 1. "Cuotas vencidas": cada cliente con atraso, con días de atraso.
-2. "Saldo por cliente": cuánto debe cada cliente. Entrar al crédito muestra su detalle: "Cuotas", "Pagos" y "Saldo".
+2. "Saldo por cliente": cuánto debe cada cliente. Entrar al crédito muestra su detalle: "Cuotas", "Pagos recibidos" y "Saldo".
 3. "Cargar saldo inicial".
 4. "Parámetros del crédito".
 
@@ -920,13 +922,13 @@ Una venta con crédito no se anula ni se devuelve, y una venta a crédito o de r
 que se revierte es el último pago de una cuota.
 :::
 
-<!-- captura: panel-credito-detalle | /panel/creditos/[id], encargado, tienda, crédito con cuotas, un pago hecho y documentos entregados | marcas: 1=tabla "Cuotas", 2=tabla "Pagos", 3="Saldo", 4="Documentos entregados", 5=botón "Imprimir plan", 6=bloque "Anular último pago" | viewport: 1280x800 -->
+<!-- captura: panel-credito-detalle | /panel/creditos/[id], encargado, tienda, crédito con cuotas, un pago hecho y documentos entregados | marcas: 1=tabla "Cuotas", 2=bloque "Pagos recibidos", 3="Saldo", 4="Documentos entregados", 5=botón "Imprimir plan", 6=bloque "Anular último pago" | viewport: 1280x800 -->
 ![Detalle de un crédito con cuotas, pagos y saldo](img/panel-credito-detalle.png)
 
 Los números de la captura (detalle de un crédito):
 
 1. Tabla "Cuotas".
-2. Tabla "Pagos".
+2. Bloque "Pagos recibidos".
 3. "Saldo".
 4. "Documentos entregados".
 5. Botón "Imprimir plan".
@@ -1025,13 +1027,13 @@ negocio es mayor que 0.
 3. Escriba la "Inicial (Bs)" (mayor a 0 y menor al total; el mínimo por defecto es el 50 % del total y la pantalla lo muestra) y
    elija las "Cuotas" (por defecto 3, hasta el máximo del negocio).
 4. Marque los "Documentos recibidos": "Cédula de identidad", "Comprobante de domicilio" y "Pagaré firmado".
-5. Revise el "Plan de cuotas". Si la inicial es menor al mínimo aparece "La inicial es menor al mínimo del negocio. Sube la
+5. Revise el plan de cuotas, en el recuadro gris. Si la inicial es menor al mínimo aparece "La inicial es menor al mínimo del negocio. Sube la
    inicial."
 6. Pulse "Cobrar" y cobre la inicial ("Cobrar la inicial del crédito", "Confirmar cobro"). El resto queda en cuotas mensuales
    con interés; la primera vence un mes después de la venta.
 7. Desde la nota, "Plan de cuotas" abre el plan para imprimir en A4.
 
-<!-- captura: pos-credito | /pos, encargado, tienda, caja abierta, carrito con un producto, cliente elegido, "Vender a crédito" marcado con inicial y 3 cuotas | marcas: 1=cliente elegido, 2=casilla "Vender a crédito", 3="Inicial (Bs)" y "Cuotas", 4="Documentos recibidos", 5="Plan de cuotas", 6=botón "Cobrar" | viewport: 1280x800 -->
+<!-- captura: pos-credito | /pos, encargado, tienda, caja abierta, carrito con un producto, cliente elegido, "Vender a crédito" marcado con inicial y 3 cuotas | marcas: 1=cliente elegido, 2=casilla "Vender a crédito", 3="Inicial (Bs)" y "Cuotas", 4="Documentos recibidos", 5=recuadro con el plan de cuotas, 6=botón "Cobrar" | viewport: 1280x800 -->
 ![Venta a crédito en el punto de venta](img/pos-credito.png)
 
 ::: cuidado
@@ -1043,7 +1045,7 @@ Necesita conexión: no se guarda para enviar después. La venta con crédito no 
 **Para qué sirve:** cobrar una cuota de un crédito en el mostrador. Lo hace quien puede usar la caja, también el vendedor.
 
 1. En la barra del punto de venta, pulse "Cuotas". Hace falta caja abierta.
-2. Busque al cliente y vea sus "Créditos con saldo".
+2. Busque al cliente y vea sus créditos con saldo.
 3. Pulse "Cobrar cuota" en el crédito.
 4. En el diálogo, revise el "Monto a cobrar (Bs)": por defecto es el monto de la próxima cuota (o el saldo, si es menor); puede escribir otro monto hasta el saldo (pago parcial).
 5. Reparta el cobro: escriba el "Pago por QR (Bs)" (o pulse "Todo QR"); el resto se cobra en "Efectivo recibido (Bs)".
@@ -1251,7 +1253,7 @@ Pendientes del lado del negocio (por ahora):
 **¿Por qué no veo una pantalla del menú?** Su rol no tiene ese permiso, o el negocio activo no la usa (por ejemplo, "Créditos"
 no existe en la lavandería).
 
-**¿Cambié algo y no lo veo?** Mire el "Negocio activo": quizá está en otro negocio.
+**¿Cambié algo y no lo veo?** Mire el nombre del negocio, arriba del menú: quizá está en otro.
 
 **¿Puedo anular una venta de ayer?** Solo si su caja sigue abierta. Si la caja ya cerró, use "Devolver". Pasadas 24 horas hace
 falta además el permiso de devolución fuera de plazo (dueño y encargado).

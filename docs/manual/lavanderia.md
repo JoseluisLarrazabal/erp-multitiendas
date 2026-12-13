@@ -180,7 +180,7 @@ Marque la confirmación del QR solo después de ver el pago en su celular. Si no
 Para qué sirve: el cliente necesita la boleta para retirar su ropa.
 
 1. Al terminar sale la boleta ("BOLETA") con el número de la orden, por ejemplo L1-000123, el cliente, las prendas, el casillero y la entrega.
-2. En "Tamaño de papel" elija "Ticket 80 mm" o "A4".
+2. Elija el tamaño del papel: "Ticket 80 mm" o "A4".
 3. Pulse "Imprimir".
 4. Pulse "Nueva orden" para seguir.
 

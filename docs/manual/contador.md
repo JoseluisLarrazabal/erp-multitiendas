@@ -21,10 +21,11 @@ Los textos entre comillas son los que aparecen en pantalla.
 
 Esta es la pantalla de Inicio del contador.
 
-<!-- captura: panel-inicio-contador | /panel con el contador de la tienda de demostración; negocio tienda; día con ventas, una caja abierta y una venta por revisar | marcas: 1=selector "Negocio activo", 2=menú de la izquierda con los grupos "Ventas", "Inventario" y "Dinero", 3=botón "Ver reportes", 4=bloque "Ventas de hoy", 5=bloque "Por atender", 6=bloque "Cajas abiertas" | viewport: 1280x800 -->
+<!-- captura: panel-inicio-contador | /panel con el contador de la tienda de demostración; negocio tienda; día con ventas, una caja abierta y una venta por revisar | marcas: 1=recuadro con el nombre del negocio, arriba del menú, 2=menú de la izquierda con los grupos "Ventas", "Inventario" y "Dinero", 3=botón "Ver reportes", 4=bloque "Ventas de hoy", 5=bloque "Por atender", 6=bloque "Cajas abiertas" | viewport: 1280x800 -->
 ![Inicio del contador con ventas de hoy, por atender y cajas abiertas](img/panel-inicio-contador.png)
 
-1. **Negocio activo.** Cambia de negocio. El panel muestra solo los datos del negocio elegido.
+1. **Negocio activo.** Dice qué negocio está mirando. Si trabaja en más de uno, aquí mismo lo cambia. El panel muestra solo
+   los datos de ese negocio.
 2. **Menú de la izquierda.** Agrupa las pantallas que usted puede ver: "Ventas", "Inventario" y "Dinero".
 3. **Ver reportes.** Lleva a los reportes.
 4. **Ventas de hoy.** Muestra el total del día y, si hay costos cargados, la "Utilidad de hoy".
@@ -64,7 +65,7 @@ soportado.
 
 Para qué sirve: ver los datos de otro negocio. Solo aplica si usted trabaja en más de uno.
 
-1. Pulse el selector "Negocio activo".
+1. Pulse el recuadro con el nombre del negocio, arriba del menú.
 2. Elija el negocio.
 
 Los reportes, las cajas y los créditos de otro negocio se ven solo después de cambiar de negocio.
@@ -348,7 +349,7 @@ está incompleta. Pida al encargado o al dueño que cargue el costo.
 **¿Puedo corregir una venta o el stock?** No. Pida al dueño o al encargado que anule, devuelva o ajuste. El kardex se
 corrige con un movimiento que compensa, nunca borrando.
 
-**¿Hay un reporte de los tres negocios juntos?** No. Se saca un reporte por negocio, cambiando el "Negocio activo".
+**¿Hay un reporte de los tres negocios juntos?** No. Se saca un reporte por negocio, cambiando de negocio.
 
 ## Si aparece este mensaje
 

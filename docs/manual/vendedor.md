@@ -134,8 +134,8 @@ Si la caja está cerrada, la pantalla solo muestra este formulario. La zona de v
 
 Para qué sirve: armar el carrito con lo que lleva el cliente.
 
-1. **Escanee** el código de barras con el lector, o **escriba** el código, el nombre o la marca en el campo "Buscar producto" (dice "Código, nombre o marca (Enter agrega)") y pulse Enter.
-2. Si no pulsa Enter, elija el producto de la lista "Resultados" con el botón "Agregar".
+1. **Escanee** el código de barras con el lector, o **escriba** el código, el nombre o la marca en el campo de búsqueda (dice "Código, nombre o marca (Enter agrega)") y pulse Enter.
+2. Si no pulsa Enter, elija el producto en la lista de resultados con el botón "Agregar".
 3. Repita con cada producto.
 
 La tecla "/" lleva el cursor a la búsqueda desde cualquier parte de la pantalla. La búsqueda no distingue tildes ni mayúsculas.
@@ -216,7 +216,7 @@ Para qué sirve: asociar la venta a un cliente. En tienda y frial es opcional.
 3. Si no existe, pulse "Nuevo cliente".
 4. Llene "Nombre", "CI o NIT" y "Teléfono".
 5. Pulse "Guardar cliente".
-6. Para cambiarlo, pulse "Cambiar". Para volver a general, pulse "Quitar cliente" o "Cliente general".
+6. Para cambiarlo, pulse "Cambiar". Para volver a general, pulse la X junto al nombre, o "Cambiar" y luego "Cliente general".
 
 <!-- captura: pos-cliente-nuevo | /pos, vendedor de la tienda, caja abierta, carrito con 1 producto, formulario de cliente nuevo abierto con "Nombre" escrito (cliente de práctica, nombre genérico) | marcas: 4=campo "Nombre", 4=campo "CI o NIT", 4=campo "Teléfono", 5=botón "Guardar cliente" | viewport: 1280x800 -->
 ![Crear un cliente nuevo](img/pos-cliente-nuevo.png)
@@ -265,7 +265,7 @@ Si al completar una reserva o cobrar una cuota el cobro se queda en "Enviando…
 Para qué sirve: entregar al cliente el comprobante de la venta.
 
 1. Al terminar el cobro aparece la nota con su número, por ejemplo C1-000123.
-2. En "Tamaño de papel" elija "Ticket 80 mm" o "A4".
+2. Elija el tamaño del papel: "Ticket 80 mm" o "A4".
 3. Pulse "Imprimir". También puede guardarla como PDF desde la ventana de impresión.
 4. Pulse "Nueva venta" para seguir.
 
