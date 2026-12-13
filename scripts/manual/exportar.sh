@@ -21,6 +21,7 @@ for nombre in vendedor lavanderia encargado-y-dueno contador; do
   [[ -f "$fuente" ]] || { echo "Falta $fuente" >&2; exit 1; }
   pandoc "$fuente" -s --embed-resources --css "$manual/manual.css" \
     --resource-path="$manual" --metadata pagetitle="${titulos[$nombre]}" --metadata lang=es \
+    --toc --toc-depth=3 --metadata toc-title=Contenido \
     -o "$dist/$nombre.html"
   pnpm --dir "$raiz/web" exec playwright pdf --paper-format A4 \
     "file://$dist/$nombre.html" "$dist/$nombre.pdf"

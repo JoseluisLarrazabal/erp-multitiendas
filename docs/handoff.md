@@ -12,6 +12,10 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
+- **Plan activo (2026-12-13, aprobado por el CTO): manuales de usuario nuevos, intuitivos y al día**
+  (`docs/plan-manual-intuitivo.md`, rama `docs/manual-intuitivo`). Se borran los 4 manuales de `docs/manual/` y se
+  escriben de nuevo con pasos numerados, capturas con números y cajas "Bueno saber"; entrega en PDF por rol.
+  Estado: textos escritos, en corrección; siguen las capturas (avance al principio del plan).
 - **Plan activo (2026-12-09, aprobado por el CTO): fotos en el POS, descuento general en Bs o % y venta oculta con
   la caja cerrada** (`docs/plan-pos-fotos-descuento-caja.md`). Son tres PRs en orden: `fix(pos)` caja cerrada,
   `feat(pos)` fotos y `feat(ventas)` descuento. El CTO descartó el QR en el cobro de cuotas: el cliente no ve la
