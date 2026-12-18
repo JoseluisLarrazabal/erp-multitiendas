@@ -70,8 +70,8 @@ mismo código, sin bajar datos personales a la máquina.
 | H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decide el CTO (limpieza por RPC o dejarlas) |
 | H5 | Stock en dos ubicaciones (Tienda y Depósito); las ventas descuentan solo de Tienda | Por diseño | — | Al contar, separar estante y depósito; usar traslados |
 | H6 | `reporte_caja` agrupa una sesión de varios días en el día de apertura, y en una fila con ventas tardías el inicial más las ventas no suman el esperado guardado | Reporte | Media | Pendiente. No afecta las cajas de un día de la tienda |
-| H7 | `reporte_caja`: `ventas_efectivo` sale en bruto y `ventas_qr` neto de devoluciones | Reporte | Baja | Pendiente |
-| H8 | `resumen_caja.cantidad_ventas` cuenta las anuladas | Reporte | Baja | Pendiente |
+| H7 | `reporte_caja`: `ventas_efectivo` sale en bruto (las devoluciones en efectivo van en otra columna) y `ventas_qr` neto de devoluciones; el tablero "Cajas abiertas" suma los dos | Reporte | Baja | Pendiente: solo se nota con devoluciones |
+| H8 | `resumen_caja.cantidad_ventas` cuenta las anuladas | Reporte | Baja | Sin efecto visible: ninguna pantalla lo muestra |
 | H9 | Un gasto o una anulación que supere el efectivo esperado se rechaza en línea (`ERP_EFECTIVO_INSUFICIENTE`) | Por diseño | Baja | Se mantiene: no se puede sacar del cajón lo que no hay. Con inicial > 0 y gastos chicos no ocurre |
 | H10 | La devolución reparte por el medio cobrado: lo pagado por QR vuelve por QR aunque se elija efectivo | Por diseño | — | La pantalla lo avisa antes y muestra el reparto al terminar |
 | H11 | Monto inicial sin tope de cordura; un vendedor puede cerrar la caja de otro equipo; la hora del cliente no se acota | Robustez | Baja | Pendiente |
