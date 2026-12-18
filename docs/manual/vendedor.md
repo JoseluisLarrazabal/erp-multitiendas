@@ -352,7 +352,7 @@ Si dice "No hay efectivo suficiente en la caja para esa operación.", el gasto o
 Para qué sirve: terminar el día contando el efectivo y comparándolo con lo que el sistema espera (arqueo).
 
 1. Pulse "Caja".
-2. Cuente el efectivo del cajón. El sistema no le muestra cuánto debería haber: así el conteo es ciego.
+2. Cuente todo el efectivo del cajón, incluido el monto con el que abrió la caja. Si pagó algo con plata del cajón, regístrelo antes como gasto en "Caja". El sistema no le muestra cuánto debería haber: así el conteo es ciego.
 3. Escriba el monto en "Efectivo contado (Bs)".
 4. Pulse "Cerrar caja".
 5. Confirme en "¿Cerrar la caja de …?". Para volver, pulse "Seguir en caja".
@@ -361,16 +361,18 @@ Para qué sirve: terminar el día contando el efectivo y comparándolo con lo qu
 <!-- captura: pos-cerrar-caja | /pos, vendedor de la tienda, caja abierta con 1 venta en efectivo, modo "Caja", "Efectivo contado (Bs)" escrito, sin la ventana de confirmación | marcas: 1=botón de modo "Caja", 3=campo "Efectivo contado (Bs)", 4=botón "Cerrar caja" | viewport: 1280x800 -->
 ![Cerrar la caja](img/pos-cerrar-caja.png)
 
-<!-- captura: pos-cierre-resultado | /pos, vendedor de la tienda, caja recién cerrada con una diferencia | marcas: 1="Efectivo esperado", 2="Efectivo contado", 3=línea de la diferencia ("Sin diferencia", "Sobrante" o "Faltante"), 4="Cobrado por QR (neto)", 5=botón "Listo" | viewport: 1280x800 -->
+<!-- captura: pos-cierre-resultado | /pos, vendedor de la tienda, caja recién cerrada con una diferencia | marcas: 1="Efectivo inicial", 2="Ventas y movimientos en efectivo", 3="Efectivo esperado", 4="Efectivo contado", 5=línea de la diferencia ("Sin diferencia", "Sobrante" o "Faltante"), 6="Cobrado por QR (neto)", 7=botón "Listo" | viewport: 1280x800 -->
 ![Resultado del cierre](img/pos-cierre-resultado.png)
 
 En el resultado:
 
-1. "Efectivo esperado": lo que el sistema calculó que debería haber en el cajón.
-2. "Efectivo contado": lo que usted escribió.
-3. La diferencia: "Sin diferencia", "Sobrante" o "Faltante".
-4. "Cobrado por QR (neto)": lo cobrado por QR en esta caja.
-5. "Listo": cierra el resultado.
+1. "Efectivo inicial": el monto con el que abrió la caja.
+2. "Ventas y movimientos en efectivo": lo que entró o salió del cajón desde la apertura (ventas, ingresos, gastos y retiros).
+3. "Efectivo esperado": inicial más movimientos, lo que el sistema calculó que debería haber en el cajón.
+4. "Efectivo contado": lo que usted escribió.
+5. La diferencia: "Sin diferencia", "Sobrante" o "Faltante".
+6. "Cobrado por QR (neto)": lo cobrado por QR en esta caja.
+7. "Listo": cierra el resultado.
 
 ::: bueno-saber
 - Cerrar la caja necesita internet y que no queden operaciones sin enviar.

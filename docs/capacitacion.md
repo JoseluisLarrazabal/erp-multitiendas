@@ -70,7 +70,7 @@ con serie, anular o devolver, crear reservas, vender a crédito, cobrar cuotas, 
 
 **Movimientos de caja.** Botón "Caja": "Ingreso", "Gasto" o "Retiro", con monto y motivo.
 
-**Cerrar caja.** "Caja", contar el efectivo, "Efectivo contado (Bs)", "Cerrar caja" y confirmar. Sale "Sin diferencia",
+**Cerrar caja.** "Caja", contar todo el efectivo del cajón (incluido el monto inicial; lo pagado del cajón se registra antes como gasto), "Efectivo contado (Bs)", "Cerrar caja" y confirmar. Sale "Sin diferencia",
 "Sobrante" o "Faltante". No cierra si hay operaciones sin enviar, una apertura de caja rechazada o cobros sin confirmar
 en el equipo: primero volver a tener red y resolverlos. Una venta rechazada no impide cerrar: la caja avisa "Hay N
 operaciones rechazadas sin resolver" (con el monto de las ventas) y que el esperado no las cuenta; también avisa de las
