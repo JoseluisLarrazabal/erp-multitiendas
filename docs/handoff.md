@@ -1,7 +1,7 @@
 # Handoff — ERP Multitiendas
 
 Documento vivo. Fuente de verdad para planificar y ejecutar el proyecto.
-Última actualización: 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
+Última actualización: 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
 rediseño, PR #109; falta la fase 2 de verificación y lo que depende del cliente; plan activo:
 `docs/plan-paralelo-rediseno.md`).
 
@@ -12,6 +12,22 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
+- **Plan activo (2026-12-17, aprobado por el CTO): auditoría de ventas, caja, stock y kardex en Multitienda Lider**
+  (`docs/plan-auditoria-ventas.md`). La encargada reporta que el cierre de caja y el stock no cuadran (cuaderno del
+  15/12 y audio del 16/12, fuera del repo en `~/.cache/erp-recupera/auditoria-ventas/evidencia/`). Producción solo
+  SELECT; QA en local. **Resultado: sin bug del sistema** (`docs/auditoria-ventas-2026-12.md`).
+  - Faltantes explicados al centavo: 15/12 = −inicial no contado + venta no cargada − gastos sin registrar; 16/12 =
+    −inicial. Invariantes de producción (stock = kardex, pagos, totales, esperado de caja): 0 violaciones.
+  - Acceso a producción: `supabase db query --linked` (la CLI quedó logueada con la cuenta dueña del proyecto el
+    2026-12-17) dentro de `begin transaction read only … rollback`. No hay clave en disco.
+  - Arreglo de UX: PR `fix(caja)` (rama `fix/caja-cierre-desglose`): el cierre pide contar también el inicial y
+    registrar los gastos, y el resultado desglosa el esperado. Capturas del manual `pos-cerrar-caja`,
+    `pos-cierre-resultado`, `lav-cerrar-caja` y `lav-cierre-resultado` quedan viejas: regenerar con
+    `pnpm manual:capturas` y `scripts/manual/exportar.sh`.
+  - **Para el CTO:** (1) precios de lista cargados muy por debajo del precio real del local (detalle fuera del repo);
+    (2) ventas y sesiones de práctica en producción (C1-000001 a C1-000005): ¿limpiar o dejar?; (3) capacitar a la
+    encargada en registrar gastos y cargar toda venta antes de cerrar; (4) H6 y H7 de reportes, pendientes.
+  - Codex: no verificado (sin cuota hasta el 2027-01-03).
 - **Manuales de usuario nuevos: hechos el 2026-12-13** (`docs/plan-manual-intuitivo.md`, pedido y plan aprobados por el
   CTO). Reemplazan a los 4 anteriores: pasos numerados, 67 capturas con los mismos números, cajas "Bueno saber",
   "Cuidado" y "Si algo sale mal", preguntas frecuentes y tabla de mensajes. Incluyen los cambios #123 a #131.
