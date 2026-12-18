@@ -13,15 +13,16 @@ están en "Registro del 2026-11-11" y en los planes.
 ### 1. Dónde estamos
 
 - **Plan activo (2026-12-17, aprobado por el CTO): auditoría de ventas, caja, stock y kardex en Multitienda Lider**
-  (`docs/plan-auditoria-ventas.md`). La encargada reporta que el cierre de caja y el stock no cuadran (cuaderno del
+  (`docs/plan-auditoria-ventas.md`). **Culminado el 2026-12-17.** La encargada reporta que el cierre de caja y el stock no cuadran (cuaderno del
   15/12 y audio del 16/12, fuera del repo en `~/.cache/erp-recupera/auditoria-ventas/evidencia/`). Producción solo
   SELECT; QA en local. **Resultado: sin bug del sistema** (`docs/auditoria-ventas-2026-12.md`).
   - Faltantes explicados al centavo: 15/12 = −inicial no contado + venta no cargada − gastos sin registrar; 16/12 =
     −inicial. Invariantes de producción (stock = kardex, pagos, totales, esperado de caja): 0 violaciones.
   - Acceso a producción: `supabase db query --linked` (la CLI quedó logueada con la cuenta dueña del proyecto el
     2026-12-17) dentro de `begin transaction read only … rollback`. No hay clave en disco.
-  - Arreglo de UX: PR `fix(caja)` (rama `fix/caja-cierre-desglose`): el cierre pide contar también el inicial y
-    registrar los gastos, y el resultado desglosa el esperado. Capturas del manual `pos-cerrar-caja`,
+  - Arreglo de UX: **#136, mergeado y desplegado el 2026-12-17** (Vercel READY con `d3e2b47`). El cierre pide contar
+    también el inicial y registrar los gastos, y el resultado desglosa el esperado. **No verificado en la pantalla de
+    producción:** hace falta iniciar sesión en el POS. Informe y plan: #137. Capturas del manual `pos-cerrar-caja`,
     `pos-cierre-resultado`, `lav-cerrar-caja` y `lav-cierre-resultado` quedan viejas: regenerar con
     `pnpm manual:capturas` y `scripts/manual/exportar.sh`.
   - **Para el CTO:** (1) precios de lista cargados muy por debajo del precio real del local (detalle fuera del repo);
