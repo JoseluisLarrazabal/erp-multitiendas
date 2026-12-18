@@ -101,6 +101,8 @@ que había cargado los datos de práctica), sin SQL. Queda en el kardex y en la 
   - La venta C1-000003 (1.375) sigue en los reportes del 01/12.
   - Las ventas a crédito de práctica C1-000004 y C1-000005 siguen como créditos abiertos.
 - **Cómo revertir:** registrar otra compra igual (no hay "desanular") y un ajuste −1 con su motivo.
+- **Usuario "prueba" (vendedor) desactivado** desde Usuarios, a pedido del CTO. Se creó el 01/12 y entró por última vez
+  ese día, sin ventas ni cajas. Se puede reactivar desde la misma pantalla.
 - **Jarra vendida el 15/12 sin cargar:** pendiente. Hay que confirmar con la encargada cuál de los productos es antes de
   ajustar −1.
 

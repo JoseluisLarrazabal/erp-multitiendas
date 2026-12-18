@@ -28,7 +28,7 @@ están en "Registro del 2026-11-11" y en los planes.
     (`pnpm manual:capturas` 48 passed, `exportar.sh` sin fallas). Informe y plan: #137 a #139.
   - **Para el CTO:** (1) precios de lista cargados muy por debajo del precio real del local (detalle fuera del repo):
     los corrige el cliente; (2) datos de práctica del TV 24" corregidos el 2026-12-17 por pantalla (compra anulada y ajuste +1; stock 2).
-    Costo fijado en 1.100. Pendiente: la jarra del 15/12 (cuál es; la encargada lo confirma) y
+    Costo fijado en 1.100. Usuario "prueba" desactivado. Pendiente: la jarra del 15/12 (cuál es; la encargada lo confirma) y
     los créditos de práctica C1-000004/5; detalle en el informe; (3) avisar
     a la encargada que el inicial se cuenta y que toda venta y gasto se carga antes de cerrar. H6 y H7 de reportes,
     diferidos (decisión del chairman, motivo en el informe).
