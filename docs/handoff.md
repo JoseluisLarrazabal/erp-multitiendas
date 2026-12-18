@@ -27,9 +27,9 @@ están en "Registro del 2026-11-11" y en los planes.
     ya no está. Un POS abierto todo el día queda con la versión vieja hasta recargar (service worker). En local: capturas regeneradas en #140
     (`pnpm manual:capturas` 48 passed, `exportar.sh` sin fallas). Informe y plan: #137 a #139.
   - **Para el CTO:** (1) precios de lista cargados muy por debajo del precio real del local (detalle fuera del repo):
-    los corrige el cliente; (2) C1-000003 (01/12) se tomó como venta de práctica: cuenta de desarrollo, caja de 2 minutos, QR contado como
-    efectivo. El dueño hace un ajuste de inventario +1 desde Inventario; no se hace por SQL para no dejar en el kardex
-    un ajuste a su nombre que no hizo; (3) avisar
+    los corrige el cliente; (2) datos de práctica del TV 24" corregidos el 2026-12-17 por pantalla (compra anulada y ajuste +1; stock 2).
+    Pendiente: costo del TV en Tienda (1.001,96; el real es 1.100: Precios → Costo), la jarra del 15/12 (cuál es) y
+    los créditos de práctica C1-000004/5; detalle en el informe; (3) avisar
     a la encargada que el inicial se cuenta y que toda venta y gasto se carga antes de cerrar. H6 y H7 de reportes,
     diferidos (decisión del chairman, motivo en el informe).
   - Codex: no verificado (sin cuota hasta el 2027-01-03).

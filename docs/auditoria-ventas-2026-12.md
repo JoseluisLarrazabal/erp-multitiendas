@@ -72,7 +72,7 @@ desglosa el esperado. Se corrige en el PR `fix(caja)` de esta auditoría.
 | H1 | El cierre no dice que el inicial se cuenta ni desglosa el esperado | UX | Alta (causó el reporte) | Arreglado en `fix(caja)` |
 | H2 | Venta en efectivo y gastos del día sin registrar | Proceso | Alta | Capacitación: registrar todo antes de cerrar |
 | H3 | El precio de lista cargado (costo + 25 %) queda muy por debajo del precio real del local, y el POS acepta un precio mayor sin aviso | Datos del cliente | Media | El cliente corrige los precios; no se bloquea en el POS |
-| H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decisión del chairman: no se borran (ventas, pagos y kardex son append-only). C1-000003 se toma como práctica (cuenta de desarrollo, caja de 2 minutos, QR contado como efectivo): el dueño hace un ajuste de inventario +1 desde Inventario |
+| H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decisión del chairman: no se borran (ventas, pagos y kardex son append-only). Corregido el 2026-12-17 a pedido del CTO (ver abajo) |
 | H5 | Stock en dos ubicaciones (Tienda y Depósito); las ventas descuentan solo de Tienda | Por diseño | — | Al contar, separar estante y depósito; usar traslados |
 | H6 | `reporte_caja` agrupa una sesión de varios días en el día de apertura, y en una fila con ventas tardías el inicial más las ventas no suman el esperado guardado | Reporte | Media | Diferido (chairman): la tienda abre y cierra la caja el mismo día; con el clon, `reporte_caja` coincide con los datos crudos en las 3 cajas reales |
 | H7 | `reporte_caja`: `ventas_efectivo` sale en bruto (las devoluciones en efectivo van en otra columna) y `ventas_qr` neto de devoluciones; el tablero "Cajas abiertas" suma los dos | Reporte | Baja | Diferido (chairman): solo se nota con devoluciones, que todavía no hay |
@@ -81,6 +81,28 @@ desglosa el esperado. Se corrige en el PR `fix(caja)` de esta auditoría.
 | H10 | La devolución reparte por el medio cobrado: lo pagado por QR vuelve por QR aunque se elija efectivo | Por diseño | — | La pantalla lo avisa antes y muestra el reparto al terminar |
 | H11 | Monto inicial sin tope de cordura; un vendedor puede cerrar la caja de otro equipo; la hora del cliente no se acota | Robustez | Baja | Pendiente |
 | H12 | Un QR rechazado deja la venta completada y el stock fuera, hasta que se resuelva | Por diseño | Baja | Se mantiene: la caja no lo cuenta y el POS lo avisa |
+
+## Corrección de datos de práctica en producción (2026-12-17)
+
+Pedido y aprobación del CTO en esta sesión. Hecho por las pantallas del panel con la sesión del dueño (la misma cuenta
+que había cargado los datos de práctica), sin SQL. Queda en el kardex y en la auditoría con su motivo.
+
+- El TV 24" (código 30) tenía 101 unidades en Tienda: 2 de la planilla, más una **compra de práctica** del 01/12 por
+  100 unidades a crédito (120.000 Bs), menos la venta de práctica C1-000003.
+- **Compra anulada** (Compras → Anular compra): −100 unidades, la deuda con el proveedor baja a 0 y el costo de Tienda
+  se recalcula.
+- **Ajuste +1** en Tienda (Inventario → Salida o ajuste) por la venta C1-000003. No se anuló la venta: su caja está
+  cerrada y el sistema lo impide a propósito (`ERP_CAJA_CERRADA`).
+- Resultado comprobado por SQL: el TV tiene 2 en Tienda, la deuda de compras vivas es 0 y stock = kardex (0
+  diferencias).
+- **Pendiente:**
+  - El costo promedio del TV en Tienda quedó en 1.001,96. El real es 1.100 (el de la planilla y el de Depósito).
+    Se corrige en Precios → Costo = 1.100.
+  - La venta C1-000003 (1.375) sigue en los reportes del 01/12.
+  - Las ventas a crédito de práctica C1-000004 y C1-000005 siguen como créditos abiertos.
+- **Cómo revertir:** registrar otra compra igual (no hay "desanular") y un ajuste −1 con su motivo.
+- **Jarra vendida el 15/12 sin cargar:** pendiente. Hay que confirmar con la encargada cuál de los productos es antes de
+  ajustar −1.
 
 ## Pendiente y no verificado
 
