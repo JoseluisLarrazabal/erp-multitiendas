@@ -1,6 +1,26 @@
 # Plan: auditoría de ventas, caja, stock y kardex — Multitienda Lider
 
-Aprobado por el CTO el 2026-12-17. Estado: en curso (paso 0).
+Aprobado por el CTO el 2026-12-17. Estado: en curso (pasos 1b, 1 y 2 hechos; QA del paso 5 y arreglo de UX en curso).
+
+## Estado y decisiones durante la ejecución (2026-12-17)
+
+- **Acceso a producción:** no por `~/.pgpass`: el CTO hizo `supabase login` con la cuenta dueña del proyecto, y las
+  consultas van por `supabase db query --linked` dentro de `begin transaction read only … rollback`
+  (`transaction_read_only=on` comprobado). No queda ninguna clave en disco.
+- **Caso del 15/12 resuelto con datos: sin bug del sistema.** El faltante es exactamente: el efectivo inicial no se contó,
+  una venta en efectivo no se cargó y los gastos del día no se registraron. El 16/12 el faltante es exactamente el
+  inicial. Detalle con datos del cliente: `~/.cache/erp-recupera/auditoria-ventas/informe-datos-prod.md`.
+- **Invariantes en producción, todas las fechas:** 0 violaciones en stock vs kardex, movimientos por venta, reversos,
+  totales, pagos y esperado de caja. Un solo stock negativo, de un producto de práctica.
+- **Clon local (paso 4): descartado por el chairman.** Producción da 0 violaciones, y el QA del paso 5 reproduce el caso
+  real con el mismo código sobre la semilla local, cada escenario en una transacción revertida. Copiar producción
+  bajaría datos personales a la máquina sin ganar cobertura.
+- **Arreglo decidido (UX, no dinero):** el cierre dice que se cuenta también el inicial y que los gastos se registran
+  antes de cerrar, y el resultado desglosa el esperado (inicial + ventas y movimientos en efectivo).
+- **Hallazgos aparte para el CTO:** el precio de lista cargado (costo + 25 %) queda muy por debajo de lo que se cobra en
+  el local, y el POS acepta un precio mayor sin avisar. Hay ventas y sesiones de práctica en producción (C1-000001 a
+  C1-000005, 12/11 y 01/12) que mueven stock y figuran en los reportes.
+- Codex: no verificado (sin cuota hasta el 2027-01-03).
 
 ## Context
 
