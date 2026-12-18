@@ -1,6 +1,6 @@
 # Plan: auditoría de ventas, caja, stock y kardex — Multitienda Lider
 
-Aprobado por el CTO el 2026-12-17. Estado: en curso (pasos 1b, 1 y 2 hechos; QA del paso 5 y arreglo de UX en curso).
+Aprobado por el CTO el 2026-12-17. Estado: **culminado el 2026-12-17** (informe en `docs/auditoria-ventas-2026-12.md`, arreglo #136).
 
 ## Estado y decisiones durante la ejecución (2026-12-17)
 
