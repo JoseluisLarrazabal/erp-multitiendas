@@ -11,7 +11,8 @@ centavo por cómo se cerró la caja:
 
 - 15/12: diferencia = − efectivo inicial (no se contó) + una venta en efectivo que no se cargó − los gastos del día, que
   no se registraron como gasto.
-- 16/12: diferencia = − efectivo inicial, exactamente. Ese día el gasto sí se registró.
+- 16/12 y 17/12: diferencia = − efectivo inicial, exactamente. Esos días el gasto sí se registró. El cierre del 17/12
+  fue 15 minutos antes de que se desplegara el arreglo de la pantalla (#136).
 
 La pantalla de cierre contribuye: pide "el efectivo del cajón" sin decir que el inicial se cuenta, y el resultado no
 desglosa el esperado. Se corrige en el PR `fix(caja)` de esta auditoría.
@@ -29,8 +30,11 @@ desglosa el esperado. Se corrige en el PR `fix(caja)` de esta auditoría.
    calculado a mano. Más las suites del repo.
 4. Codex: **no verificado** (sin cuota hasta el 2027-01-03).
 
-El clon local de producción del plan se descartó: producción dio 0 violaciones y el QA reproduce el caso real con el
-mismo código, sin bajar datos personales a la máquina.
+5. **Clon local de producción:** las mismas 51 migraciones que el repo, y conteos y sumas idénticos a producción en 13
+   tablas. Sobre el clon corrieron los scripts completos (`invariantes.sql` para los tres negocios y `caso.sql`), las
+   funciones de reporte con la sesión del dueño (`reporte_caja`, `reporte_ventas`, `resumen_caja` y
+   `stock_inconsistente` coinciden con los datos crudos) y los 13 escenarios de QA, sin diferencias. Después se borró el
+   dump y la base local volvió a la demo.
 
 ## Resultados
 
@@ -47,6 +51,7 @@ mismo código, sin bajar datos personales a la máquina.
 | Diferencia = contado − esperado | 0 |
 | Venta fuera de la ventana de su sesión | 0 |
 | Stock negativo | 1 (producto de práctica) |
+| Frial Lider y Lider Clean (todas las invariantes) | 0 (sin ventas todavía) |
 
 ### Suites y QA (local)
 
@@ -67,10 +72,10 @@ mismo código, sin bajar datos personales a la máquina.
 | H1 | El cierre no dice que el inicial se cuenta ni desglosa el esperado | UX | Alta (causó el reporte) | Arreglado en `fix(caja)` |
 | H2 | Venta en efectivo y gastos del día sin registrar | Proceso | Alta | Capacitación: registrar todo antes de cerrar |
 | H3 | El precio de lista cargado (costo + 25 %) queda muy por debajo del precio real del local, y el POS acepta un precio mayor sin aviso | Datos del cliente | Media | El cliente corrige los precios; no se bloquea en el POS |
-| H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decide el CTO (limpieza por RPC o dejarlas) |
+| H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decisión del chairman: no se borran (ventas, pagos y kardex son append-only). Si C1-000003 fue de práctica, se corrige con un ajuste de inventario +1 por la pantalla de Inventario; falta que el CTO confirme si fue real |
 | H5 | Stock en dos ubicaciones (Tienda y Depósito); las ventas descuentan solo de Tienda | Por diseño | — | Al contar, separar estante y depósito; usar traslados |
-| H6 | `reporte_caja` agrupa una sesión de varios días en el día de apertura, y en una fila con ventas tardías el inicial más las ventas no suman el esperado guardado | Reporte | Media | Pendiente. No afecta las cajas de un día de la tienda |
-| H7 | `reporte_caja`: `ventas_efectivo` sale en bruto (las devoluciones en efectivo van en otra columna) y `ventas_qr` neto de devoluciones; el tablero "Cajas abiertas" suma los dos | Reporte | Baja | Pendiente: solo se nota con devoluciones |
+| H6 | `reporte_caja` agrupa una sesión de varios días en el día de apertura, y en una fila con ventas tardías el inicial más las ventas no suman el esperado guardado | Reporte | Media | Diferido (chairman): la tienda abre y cierra la caja el mismo día; con el clon, `reporte_caja` coincide con los datos crudos en las 3 cajas reales |
+| H7 | `reporte_caja`: `ventas_efectivo` sale en bruto (las devoluciones en efectivo van en otra columna) y `ventas_qr` neto de devoluciones; el tablero "Cajas abiertas" suma los dos | Reporte | Baja | Diferido (chairman): solo se nota con devoluciones, que todavía no hay |
 | H8 | `resumen_caja.cantidad_ventas` cuenta las anuladas | Reporte | Baja | Sin efecto visible: ninguna pantalla lo muestra |
 | H9 | Un gasto o una anulación que supere el efectivo esperado se rechaza en línea (`ERP_EFECTIVO_INSUFICIENTE`) | Por diseño | Baja | Se mantiene: no se puede sacar del cajón lo que no hay. Con inicial > 0 y gastos chicos no ocurre |
 | H10 | La devolución reparte por el medio cobrado: lo pagado por QR vuelve por QR aunque se elija efectivo | Por diseño | — | La pantalla lo avisa antes y muestra el reparto al terminar |
@@ -81,4 +86,4 @@ mismo código, sin bajar datos personales a la máquina.
 
 - No verificado: lado cliente de la cola offline (IndexedDB) en un navegador real, e2e con semilla limpia, permisos por
   rol (solo los cubre pgTAP), Codex.
-- Para el CTO: H3 (precios, al cliente), H4 (qué hacer con las ventas de práctica) y si H6 a H8 entran en el próximo PR.
+- Para el CTO: H3 (precios reales, que solo tiene el cliente) y confirmar si C1-000003 fue una venta real (H4).

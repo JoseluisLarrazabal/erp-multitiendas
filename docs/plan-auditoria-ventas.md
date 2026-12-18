@@ -12,9 +12,11 @@ Aprobado por el CTO el 2026-12-17. Estado: **culminado el 2026-12-17** (informe 
   inicial. Detalle con datos del cliente: `~/.cache/erp-recupera/auditoria-ventas/informe-datos-prod.md`.
 - **Invariantes en producción, todas las fechas:** 0 violaciones en stock vs kardex, movimientos por venta, reversos,
   totales, pagos y esperado de caja. Un solo stock negativo, de un producto de práctica.
-- **Clon local (paso 4): descartado por el chairman.** Producción da 0 violaciones, y el QA del paso 5 reproduce el caso
-  real con el mismo código sobre la semilla local, cada escenario en una transacción revertida. Copiar producción
-  bajaría datos personales a la máquina sin ganar cobertura.
+- **Clon local (paso 4): hecho el 2026-12-17.** Primero se había descartado, y se hizo porque el plan aprobado lo
+  pedía. Producción y repo tienen las mismas 51 migraciones; el clon coincide con producción en conteos y sumas de 13
+  tablas. Sobre el clon corrieron `invariantes.sql` (los tres negocios), `caso.sql` (14 al 17/12), las funciones de
+  reporte con la sesión del dueño y los 13 escenarios de QA, sin diferencias con lo leído en producción ni con la
+  corrida sobre la semilla. El dump se borró y la base local volvió a la demo.
 - **Arreglo decidido (UX, no dinero):** el cierre dice que se cuenta también el inicial y que los gastos se registran
   antes de cerrar, y el resultado desglosa el esperado (inicial + ventas y movimientos en efectivo).
 - **Hallazgos aparte para el CTO:** el precio de lista cargado (costo + 25 %) queda muy por debajo de lo que se cobra en
