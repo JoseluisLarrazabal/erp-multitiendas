@@ -72,7 +72,7 @@ desglosa el esperado. Se corrige en el PR `fix(caja)` de esta auditoría.
 | H1 | El cierre no dice que el inicial se cuenta ni desglosa el esperado | UX | Alta (causó el reporte) | Arreglado en `fix(caja)` |
 | H2 | Venta en efectivo y gastos del día sin registrar | Proceso | Alta | Capacitación: registrar todo antes de cerrar |
 | H3 | El precio de lista cargado (costo + 25 %) queda muy por debajo del precio real del local, y el POS acepta un precio mayor sin aviso | Datos del cliente | Media | El cliente corrige los precios; no se bloquea en el POS |
-| H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decisión del chairman: no se borran (ventas, pagos y kardex son append-only). Si C1-000003 fue de práctica, se corrige con un ajuste de inventario +1 por la pantalla de Inventario; falta que el CTO confirme si fue real |
+| H4 | Ventas y sesiones de práctica en producción (C1-000001 a C1-000005, del 12/11 y el 01/12): mueven stock y figuran en los reportes | Datos | Media | Decisión del chairman: no se borran (ventas, pagos y kardex son append-only). C1-000003 se toma como práctica (cuenta de desarrollo, caja de 2 minutos, QR contado como efectivo): el dueño hace un ajuste de inventario +1 desde Inventario |
 | H5 | Stock en dos ubicaciones (Tienda y Depósito); las ventas descuentan solo de Tienda | Por diseño | — | Al contar, separar estante y depósito; usar traslados |
 | H6 | `reporte_caja` agrupa una sesión de varios días en el día de apertura, y en una fila con ventas tardías el inicial más las ventas no suman el esperado guardado | Reporte | Media | Diferido (chairman): la tienda abre y cierra la caja el mismo día; con el clon, `reporte_caja` coincide con los datos crudos en las 3 cajas reales |
 | H7 | `reporte_caja`: `ventas_efectivo` sale en bruto (las devoluciones en efectivo van en otra columna) y `ventas_qr` neto de devoluciones; el tablero "Cajas abiertas" suma los dos | Reporte | Baja | Diferido (chairman): solo se nota con devoluciones, que todavía no hay |
@@ -86,4 +86,4 @@ desglosa el esperado. Se corrige en el PR `fix(caja)` de esta auditoría.
 
 - No verificado: lado cliente de la cola offline (IndexedDB) en un navegador real, e2e con semilla limpia, permisos por
   rol (solo los cubre pgTAP), Codex.
-- Para el CTO: H3 (precios reales, que solo tiene el cliente) y confirmar si C1-000003 fue una venta real (H4).
+- Para el CTO: H3 (precios reales, que solo tiene el cliente) y el ajuste +1 de H4, que hace el dueño.
