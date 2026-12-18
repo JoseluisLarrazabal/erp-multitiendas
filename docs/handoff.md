@@ -22,8 +22,9 @@ están en "Registro del 2026-11-11" y en los planes.
   - Acceso a producción: `supabase db query --linked` (la CLI quedó logueada con la cuenta dueña del proyecto el
     2026-12-17) dentro de `begin transaction read only … rollback`. No hay clave en disco.
   - Arreglo de UX: **#136, mergeado y desplegado el 2026-12-17** (Vercel READY con `d3e2b47`). El cierre pide contar
-    también el inicial y registrar los gastos, y el resultado desglosa el esperado. **No verificado en la pantalla de
-    producción:** hace falta iniciar sesión en el POS. Sí se vio en local: capturas regeneradas en #140
+    también el inicial y registrar los gastos, y el resultado desglosa el esperado. **Verificado en producción el 2026-12-17**
+    (Playwright, sesión del dueño, sin abrir caja): `/pos` carga el chunk con el texto y el desglose nuevos, y el viejo
+    ya no está. Un POS abierto todo el día queda con la versión vieja hasta recargar (service worker). En local: capturas regeneradas en #140
     (`pnpm manual:capturas` 48 passed, `exportar.sh` sin fallas). Informe y plan: #137 a #139.
   - **Para el CTO:** (1) precios de lista cargados muy por debajo del precio real del local (detalle fuera del repo):
     los corrige el cliente; (2) C1-000003 (01/12) se tomó como venta de práctica: cuenta de desarrollo, caja de 2 minutos, QR contado como
