@@ -12,6 +12,10 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
+- **Plan activo (2026-12-17, aprobado por el CTO): auditoría de ventas, caja, stock y kardex en Multitienda Lider**
+  (`docs/plan-auditoria-ventas.md`). La encargada reporta que el cierre de caja y el stock no cuadran (cuaderno del
+  15/12 y audio del 16/12, fuera del repo en `~/.cache/erp-recupera/auditoria-ventas/evidencia/`). Producción solo
+  SELECT (`~/.pgpass`); QA con escrituras en un clon local de producción. Estado: paso 0.
 - **Manuales de usuario nuevos: hechos el 2026-12-13** (`docs/plan-manual-intuitivo.md`, pedido y plan aprobados por el
   CTO). Reemplazan a los 4 anteriores: pasos numerados, 67 capturas con los mismos números, cajas "Bueno saber",
   "Cuidado" y "Si algo sale mal", preguntas frecuentes y tabla de mensajes. Incluyen los cambios #123 a #131.
