@@ -34,12 +34,15 @@ import {
   movimientosDeSesion,
   textoMontoCola,
 } from "../cola-caja";
+import { leerCajaLocal } from "../contexto";
 import { cerrarSesion, listarMovimientos, registrarMovimiento } from "../queries";
 import { movimientoSchema, type Cierre } from "../schemas";
 
 const MENSAJE_COLA =
   "No se pudo guardar el movimiento en este equipo. Revisa el espacio y los permisos del navegador, o recarga la página.";
-const AYUDA_ARQUEO = "Cuenta el efectivo del cajón. El sistema compara con lo esperado al cerrar.";
+// Sin el esperado a la vista: el conteo es a ciegas. El inicial va dentro del cajón y de lo que se cuenta.
+const ayudaArqueo = (inicial: number | null) =>
+  `Cuenta todo el efectivo del cajón${inicial === null ? ", incluido el monto con el que abriste" : `, incluidos los ${formatearBs(inicial)} con los que abriste`}. Si pagaste algo con plata del cajón, regístralo como gasto antes de cerrar. El sistema compara con lo esperado al cerrar.`;
 
 // Movimientos de caja (ingreso, gasto, retiro) y cierre con arqueo. Todo en el cliente, sin server actions.
 // Los UUID viven en refs: reintentar tras un corte reenvía el mismo id; otro dato es otra operación.
@@ -102,7 +105,23 @@ export function PanelCaja({
   const [errorCierre, setErrorCierre] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [cerrando, setCerrando] = useState(false);
-  const [resultado, setResultado] = useState<{ cierre: Cierre; contado: number } | null>(null);
+  const [resultado, setResultado] = useState<{
+    cierre: Cierre;
+    contado: number;
+    inicial: number | null;
+  } | null>(null);
+  // Monto con el que se abrió esta caja (copia local del POS); null si no se pudo leer.
+  const [inicial, setInicial] = useState<number | null>(null);
+  useEffect(() => {
+    if (!sesionId) return;
+    let cancelado = false;
+    leerCajaLocal(usuarioId, dispositivoId)
+      .then((s) => !cancelado && setInicial(s?.id === sesionId ? s.monto_inicial : null))
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+    };
+  }, [sesionId, usuarioId, dispositivoId]);
 
   // `version` sube tras registrar un movimiento para releer la lista.
   const [version, setVersion] = useState(0);
@@ -200,7 +219,7 @@ export function PanelCaja({
       return setErrorCierre((await alYaCerrada()) ?? "La caja ya estaba cerrada.");
     }
     // Los tres cambios entran en el mismo render: no hay un cuadro con la caja cerrada y el resultado sin avisar.
-    setResultado({ cierre: r.data, contado: centavos / 100 });
+    setResultado({ cierre: r.data, contado: centavos / 100, inicial });
     alVerResultado(true);
     alCerrar();
   }
@@ -344,12 +363,15 @@ export function PanelCaja({
             className="bg-card shadow-card flex flex-col gap-3 rounded-xl border p-4"
           >
             <h3 className="text-base font-semibold">Cerrar caja</h3>
-            <p className="text-muted-foreground text-sm">{AYUDA_ARQUEO}</p>
+            <p id="cierre-ayuda" className="text-muted-foreground text-sm">
+              {ayudaArqueo(inicial)}
+            </p>
             <form onSubmit={pedirCierre} className="flex flex-col gap-3" noValidate>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="cierre-contado">Efectivo contado (Bs)</Label>
                 <Input
                   id="cierre-contado"
+                  aria-describedby="cierre-ayuda"
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder="0,00"
@@ -442,7 +464,7 @@ function ResultadoCierre({
   nombreEquipo,
   alVolver,
 }: {
-  r: { cierre: Cierre; contado: number };
+  r: { cierre: Cierre; contado: number; inicial: number | null };
   nombreEquipo: string;
   alVolver: () => void;
 }) {
@@ -456,6 +478,24 @@ function ResultadoCierre({
     >
       <h2 className="text-lg font-semibold">Caja cerrada · {nombreEquipo}</h2>
       <dl className="divide-y text-sm">
+        {r.inicial !== null && (
+          <>
+            <div className={fila}>
+              <dt>Efectivo inicial</dt>
+              <dd className="cifra" data-testid="cierre-inicial">
+                {formatearBs(r.inicial)}
+              </dd>
+            </div>
+            <div className={fila}>
+              <dt>Ventas y movimientos en efectivo</dt>
+              <dd className="cifra" data-testid="cierre-movimientos">
+                {formatearBs(
+                  (Math.round(r.cierre.monto_esperado * 100) - Math.round(r.inicial * 100)) / 100,
+                )}
+              </dd>
+            </div>
+          </>
+        )}
         <div className={fila}>
           <dt>Efectivo esperado</dt>
           <dd className="cifra" data-testid="cierre-esperado">

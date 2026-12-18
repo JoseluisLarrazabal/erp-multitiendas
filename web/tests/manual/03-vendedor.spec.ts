@@ -201,11 +201,13 @@ test("pos-movimiento-caja, pos-cerrar-caja y pos-cierre-resultado", async ({ pag
   await page.getByRole("alertdialog").getByRole("button", { name: "Cerrar caja" }).click();
   await expect(page.getByTestId("cierre-esperado")).toBeVisible();
   await foto(page, "pos-cierre-resultado", [
-    [page.getByText("Efectivo esperado"), 1],
-    [page.getByText("Efectivo contado"), 2],
-    [page.getByTestId("cierre-diferencia").locator(".."), 3],
-    [page.getByText("Cobrado por QR (neto)"), 4],
-    [page.getByRole("button", { name: "Listo" }), 5],
+    [page.getByText("Efectivo inicial"), 1],
+    [page.getByText("Ventas y movimientos en efectivo"), 2],
+    [page.getByText("Efectivo esperado"), 3],
+    [page.getByText("Efectivo contado"), 4],
+    [page.getByTestId("cierre-diferencia").locator(".."), 5],
+    [page.getByText("Cobrado por QR (neto)"), 6],
+    [page.getByRole("button", { name: "Listo" }), 7],
   ]);
   await page.getByRole("button", { name: "Listo" }).click();
 });

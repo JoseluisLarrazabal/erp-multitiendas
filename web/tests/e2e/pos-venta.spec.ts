@@ -1445,6 +1445,7 @@ test("caja en /pos: movimientos, error por falta de efectivo y cierre con la dif
   await expect(page.getByRole("alert").filter({ hasText: "efectivo suficiente" })).toBeVisible();
 
   // Esperado: 100 + 20 - 5,50 = 114,50. Contado 120 -> sobrante de 5,50.
+  await expect(page.getByText(/incluidos los Bs 100,00 con los que abriste/)).toBeVisible();
   await page.getByLabel("Efectivo contado (Bs)").fill("120");
   await page.getByRole("button", { name: "Cerrar caja" }).first().click();
   const dialogo = page.getByRole("alertdialog");
@@ -1467,6 +1468,8 @@ test("caja en /pos: movimientos, error por falta de efectivo y cierre con la dif
   await dialogo.getByRole("button", { name: "Cerrar caja" }).click();
 
   await expect(page.getByTestId("cierre-esperado")).toHaveText("Bs 114,50");
+  await expect(page.getByTestId("cierre-inicial")).toHaveText("Bs 100,00");
+  await expect(page.getByTestId("cierre-movimientos")).toHaveText("Bs 14,50");
   expect(
     await page.evaluate(() => (window as unknown as { __aperturaVista: boolean }).__aperturaVista),
   ).toBe(false);
