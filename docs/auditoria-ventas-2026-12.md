@@ -93,11 +93,11 @@ que había cargado los datos de práctica), sin SQL. Queda en el kardex y en la 
   se recalcula.
 - **Ajuste +1** en Tienda (Inventario → Salida o ajuste) por la venta C1-000003. No se anuló la venta: su caja está
   cerrada y el sistema lo impide a propósito (`ERP_CAJA_CERRADA`).
-- Resultado comprobado por SQL: el TV tiene 2 en Tienda, la deuda de compras vivas es 0 y stock = kardex (0
+- **Costo fijado en 1.100** (Precios → Costo, con OK del CTO): la anulación había dejado el promedio de Tienda en
+  1.001,96.
+- Resultado comprobado por SQL: el TV tiene 2 en Tienda con costo 1.100 en las dos ubicaciones, la deuda de compras vivas es 0 y stock = kardex (0
   diferencias).
 - **Pendiente:**
-  - El costo promedio del TV en Tienda quedó en 1.001,96. El real es 1.100 (el de la planilla y el de Depósito).
-    Se corrige en Precios → Costo = 1.100.
   - La venta C1-000003 (1.375) sigue en los reportes del 01/12.
   - Las ventas a crédito de práctica C1-000004 y C1-000005 siguen como créditos abiertos.
 - **Cómo revertir:** registrar otra compra igual (no hay "desanular") y un ajuste −1 con su motivo.
