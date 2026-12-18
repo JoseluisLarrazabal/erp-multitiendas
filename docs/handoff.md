@@ -23,11 +23,12 @@ están en "Registro del 2026-11-11" y en los planes.
     2026-12-17) dentro de `begin transaction read only … rollback`. No hay clave en disco.
   - Arreglo de UX: **#136, mergeado y desplegado el 2026-12-17** (Vercel READY con `d3e2b47`). El cierre pide contar
     también el inicial y registrar los gastos, y el resultado desglosa el esperado. **No verificado en la pantalla de
-    producción:** hace falta iniciar sesión en el POS. Informe y plan: #137. Capturas del manual `pos-cerrar-caja`,
-    `pos-cierre-resultado`, `lav-cerrar-caja` y `lav-cierre-resultado` quedan viejas: regenerar con
-    `pnpm manual:capturas` y `scripts/manual/exportar.sh`.
+    producción:** hace falta iniciar sesión en el POS. Sí se vio en local: capturas regeneradas en #140
+    (`pnpm manual:capturas` 48 passed, `exportar.sh` sin fallas). Informe y plan: #137 a #139.
   - **Para el CTO:** (1) precios de lista cargados muy por debajo del precio real del local (detalle fuera del repo):
-    los corrige el cliente; (2) confirmar si C1-000003 fue real (si fue práctica: ajuste de inventario +1); (3) avisar
+    los corrige el cliente; (2) C1-000003 (01/12) se tomó como venta de práctica: cuenta de desarrollo, caja de 2 minutos, QR contado como
+    efectivo. El dueño hace un ajuste de inventario +1 desde Inventario; no se hace por SQL para no dejar en el kardex
+    un ajuste a su nombre que no hizo; (3) avisar
     a la encargada que el inicial se cuenta y que toda venta y gasto se carga antes de cerrar. H6 y H7 de reportes,
     diferidos (decisión del chairman, motivo en el informe).
   - Codex: no verificado (sin cuota hasta el 2027-01-03).
