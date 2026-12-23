@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leerCatalogo, ventaPayloadSchema } from "./schemas";
+import { catalogoGuardadoSchema, leerCatalogo, ventaPayloadSchema } from "./schemas";
 
 const id = (n: number) => `a0000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const base = {
@@ -146,5 +146,21 @@ describe("leerCatalogo", () => {
   });
   it("rechaza un catálogo mal formado", () => {
     expect(leerCatalogo({ productos: [{ id: 1 }] })).toBeNull();
+  });
+});
+
+describe("catálogo guardado sin conexión", () => {
+  // Lo que dejó en IndexedDB la versión anterior: tiene que seguir abriendo sin red.
+  const anterior = {
+    guardadoEn: 1,
+    marcas: [["p1", "Marca X"]],
+    catalogo: { version: "v", tipoCambio: null, ubicaciones: [], productos: [] },
+  };
+  it("sin características abre igual", () => {
+    expect(catalogoGuardadoSchema.parse(anterior).caracteristicas).toEqual([]);
+  });
+  it("con características las conserva", () => {
+    const g = { ...anterior, caracteristicas: [["p1", { pulgadas: 32 }]] };
+    expect(catalogoGuardadoSchema.parse(g).caracteristicas).toEqual(g.caracteristicas);
   });
 });

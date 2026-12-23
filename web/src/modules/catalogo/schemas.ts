@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { camposCaracteristicas } from "@/lib/caracteristicas";
 import { parsearMonto } from "./domain";
 
 // guid y no uuid: z.uuid() exige versión RFC y los IDs del seed no la cumplen.
@@ -112,4 +113,5 @@ export const filtrosSchema = z.object({
     .catch("")
     .transform((v) => v === "1"),
   pagina: z.coerce.number().int().min(1).max(10_000).catch(1),
+  ...camposCaracteristicas,
 });

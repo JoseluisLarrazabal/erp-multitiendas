@@ -3,6 +3,7 @@
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import type { Catalogo } from "../schemas";
 import type { Lista, ProductoPos } from "../domain";
+import { BotonesCaracteristicas } from "./botones-caracteristicas";
 import { CampoBusqueda, ListaResultados } from "./buscador";
 
 // Búsqueda y resultados del catálogo (a la izquierda del carrito).
@@ -11,6 +12,7 @@ export function ZonaProductos({
   busqueda,
   alCambiarBusqueda,
   alEnter,
+  botones,
   campo,
   consulta,
   resultados,
@@ -24,6 +26,7 @@ export function ZonaProductos({
   busqueda: string;
   alCambiarBusqueda: (v: string) => void;
   alEnter: () => void;
+  botones: React.ComponentProps<typeof BotonesCaracteristicas>;
   campo: React.RefObject<HTMLInputElement | null>;
   consulta: boolean;
   resultados: readonly ProductoPos[];
@@ -53,6 +56,7 @@ export function ZonaProductos({
           {catalogo.productos.length} productos en el catálogo. Escanea o escribe para buscar.
         </p>
       )}
+      {catalogo && <BotonesCaracteristicas {...botones} />}
       {catalogo && resultados.length > 0 && (
         <ListaResultados
           productos={resultados}

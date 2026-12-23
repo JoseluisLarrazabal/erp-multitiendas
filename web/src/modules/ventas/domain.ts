@@ -1,3 +1,4 @@
+import { CLAVES, type Caracteristicas, type Clave } from "@/lib/caracteristicas";
 import { formatearBs } from "@/lib/format/moneda";
 
 // Aritmética de la venta en centavos enteros. Debe coincidir con registrar_venta (20261101190100):
@@ -197,15 +198,20 @@ export type ProductoPos = {
 export const normalizar = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
+// Por id de producto. catalogo_pos no las trae: llegan aparte, como las marcas.
+export type CaracteristicasPorProducto = ReadonlyMap<string, Caracteristicas>;
+
 export type Indice = {
   productos: readonly ProductoPos[];
   textos: readonly string[];
   exactos: ReadonlyMap<string, number[]>;
+  caracteristicas: CaracteristicasPorProducto;
 };
 
 export function crearIndice(
   productos: readonly ProductoPos[],
   marcas: ReadonlyMap<string, string>,
+  caracteristicas: CaracteristicasPorProducto = new Map(),
 ): Indice {
   const exactos = new Map<string, number[]>();
   const anotar = (clave: string, i: number) => {
@@ -218,25 +224,104 @@ export function crearIndice(
     if (p.codigoBarras) anotar(normalizar(p.codigoBarras), i);
     return normalizar(`${p.codigo} ${p.codigoBarras ?? ""} ${p.nombre} ${marcas.get(p.id) ?? ""}`);
   });
-  return { productos, textos, exactos };
+  return { productos, textos, exactos, caracteristicas };
 }
 
 export const LIMITE_RESULTADOS = 50;
 
-export function buscar(
+// Todas las coincidencias, con los códigos exactos primero (los botones de características cuentan sobre todas).
+export function coincidencias(indice: Indice, consulta: string): ProductoPos[] {
+  const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return [];
+  const salida = candidatosExactos(indice, consulta);
+  const vistos = new Set(salida);
+  indice.productos.forEach((p, i) => {
+    if (!vistos.has(p) && palabras.every((w) => indice.textos[i]!.includes(w))) salida.push(p);
+  });
+  return salida;
+}
+
+export const buscar = (
   indice: Indice,
   consulta: string,
   limite = LIMITE_RESULTADOS,
-): ProductoPos[] {
-  const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
-  if (palabras.length === 0) return [];
-  const salida = candidatosExactos(indice, consulta).slice(0, limite);
-  const vistos = new Set(salida);
-  for (let i = 0; i < indice.textos.length && salida.length < limite; i++) {
-    const p = indice.productos[i]!;
-    if (!vistos.has(p) && palabras.every((w) => indice.textos[i]!.includes(w))) salida.push(p);
-  }
-  return salida;
+): ProductoPos[] => coincidencias(indice, consulta).slice(0, limite);
+
+// ¿Cumple lo elegido? `salvo` deja una clave fuera: sus propios botones no se restan entre sí.
+const cumple = (tiene: Caracteristicas | undefined, elegido: Caracteristicas, salvo?: Clave) =>
+  CLAVES.every((c) => c === salvo || elegido[c] === undefined || tiene?.[c] === elegido[c]);
+
+export const filtrarPorCaracteristicas = (
+  productos: readonly ProductoPos[],
+  caracteristicas: CaracteristicasPorProducto | undefined,
+  seleccion: Caracteristicas,
+): ProductoPos[] => productos.filter((p) => cumple(caracteristicas?.get(p.id), seleccion));
+
+// Lo elegido vive mientras alguna coincidencia lo cumpla todo junto; si no, se suelta entero (no quedan resultados
+// vacíos con dos claves que ya no se cruzan). Si sigue valiendo devuelve el mismo objeto.
+export function seleccionVigente(
+  productos: readonly ProductoPos[],
+  caracteristicas: CaracteristicasPorProducto | undefined,
+  seleccion: Caracteristicas,
+): Caracteristicas {
+  const vale =
+    CLAVES.every((c) => seleccion[c] === undefined) ||
+    productos.some((p) => cumple(caracteristicas?.get(p.id), seleccion));
+  return vale ? seleccion : {};
+}
+
+export type GrupoCaracteristica = {
+  clave: Clave;
+  opciones: { valor: number; cantidad: number }[];
+};
+
+const MAX_GRUPOS = 2;
+const COBERTURA_MINIMA = 0.2;
+
+// Botones de filtro de una búsqueda. Como mucho 2 claves, las que más coincidencias cubren, con 2 o más valores y en al
+// menos el 20 %; una clave elegida no se va (habría un filtro invisible). Cada contador aplica lo elegido en las otras.
+export function gruposDeCaracteristicas(
+  productos: readonly ProductoPos[],
+  caracteristicas: CaracteristicasPorProducto | undefined,
+  seleccion: Caracteristicas,
+): GrupoCaracteristica[] {
+  const elegida = (c: Clave) => seleccion[c] !== undefined;
+  const claves = CLAVES.map((clave) => {
+    const valores = new Set<number>();
+    let cobertura = 0;
+    for (const p of productos) {
+      const v = caracteristicas?.get(p.id)?.[clave];
+      if (v === undefined) continue;
+      valores.add(v);
+      cobertura++;
+    }
+    return { clave, valores, cobertura };
+  })
+    .filter(
+      (g) =>
+        elegida(g.clave) ||
+        (g.valores.size >= 2 && g.cobertura >= productos.length * COBERTURA_MINIMA),
+    )
+    .sort(
+      (a, b) => Number(elegida(b.clave)) - Number(elegida(a.clave)) || b.cobertura - a.cobertura,
+    )
+    .slice(0, MAX_GRUPOS)
+    // Elegir no reordena los grupos: se muestran por cobertura.
+    .sort((a, b) => b.cobertura - a.cobertura);
+
+  return claves.map(({ clave }) => {
+    const conteo = new Map<number, number>();
+    for (const p of productos) {
+      const tiene = caracteristicas?.get(p.id);
+      const v = tiene?.[clave];
+      if (v !== undefined && cumple(tiene, seleccion, clave))
+        conteo.set(v, (conteo.get(v) ?? 0) + 1);
+    }
+    const opciones = [...conteo]
+      .sort(([a], [b]) => a - b)
+      .map(([valor, cantidad]) => ({ valor, cantidad }));
+    return { clave, opciones };
+  });
 }
 
 // Todos los productos cuyo código o código de barras es la consulta; primero los que coinciden por barras.

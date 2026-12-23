@@ -65,7 +65,7 @@ Una sola base Postgres (Supabase) para los 3 negocios, aislados por `negocio_id`
 | Tabla | Campos clave | Notas |
 |---|---|---|
 | `categorias` | id, negocio_id, nombre | |
-| `productos` | id, negocio_id, codigo, codigo_barras, nombre, marca, modelo, categoria_id, tipo (`producto`\|`servicio`\|`insumo`), unidad (`unidad`\|`kg`), controla_serie, garantia_meses, stock_minimo, foto_path, activo, updated_at | servicio = lavandería, insumo = Entrega B |
+| `productos` | id, negocio_id, codigo, codigo_barras, nombre, marca, modelo, categoria_id, tipo (`producto`\|`servicio`\|`insumo`), unidad (`unidad`\|`kg`), controla_serie, garantia_meses, stock_minimo, foto_path, activo, caracteristicas, updated_at | servicio = lavandería, insumo = Entrega B |
 | `producto_precios` | negocio_id, producto_id, lista, monto, moneda (`BOB`\|`USD`) | listas: `contado`, `credito`, `mayorista`, `minimo`, `normal`, `express` |
 | `tipos_cambio` | id, negocio_id, valor, vigente_desde, usuario_id | append-only; rige el más reciente |
 | `series` | id, producto_id, serie, ubicacion_id, estado (`disponible`\|`vendida`\|`devuelta`), venta_id | solo productos con `controla_serie` |
@@ -75,6 +75,14 @@ Una sola base Postgres (Supabase) para los 3 negocios, aislados por `negocio_id`
 - Precio en Bs de un producto en USD: `round(monto * tipo_cambio, 2)` (P-08). Vive en una sola función SQL,
   `precio_bs(producto_id, lista)`.
 - Una variante de color es un producto aparte.
+- `caracteristicas` (`jsonb`, RF-CAT-13) es una columna generada a partir del nombre con `caracteristicas_de(nombre)`,
+  la única lectura de medidas (`{"pulgadas": 32}`; `{}` si no hay). Si cambian los patrones: `create or replace` de la
+  función y `alter table public.productos alter column caracteristicas set expression as
+  (public.caracteristicas_de(nombre))`, que recalcula sin soltar las vistas. `tocar_updated_at` no la compara (en un
+  trigger `BEFORE` aún está vacía).
+- Vista `caracteristicas_productos` (`security_invoker`): valores distintos por negocio y categoría para los filtros del
+  panel, solo de productos activos y sin servicios. `productos_lista` e `inventario_lista` exponen la columna; el POS la lee de `productos`, aparte de
+  `catalogo_pos`, como la marca.
 
 ### Inventario y kardex
 

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { caracteristicasDe, type Caracteristicas } from "@/lib/caracteristicas";
 import type { Database } from "@/lib/supabase/database.types";
-import { sinTildes } from "@/lib/texto";
-import { sanearBusqueda } from "@/modules/catalogo";
+import { filtrosDeTexto } from "@/modules/catalogo";
 import { falla, type Resultado } from "@/modules/usuarios/panel";
 import {
   ordenarPorFaltante,
@@ -37,19 +37,22 @@ const aElegible = (p: FilaLista): ProductoElegible => ({
   activo: p.activo === true,
 });
 
-const filtroTexto = (q: string) =>
-  `codigo.ilike.*${q}*,codigo_barras.ilike.*${q}*,busqueda.ilike.*${sinTildes(q)}*`;
-
 // Stock por producto de la página, paginado en el servidor (la vista inventario_lista agrega el total).
 // `negativo`: algún producto con una ubicación en negativo, aunque el total sume positivo.
 export async function listarStock(
   supabase: Cliente,
   negocioId: string,
-  f: { q: string; bajo: boolean; pagina: number; activosOConStock?: boolean; negativo?: boolean },
+  f: {
+    q: string;
+    categoria?: string;
+    bajo: boolean;
+    pagina: number;
+    activosOConStock?: boolean;
+    negativo?: boolean;
+  } & Caracteristicas,
   porPagina: number,
   verCostos: boolean,
 ): Promise<Resultado<Pagina<FilaStock>>> {
-  const q = sanearBusqueda(f.q);
   const filtrada = (soloConteo: boolean) => {
     let c = supabase
       .from("inventario_lista")
@@ -59,7 +62,9 @@ export async function listarStock(
     // Conteo: un producto desactivado con stock sigue contándose (M-14).
     if (f.activosOConStock) c = c.or("activo.eq.true,stock_total.neq.0");
     if (f.negativo) c = c.eq("stock_negativo", true);
-    if (q) c = c.or(filtroTexto(q));
+    if (f.categoria) c = c.eq("categoria_id", f.categoria);
+    c = c.contains("caracteristicas", caracteristicasDe(f));
+    for (const filtro of filtrosDeTexto(f.q)) c = c.or(filtro);
     return c;
   };
   // Se cuenta primero: pedir un rango fuera de lo que hay da 416 en PostgREST.
@@ -257,13 +262,18 @@ export async function buscarProductos(
       .eq("negocio_id", negocioId);
     return opciones.conInactivos ? c.or("activo.eq.true,stock_total.neq.0") : c.eq("activo", true);
   };
-  const q = sanearBusqueda(texto);
+  const palabras = filtrosDeTexto(texto);
   const sinFilas = { data: [], error: null };
   const [exacto, parecidos] = await Promise.all([
     /^[\w.-]+$/.test(texto)
       ? base().or(`codigo.eq.${texto},codigo_barras.eq.${texto}`).limit(LIMITE_BUSQUEDA)
       : sinFilas,
-    q ? base().or(filtroTexto(q)).order("nombre").limit(LIMITE_BUSQUEDA) : sinFilas,
+    palabras.length
+      ? palabras
+          .reduce((c, filtro) => c.or(filtro), base())
+          .order("nombre")
+          .limit(LIMITE_BUSQUEDA)
+      : sinFilas,
   ]);
   if (exacto.error || parecidos.error) return falla("No se pudo buscar el producto.");
   const vistos = new Set<string>();

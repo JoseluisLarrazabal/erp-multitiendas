@@ -2,6 +2,10 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { BarraFiltros, CampoFiltro } from "@/components/ui/barra-filtros";
 import { Button } from "@/components/ui/button";
+import {
+  FiltrosCaracteristicas,
+  type FiltroCaracteristicas,
+} from "@/components/ui/filtros-caracteristicas";
 import { Label } from "@/components/ui/label";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { hrefConFiltros, type Categoria, type Filtros } from "../domain";
@@ -12,6 +16,7 @@ type Props = {
   filtros: Filtros;
   categorias?: readonly Categoria[];
   marcas?: readonly string[];
+  caracteristicas?: FiltroCaracteristicas;
   // La grilla de precios no filtra por inactivos ni por categoría.
   conInactivos?: boolean;
   // Solo en Productos (escanear y buscar). En Precios el foco va a la grilla.
@@ -27,15 +32,16 @@ export function FiltrosBusqueda({
   filtros,
   categorias,
   marcas,
+  caracteristicas,
   conInactivos,
   enfocarBusqueda = false,
 }: Props) {
-  const hayFiltros =
-    filtros.q || filtros.categoria || filtros.marca || filtros.sinPrecio || filtros.inactivos;
+  // Querystring de los filtros activos, sin la página: "" si no hay ninguno.
+  const activos = hrefConFiltros("", filtros, { pagina: 1 });
   return (
     <BarraFiltros
       // Los selects y casillas no son controlados: la key los reinicia cuando cambian los filtros (p. ej. "Quitar filtros").
-      key={hrefConFiltros("", filtros, { pagina: 1 })}
+      key={activos}
       method="get"
       action={ruta}
       role="search"
@@ -71,6 +77,7 @@ export function FiltrosBusqueda({
           </SelectNativo>
         </CampoFiltro>
       )}
+      {caracteristicas && <FiltrosCaracteristicas {...caracteristicas} valores={filtros} />}
       <label className="flex min-h-10 items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -97,7 +104,7 @@ export function FiltrosBusqueda({
         <Search aria-hidden />
         Buscar
       </Button>
-      {hayFiltros && (
+      {activos && (
         <Link
           href={ruta}
           className="text-primary min-h-10 content-center text-sm underline-offset-4 hover:underline"

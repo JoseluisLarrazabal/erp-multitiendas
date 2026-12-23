@@ -1,11 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { caracteristicasDe } from "@/lib/caracteristicas";
 import type { Database } from "@/lib/supabase/database.types";
-import { sinTildes } from "@/lib/texto";
 import { falla, type Resultado } from "@/modules/usuarios/panel";
 import {
   costoUnico,
   pesoATexto,
-  sanearBusqueda,
+  filtrosDeTexto,
   type Categoria,
   type Filtros,
   type FilaPrecios,
@@ -35,13 +35,10 @@ export async function listarProductos(
     if (f.categoria) consulta = consulta.eq("categoria_id", f.categoria);
     if (f.marca) consulta = consulta.eq("marca", f.marca);
     if (f.sinPrecio) consulta = consulta.eq("con_precio", false);
-    const q = sanearBusqueda(f.q);
-    if (q) {
-      // Ya sin comas ni paréntesis (sanearBusqueda): el texto no puede alterar el filtro.
-      consulta = consulta.or(
-        `codigo.ilike.*${q}*,codigo_barras.ilike.*${q}*,busqueda.ilike.*${sinTildes(q)}*`,
-      );
-    }
+    // Sin ninguna elegida es `{}`, que contiene a todos.
+    consulta = consulta.contains("caracteristicas", caracteristicasDe(f));
+    // Cada palabra va saneada (sin comas ni paréntesis): el texto no puede alterar el filtro.
+    for (const filtro of filtrosDeTexto(f.q)) consulta = consulta.or(filtro);
     return consulta;
   };
   // Se cuenta primero: pedir un rango fuera de lo que hay da 416 en PostgREST (p. ej. tras guardar precios en la
@@ -92,6 +89,23 @@ export async function listarCategorias(
     .eq("negocio_id", negocioId)
     .order("nombre");
   if (error) return falla("No se pudieron leer las categorías.");
+  return { ok: true, data };
+}
+
+// Con categoría, sus valores; sin ella, una fila basta para saber si el negocio tiene algo que filtrar (la ayuda).
+export async function listarCaracteristicas(
+  supabase: Cliente,
+  negocioId: string,
+  categoriaId: string,
+): Promise<Resultado<{ clave: string | null; valor: number | null }[]>> {
+  const consulta = supabase
+    .from("caracteristicas_productos")
+    .select("clave, valor")
+    .eq("negocio_id", negocioId);
+  const { data, error } = await (categoriaId
+    ? consulta.eq("categoria_id", categoriaId)
+    : consulta.limit(1));
+  if (error) return falla("No se pudieron leer las características.");
   return { ok: true, data };
 }
 

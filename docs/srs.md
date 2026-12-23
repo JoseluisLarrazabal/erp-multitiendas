@@ -75,6 +75,7 @@ Cada requisito es verificable por su criterio. Entrega A salvo que se indique B.
 | RF-CAT-10 | Variantes como productos separados | Cada color tiene su código y su stock | RL |
 | RF-CAT-11 | Carga masiva de precios en el panel | El encargado edita listas y moneda en una grilla, filtra los productos sin precio y guarda solo lo cambiado | HO |
 | RF-CAT-12 | Referencia del dólar paralelo | El panel y el punto de venta muestran la mediana de paralelo.bo con la fuente y la hora. No cambia el tipo de cambio vigente: quien tiene `editar_productos` puede usarla para llenar el formulario manual. Si la fuente falla, dice "sin datos" | HO |
+| RF-CAT-13 | Filtro por características (pulgadas, litros, kg, watts, hornillas, velocidades, piezas, mililitros y cm) | Se leen del nombre del producto; no hay campos propios. En Productos e Inventario se filtra tras elegir la categoría, con las claves que tengan 2 o más valores en ella. En el punto de venta, con o sin conexión, botones con cantidad sobre todas las coincidencias de la búsqueda. La búsqueda del panel exige cada palabra, en cualquier orden y sin tildes | CT |
 
 ### 3.3 Inventario y kardex
 
@@ -305,7 +306,7 @@ Cada una tiene un supuesto para no frenar el diseño. Si el cliente responde otr
 | Tienda: ventas y punto de venta | RF-VEN-01 a RF-VEN-14, RF-CAJ-01 a RF-CAJ-04 |
 | Tienda: inventario de productos | RF-INV-01, RF-INV-03 a RF-INV-08 |
 | Tienda: kardex | RF-INV-02 |
-| Tienda: catálogo por categoría y marca | RF-CAT-01 a RF-CAT-11 |
+| Tienda: catálogo por categoría y marca | RF-CAT-01 a RF-CAT-11, RF-CAT-13 |
 | Tienda: clientes | RF-CLI-01, RF-CLI-02 |
 | Tienda: reportes de ventas | RF-REP-01, RF-REP-04, RF-REP-05 |
 | Lavandería: recepción de órdenes | RF-LAV-01 a RF-LAV-03, RF-LAV-08, RF-LAV-09 |

@@ -21,11 +21,12 @@ export async function crearProductoConPrecio(opts: {
   unidad?: "unidad" | "kg";
   nombre?: string;
   barras?: string;
+  codigo?: string;
 }): Promise<ProductoPos> {
   contador += 1;
   const n = `${corrida}${contador}`;
   const p = {
-    codigo: `POS-${n}`,
+    codigo: opts.codigo ?? `POS-${n}`,
     nombre: opts.nombre ?? `Producto POS ${n}`,
     barras: opts.barras ?? `9${marca}${String(contador).padStart(4, "0")}`,
   };

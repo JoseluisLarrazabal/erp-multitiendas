@@ -16,7 +16,6 @@ import {
 } from "./carrito";
 import {
   aMilesimas,
-  buscar,
   descuentoDesdePorcentaje,
   formatearCantidad,
   parsearMonto,
@@ -33,6 +32,7 @@ import type { ReservaActiva } from "./reservas";
 import type { DatosNegocio, Equipo } from "./queries";
 import type { VentaPayload } from "./schemas";
 import { useAtajos } from "./use-atajos";
+import { useBusquedaPos } from "./use-busqueda-pos";
 import { useCatalogo } from "./use-catalogo";
 import { useFotosPos } from "./use-fotos-pos";
 import { useSimulacionCredito } from "./use-simulacion-credito";
@@ -82,6 +82,8 @@ export function useVenta(o: OpcionesVenta) {
     return () => alCambiarCatalogo(null);
   }, [catalogoDesde, alCambiarCatalogo]);
   const { estado: estadoCatalogo, indice, recargar, registrarVenta } = catalogoHook;
+  const buscador = useBusquedaPos(indice);
+  const { busqueda, setBusqueda, resultados } = buscador;
   const [carrito, despachar] = useReducer(reducirCarrito, []);
   // Descuento general: en Bs o en % (el % se convierte a Bs antes de resumir; el servidor solo recibe Bs).
   const [modoDescuento, setModoDescuento] = useState<"bs" | "pct">("bs");
@@ -92,7 +94,6 @@ export function useVenta(o: OpcionesVenta) {
     setDescuentoTexto("");
   }, []);
   const [cliente, setCliente] = useState<ClienteElegido | null>(null);
-  const [busqueda, setBusqueda] = useState("");
   const [consulta, setConsulta] = useState(false);
   const [cobrando, setCobrando] = useState(false);
   const [confirmandoEquipo, setConfirmandoEquipo] = useState(false);
@@ -247,7 +248,6 @@ export function useVenta(o: OpcionesVenta) {
     registrarGuarda({ lineas: () => carritoActual.current.length, hayPendiente });
   }, [registrarGuarda, hayPendiente]);
 
-  const resultados = useMemo(() => (indice ? buscar(indice, busqueda) : []), [indice, busqueda]);
   const idsConFoto = useMemo(
     () => [...resultados.map((p) => p.id), ...carrito.map((l) => l.producto.id)],
     [resultados, carrito],
@@ -275,7 +275,9 @@ export function useVenta(o: OpcionesVenta) {
 
   function alEnter() {
     if (consulta || !indice) return;
-    const exactos = candidatosExactos(indice, busqueda);
+    // Solo los que se ven: "32" con 43" elegido no debe agregar el producto de código 32. Un código de barras completo
+    // no coincide con nada más, así que el filtro se suelta solo y entra.
+    const exactos = candidatosExactos(indice, busqueda).filter((p) => resultados.includes(p));
     if (exactos.length === 1) return agregar(exactos[0]!);
     if (exactos.length > 1)
       return setAviso(`Ese código coincide con ${exactos.length} productos: elige uno.`);
@@ -411,6 +413,11 @@ export function useVenta(o: OpcionesVenta) {
     clienteObligatorio,
     busqueda,
     setBusqueda,
+    botones: {
+      grupos: buscador.grupos,
+      seleccion: buscador.seleccion,
+      alAlternar: buscador.alternar,
+    },
     consulta,
     setConsulta,
     cobrando,

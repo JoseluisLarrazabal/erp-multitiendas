@@ -17,6 +17,10 @@ import {
   parsearMonto,
   pisoUnitario,
   candidatosExactos,
+  coincidencias,
+  filtrarPorCaracteristicas,
+  gruposDeCaracteristicas,
+  seleccionVigente,
   type ProductoPos,
 } from "./domain";
 
@@ -249,6 +253,24 @@ describe("búsqueda", () => {
     expect(buscar(ind, "123").map((p) => p.id)).toEqual(["3", "2", "1"]);
     expect(buscar(ind, "123", 2).map((p) => p.id)).toEqual(["3", "2"]);
   });
+  it("2.000 productos con botones de características: una tecla en menos de 200 ms", () => {
+    const productos = Array.from({ length: 2000 }, (_, i) =>
+      prod(String(i), `P-${i}`, `Producto ${i} lote`),
+    );
+    const grande = crearIndice(
+      productos,
+      new Map(),
+      new Map(productos.map((p, i) => [p.id, { pulgadas: i % 20, kg: i % 7 }])),
+    );
+    const t0 = performance.now();
+    for (let i = 0; i < 100; i++) {
+      const todas = coincidencias(grande, "producto");
+      const elegido = seleccionVigente(todas, grande.caracteristicas, { pulgadas: 3 });
+      filtrarPorCaracteristicas(todas, grande.caracteristicas, elegido);
+      gruposDeCaracteristicas(todas, grande.caracteristicas, elegido);
+    }
+    expect((performance.now() - t0) / 100).toBeLessThan(200);
+  });
   it("2.000 productos buscan en menos de 200 ms", () => {
     const grande = crearIndice(
       Array.from({ length: 2000 }, (_, i) => prod(String(i), `P-${i}`, `Producto ${i} lote`)),
@@ -257,6 +279,73 @@ describe("búsqueda", () => {
     const t0 = performance.now();
     for (let i = 0; i < 100; i++) buscar(grande, "producto 19");
     expect((performance.now() - t0) / 100).toBeLessThan(200);
+  });
+});
+
+describe("botones de características", () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1));
+  const productos = ids(10).map((id) => ({ id }) as ProductoPos);
+  const mapa = new Map<string, Record<string, number>>([
+    ["1", { pulgadas: 32, watts: 40 }],
+    ["2", { pulgadas: 32, watts: 80, kg: 4 }],
+    ["3", { pulgadas: 43, watts: 80 }],
+    ["4", { pulgadas: 43, kg: 5 }],
+    ["5", { pulgadas: 9 }],
+    ["6", { litros: 1 }],
+  ]);
+
+  it("como mucho 2 claves, las de mayor cobertura, con valores en orden numérico", () => {
+    expect(gruposDeCaracteristicas(productos, mapa, {})).toEqual([
+      {
+        clave: "pulgadas",
+        opciones: [
+          { valor: 9, cantidad: 1 },
+          { valor: 32, cantidad: 2 },
+          { valor: 43, cantidad: 2 },
+        ],
+      },
+      {
+        clave: "watts",
+        opciones: [
+          { valor: 40, cantidad: 1 },
+          { valor: 80, cantidad: 2 },
+        ],
+      },
+    ]);
+  });
+  it("sin 2 valores o por debajo del 20 % no hay botones", () => {
+    const unValor = new Map(ids(10).map((id) => [id, { pulgadas: 32 }]));
+    expect(gruposDeCaracteristicas(productos, unValor, {})).toEqual([]);
+    const pocos = new Map([
+      ["1", { pulgadas: 32 }],
+      ["2", { pulgadas: 43 }],
+    ]);
+    expect(gruposDeCaracteristicas(productos, pocos, {})).toHaveLength(1); // 2 de 10: justo el 20 %
+    expect(gruposDeCaracteristicas([...productos, { id: "11" } as ProductoPos], pocos, {})).toEqual(
+      [],
+    );
+  });
+  it("lo elegido no cambia los contadores de su clave, sí los de las otras", () => {
+    const [pulgadas, watts] = gruposDeCaracteristicas(productos, mapa, { pulgadas: 43 });
+    expect(pulgadas!.opciones).toEqual(gruposDeCaracteristicas(productos, mapa, {})[0]!.opciones);
+    expect(watts).toEqual({ clave: "watts", opciones: [{ valor: 80, cantidad: 1 }] });
+  });
+  it("una clave elegida se sigue mostrando aunque ya no llegue al mínimo", () => {
+    const grupos = gruposDeCaracteristicas(productos, mapa, { litros: 1 });
+    expect(grupos.map((g) => g.clave)).toContain("litros");
+  });
+  it("filtra y descarta lo elegido que ya no está entre las coincidencias", () => {
+    expect(
+      filtrarPorCaracteristicas(productos, mapa, { pulgadas: 32, watts: 80 }).map((p) => p.id),
+    ).toEqual(["2"]);
+    const elegido = { pulgadas: 32 };
+    expect(seleccionVigente(productos, mapa, elegido)).toBe(elegido);
+    expect(seleccionVigente(productos.slice(2), mapa, elegido)).toEqual({});
+    expect(seleccionVigente([], undefined, elegido)).toEqual({});
+    const nada = {};
+    expect(seleccionVigente([], undefined, nada)).toBe(nada);
+    // Cada valor existe, pero ningún producto tiene los dos: se suelta todo.
+    expect(seleccionVigente(productos, mapa, { pulgadas: 32, kg: 5 })).toEqual({});
   });
 });
 

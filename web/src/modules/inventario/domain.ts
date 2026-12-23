@@ -1,3 +1,4 @@
+import { CLAVES, type Caracteristicas } from "@/lib/caracteristicas";
 export type Unidad = "unidad" | "kg";
 
 // Más urgente primero: lo que queda respecto de su mínimo (3 de 3,5 antes que 10 de 200). Mínimo 0 o nulo, al final.
@@ -178,12 +179,20 @@ export function valorDeStock(
 export const diferenciaDeConteo = (sistema: number, contada: number) =>
   Math.round((contada - sistema) * 1000) / 1000;
 
-export type Hrefs = { q?: string; bajo?: boolean; pagina?: number };
+export type Hrefs = {
+  q?: string;
+  categoria?: string;
+  bajo?: boolean;
+  pagina?: number;
+} & Caracteristicas;
 
 // Query string de /panel/inventario sin parámetros vacíos.
-export function hrefStock({ q, bajo, pagina }: Hrefs): string {
+export function hrefStock(f: Hrefs): string {
+  const { q, categoria, bajo, pagina } = f;
   const p = new URLSearchParams();
   if (q) p.set("q", q);
+  if (categoria) p.set("categoria", categoria);
+  for (const c of CLAVES) if (f[c] !== undefined) p.set(c, String(f[c]));
   if (bajo) p.set("bajo", "1");
   if (pagina && pagina > 1) p.set("pagina", String(pagina));
   const s = p.toString();

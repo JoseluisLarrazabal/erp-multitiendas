@@ -1,4 +1,6 @@
+import { CLAVES, type Caracteristicas } from "@/lib/caracteristicas";
 import { parsearMonto as parsearMontoBase } from "@/lib/format/moneda";
+import { sinTildes } from "@/lib/texto";
 
 export type Lista = "contado" | "credito" | "mayorista" | "minimo" | "normal" | "express";
 export type Moneda = "BOB" | "USD";
@@ -144,6 +146,15 @@ export function sanearBusqueda(texto: string): string {
     .replace(/^[\s*]+|[\s*]+$/g, "");
 }
 
+// Un filtro `.or()` por palabra (PostgREST los combina con AND): todas deben aparecer, en cualquier orden y sin tildes.
+export const filtrosDeTexto = (texto: string): string[] =>
+  texto
+    .slice(0, 80)
+    .split(/\s+/)
+    .map(sanearBusqueda)
+    .filter(Boolean)
+    .map((p) => `codigo.ilike.*${p}*,codigo_barras.ilike.*${p}*,busqueda.ilike.*${sinTildes(p)}*`);
+
 export type ProductoLista = {
   id: string;
   codigo: string;
@@ -204,7 +215,7 @@ export type Filtros = {
   sinPrecio: boolean;
   inactivos: boolean;
   pagina: number;
-};
+} & Caracteristicas;
 
 export const FILTROS_VACIOS: Filtros = {
   q: "",
@@ -221,6 +232,7 @@ export function hrefConFiltros(base: string, f: Filtros, cambios: Partial<Filtro
   const p = new URLSearchParams();
   if (x.q) p.set("q", x.q);
   if (x.categoria) p.set("categoria", x.categoria);
+  for (const c of CLAVES) if (x[c] !== undefined) p.set(c, String(x[c]));
   if (x.marca) p.set("marca", x.marca);
   if (x.sinPrecio) p.set("sinPrecio", "1");
   if (x.inactivos) p.set("inactivos", "1");

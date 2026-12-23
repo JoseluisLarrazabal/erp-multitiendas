@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { caracteristicasSchema } from "@/lib/caracteristicas";
 import { MAX_CUOTAS } from "@/modules/creditos";
 import { aCentavos, type PreciosCentavos, type ProductoPos } from "./domain";
 
@@ -176,6 +177,8 @@ export const catalogoGuardadoSchema = z.object({
   // Cuándo se bajó (ms). Con el stock descontado por ventas locales, la edad sigue siendo la de la bajada.
   guardadoEn: z.number(),
   marcas: z.array(z.tuple([z.string(), z.string()])),
+  // Catálogos guardados antes de los filtros no las traen: el POS abre igual, sin botones.
+  caracteristicas: z.array(z.tuple([z.string(), caracteristicasSchema])).default([]),
   catalogo: z.object({
     version: z.string(),
     tipoCambio: z.number().nullable(),

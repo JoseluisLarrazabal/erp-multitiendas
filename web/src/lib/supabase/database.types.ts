@@ -751,14 +751,14 @@ isOneToOne: false
                   ]
                 },"productos": {
                   Row: {
-                    "activo": boolean,"categoria_id": string | null,"codigo": string,"codigo_barras": string | null,"controla_serie": boolean,"created_at": string,"foto_path": string | null,"garantia_meses": number | null,"id": string,"marca": string | null,"modelo": string | null,"negocio_id": string,"nombre": string,"peso_paquete_kg": number | null,"stock_minimo": number | null,"tipo": string,"unidad": string,"updated_at": string
+                    "activo": boolean,"caracteristicas": NonNullable<Json>,"categoria_id": string | null,"codigo": string,"codigo_barras": string | null,"controla_serie": boolean,"created_at": string,"foto_path": string | null,"garantia_meses": number | null,"id": string,"marca": string | null,"modelo": string | null,"negocio_id": string,"nombre": string,"peso_paquete_kg": number | null,"stock_minimo": number | null,"tipo": string,"unidad": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"categoria_id"?: string | null,"codigo": string,"codigo_barras"?: string | null,"controla_serie"?: boolean,"created_at"?: string,"foto_path"?: string | null,"garantia_meses"?: number | null,"id"?: string,"marca"?: string | null,"modelo"?: string | null,"negocio_id": string,"nombre": string,"peso_paquete_kg"?: number | null,"stock_minimo"?: number | null,"tipo": string,"unidad"?: string,"updated_at"?: string
+                    "activo"?: boolean,"caracteristicas"?: never,"categoria_id"?: string | null,"codigo": string,"codigo_barras"?: string | null,"controla_serie"?: boolean,"created_at"?: string,"foto_path"?: string | null,"garantia_meses"?: number | null,"id"?: string,"marca"?: string | null,"modelo"?: string | null,"negocio_id": string,"nombre": string,"peso_paquete_kg"?: number | null,"stock_minimo"?: number | null,"tipo": string,"unidad"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "activo"?: boolean,"categoria_id"?: string | null,"codigo"?: string,"codigo_barras"?: string | null,"controla_serie"?: boolean,"created_at"?: string,"foto_path"?: string | null,"garantia_meses"?: number | null,"id"?: string,"marca"?: string | null,"modelo"?: string | null,"negocio_id"?: string,"nombre"?: string,"peso_paquete_kg"?: number | null,"stock_minimo"?: number | null,"tipo"?: string,"unidad"?: string,"updated_at"?: string
+                    "activo"?: boolean,"caracteristicas"?: never,"categoria_id"?: string | null,"codigo"?: string,"codigo_barras"?: string | null,"controla_serie"?: boolean,"created_at"?: string,"foto_path"?: string | null,"garantia_meses"?: number | null,"id"?: string,"marca"?: string | null,"modelo"?: string | null,"negocio_id"?: string,"nombre"?: string,"peso_paquete_kg"?: number | null,"stock_minimo"?: number | null,"tipo"?: string,"unidad"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1200,13 +1200,39 @@ isOneToOne: false
                 }
           }
           Views: {
-            "inventario_lista": {
+            "caracteristicas_productos": {
                   Row: {
-                    "activo": boolean,"codigo": string,"codigo_barras": string | null,"controla_serie": boolean,"id": string,"marca": string | null,"negocio_id": string,"nombre": string,"stock_bajo": boolean | null,"stock_minimo": number | null,"stock_negativo": boolean | null,"stock_total": number | null,"unidad": string,"busqueda": string | null
+                    "categoria_id": string | null,"clave": string | null,"negocio_id": string,"valor": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "productos_negocio_id_categoria_id_fkey"
+      columns: ["negocio_id","categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["negocio_id","id"]
+    },{
+      foreignKeyName: "productos_negocio_id_fkey"
+      columns: ["negocio_id"]
+isOneToOne: false
+      referencedRelation: "negocios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inventario_lista": {
+                  Row: {
+                    "activo": boolean,"caracteristicas": NonNullable<Json>,"categoria_id": string | null,"codigo": string,"codigo_barras": string | null,"controla_serie": boolean,"id": string,"marca": string | null,"negocio_id": string,"nombre": string,"stock_bajo": boolean | null,"stock_minimo": number | null,"stock_negativo": boolean | null,"stock_total": number | null,"unidad": string,"busqueda": string | null
                   }
                   ComputedFields: "busqueda"
                   Relationships: [
                     {
+      foreignKeyName: "productos_negocio_id_categoria_id_fkey"
+      columns: ["negocio_id","categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["negocio_id","id"]
+    },{
       foreignKeyName: "productos_negocio_id_fkey"
       columns: ["negocio_id"]
 isOneToOne: false
@@ -1256,7 +1282,7 @@ isOneToOne: false
                   ]
                 },"productos_lista": {
                   Row: {
-                    "activo": boolean,"categoria_id": string | null,"categoria_nombre": string | null,"codigo": string,"codigo_barras": string | null,"con_precio": boolean | null,"foto_path": string | null,"id": string,"marca": string | null,"modelo": string | null,"moneda_principal": string | null,"monto_principal": number | null,"negocio_id": string,"nombre": string,"peso_paquete_kg": number | null,"principal_bs": number | null,"tipo": string,"unidad": string,"busqueda": string | null
+                    "activo": boolean,"caracteristicas": NonNullable<Json>,"categoria_id": string | null,"categoria_nombre": string | null,"codigo": string,"codigo_barras": string | null,"con_precio": boolean | null,"foto_path": string | null,"id": string,"marca": string | null,"modelo": string | null,"moneda_principal": string | null,"monto_principal": number | null,"negocio_id": string,"nombre": string,"peso_paquete_kg": number | null,"principal_bs": number | null,"tipo": string,"unidad": string,"busqueda": string | null
                   }
                   ComputedFields: "busqueda"
                   Relationships: [
@@ -1389,6 +1415,9 @@ isOneToOne: false
                            },
 "cancelar_reserva":
 { Args: { "p_dispositivo_id": string,"p_operacion_id": string,"p_reserva_id": string,"p_sesion_id": string }; Returns: Json
+                           },
+"caracteristicas_de":
+{ Args: { "p_nombre": string }; Returns: Json
                            },
 "catalogo_pos":
 { Args: { "p_ubicacion_id": string }; Returns: Json
@@ -1690,6 +1719,7 @@ isOneToOne: false
 "validar_inventario":
 { Args: { "p_cantidad": number,"p_negocio_id": string,"p_producto_id": string,"p_ubicacion_id": string }; Returns: {
               "activo": boolean,
+"caracteristicas": NonNullable<Json>,
 "categoria_id": string | null,
 "codigo": string,
 "codigo_barras": string | null,
