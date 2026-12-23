@@ -77,6 +77,8 @@ test.describe("dueño: catálogo", () => {
     await expect(lista.getByRole("listitem")).toHaveCount(1);
     await expect(lista).toContainText(p.nombre);
     await expect(lista).toContainText("Sin precio");
+    // RF-CAT-01: el código siempre a la vista.
+    await expect(lista.getByText(`Código ${p.codigo}`)).toBeVisible();
 
     await crearProducto(page, { codigo: p.codigo, nombre: "Otro nombre" });
     await expect(

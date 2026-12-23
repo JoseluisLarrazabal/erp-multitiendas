@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { createClient } from "@/lib/supabase/server";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Tabla, Td, TdCifra, Th } from "@/components/ui/tabla";
@@ -39,7 +40,10 @@ export async function StockBajo({ negocioId }: { negocioId: string }) {
           <tbody>
             {filas.map((f) => (
               <tr key={f.productoId}>
-                <Td className="font-semibold">{f.nombre}</Td>
+                <Td className="font-semibold">
+                  {f.nombre}
+                  <CodigoProducto codigo={f.codigo} className="block" />
+                </Td>
                 <TdCifra className="text-destructive text-right">
                   {CANTIDAD.format(f.cantidad)}
                 </TdCifra>

@@ -1,7 +1,7 @@
 # Handoff — ERP Multitiendas
 
 Documento vivo. Fuente de verdad para planificar y ejecutar el proyecto.
-Última actualización: 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
+Última actualización: 2026-12-22 (código de producto siempre visible; siguen los filtros por características). Antes, 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
 rediseño, PR #109; falta la fase 2 de verificación y lo que depende del cliente; plan activo:
 `docs/plan-paralelo-rediseno.md`).
 
@@ -12,7 +12,18 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
-- **Plan activo (2026-12-17, aprobado por el CTO): auditoría de ventas, caja, stock y kardex en Multitienda Lider**
+- **Plan activo (2026-12-22, aprobado por el CTO): código siempre visible y filtros por características**
+  (`docs/plan-codigo-y-filtros.md`). Pedido del cliente.
+  - PR 1, código visible (RF-CAT-01), rama `feat/codigo-visible`: `CodigoProducto` ("Cód. 494") en Productos, Inventario,
+    Precios, conteo, vencimientos, selector de producto, tablero, POS, reservas, devolución, detalle de venta y nota
+    impresa (también en la boleta de lavandería). Sin migración. No verificado en impresora térmica real.
+  - **Sigue PR 2:** columna generada `productos.caracteristicas`, leída del nombre, y filtros en Productos, Inventario y
+    POS. Su migración se aplica a producción antes del merge y **necesita el visto bueno del CTO**.
+  - Las capturas de los manuales se regeneran una sola vez, al cerrar PR 2.
+  - 120 artículos tienen en la planilla un código distinto al del sistema (desde el 598). Manda el del sistema; la lista
+    de equivalencias para el cliente está fuera del repo, en `~/.cache/erp-recupera/precios-2026-12-10/`
+    (`recodificacion` del reporte `nuevos-20261210-084112.json`). **Pendiente:** pasársela al cliente.
+- **Plan cerrado (2026-12-17, aprobado por el CTO): auditoría de ventas, caja, stock y kardex en Multitienda Lider**
   (`docs/plan-auditoria-ventas.md`). **Culminado el 2026-12-17.** La encargada reporta que el cierre de caja y el stock no cuadran (cuaderno del
   15/12 y audio del 16/12, fuera del repo en `~/.cache/erp-recupera/auditoria-ventas/evidencia/`). Producción solo
   SELECT; QA en local. **Resultado: sin bug del sistema** (`docs/auditoria-ventas-2026-12.md`).

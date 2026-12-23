@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { CalendarDays, CircleCheck, Printer, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -144,6 +145,7 @@ export function NotaVentaVista({
               <tr key={i} className="align-top">
                 <td className="py-0.5 pr-2">
                   {l.cantidad} x {l.nombre} @ {bs(l.precio)}
+                  <CodigoProducto codigo={l.codigo} className="block text-black" />
                   {l.serie && <span className="block">Serie: {l.serie}</span>}
                   {l.descuento > 0 && <span className="block">Descuento: -{bs(l.descuento)}</span>}
                   {l.garantiaMeses ? (

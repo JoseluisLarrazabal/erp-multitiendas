@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,9 +95,13 @@ export function ListaResultados({
             <MiniaturaProducto url={fotos[p.id]} nombre={p.nombre} className="size-14" />
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold break-words">{p.nombre}</p>
-              <p className="text-muted-foreground font-mono text-sm">
-                {p.codigo}
-                {p.codigoBarras ? ` · ${p.codigoBarras}` : ""}
+              <p className="flex flex-wrap items-baseline gap-x-3">
+                <CodigoProducto codigo={p.codigo} className="text-sm" />
+                {p.codigoBarras && (
+                  <span className="text-muted-foreground text-xs break-all">
+                    Barras {p.codigoBarras}
+                  </span>
+                )}
               </p>
               {consulta ? (
                 <div className="mt-1 grid gap-x-4 gap-y-0.5 text-sm sm:grid-cols-2">

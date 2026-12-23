@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
 import { Tabla, Td, TdCifra, Th } from "@/components/ui/tabla";
 import { textoDias } from "@/modules/inventario";
@@ -40,7 +41,10 @@ export async function Lotes({ negocioId }: { negocioId: string }) {
           <tbody>
             {lotes.map((l) => (
               <tr key={l.loteId}>
-                <Td className="font-semibold">{l.productoNombre}</Td>
+                <Td className="font-semibold">
+                  {l.productoNombre}
+                  <CodigoProducto codigo={l.productoCodigo} className="block" />
+                </Td>
                 <TdCifra>{l.codigo}</TdCifra>
                 <Td className={cn("text-right", l.dias < 0 && "text-destructive font-semibold")}>
                   {textoDias(l.dias)}

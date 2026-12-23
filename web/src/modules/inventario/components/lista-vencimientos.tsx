@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { formatearDia } from "@/lib/format/fecha";
 import { Fila, ListaFilas } from "@/components/ui/lista-filas";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,7 @@ export function ListaVencimientos({ lotes }: { lotes: readonly LoteVencimiento[]
           <span className="col-span-2 min-w-0 font-semibold break-words md:col-span-1">
             <span className="sr-only">Producto: </span>
             {l.productoNombre}
-            <span className="text-muted-foreground ml-2 font-mono text-xs font-normal">
-              {l.productoCodigo}
-            </span>
+            <CodigoProducto codigo={l.productoCodigo} className="ml-2" />
           </span>
           <span className="min-w-0 font-mono text-xs break-all">
             <span className="sr-only">Lote: </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Loader2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -116,7 +117,10 @@ export function FormReserva({
         <Label htmlFor="reserva-producto">Producto</Label>
         {producto ? (
           <p className="flex items-center gap-2 text-[15px]">
-            <span className="font-medium">{producto.nombre}</span>
+            <span className="min-w-0">
+              <span className="font-medium">{producto.nombre}</span>
+              <CodigoProducto codigo={producto.codigo} className="block" />
+            </span>
             <Button
               type="button"
               variant="ghost"
@@ -145,7 +149,7 @@ export function FormReserva({
                     className="hover:bg-muted min-h-11 w-full px-3 py-2 text-left text-[15px]"
                     onClick={() => elegir(p)}
                   >
-                    {p.nombre} <span className="text-muted-foreground">({p.codigo})</span>
+                    {p.nombre} <CodigoProducto codigo={p.codigo} />
                   </button>
                 </li>
               ))}

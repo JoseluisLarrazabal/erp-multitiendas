@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -137,7 +138,7 @@ export function SelectorProducto({
       {valor ? (
         <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg border px-3 py-1.5">
           <p id={id} tabIndex={-1} className="min-w-0 text-sm">
-            <span className="text-muted-foreground font-mono text-xs">{valor.codigo}</span>{" "}
+            <CodigoProducto codigo={valor.codigo} />{" "}
             <span className="font-semibold">
               {valor.nombre}
               {valor.activo ? "" : " (inactivo)"}
@@ -188,10 +189,12 @@ export function SelectorProducto({
                   {p.nombre}
                   {p.activo ? "" : " (inactivo)"}
                 </span>
-                <span className="text-muted-foreground font-mono text-xs">
-                  {p.codigo}
-                  {p.codigoBarras ? ` · ${p.codigoBarras}` : ""}
-                </span>
+                <CodigoProducto codigo={p.codigo} />
+                {p.codigoBarras && (
+                  <span className="text-muted-foreground text-xs break-all">
+                    Barras {p.codigoBarras}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
@@ -84,7 +85,7 @@ export function CarritoLineas({
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] font-semibold break-words">{l.producto.nombre}</p>
                   <p className="text-muted-foreground text-sm">
-                    {l.producto.codigo} · lista {bs(precioLista)}
+                    <CodigoProducto codigo={l.producto.codigo} /> · lista {bs(precioLista)}
                     {l.producto.unidad === "kg" && " / kg"}
                   </p>
                   {descGeneral > 0 && (

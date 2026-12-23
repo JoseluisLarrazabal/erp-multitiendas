@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -137,6 +138,7 @@ export function ReservasPos({
                 <p className="text-[15px] break-words">
                   {r.productoNombre} × {formatearCantidad(aMilesimas(r.cantidad))}
                 </p>
+                {r.productoCodigo && <CodigoProducto codigo={r.productoCodigo} className="block" />}
                 <p className="text-muted-foreground text-sm tabular-nums">
                   Total {bs(totalReserva(r))} · anticipo {formatearBs(r.anticipo)} (
                   {ETIQUETA_MEDIO[r.medio]}) · saldo {bs(saldoReserva(r))}

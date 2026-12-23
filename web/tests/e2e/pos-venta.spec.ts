@@ -73,6 +73,9 @@ test("E2E-04: venta con conexión, pago mixto, nota y stock en base", async ({ p
   await expect(page.getByLabel(`Cantidad de ${a.nombre}`)).toHaveValue("2");
   // Por nombre y botón.
   await buscar.fill(b.nombre);
+  await expect(
+    page.getByRole("list", { name: "Resultados" }).getByText(`Código ${b.codigo}`),
+  ).toBeVisible();
   await page.getByRole("button", { name: `Agregar ${b.nombre}` }).click();
   await expect(page.getByTestId("total")).toHaveText("Bs 130,00");
 
@@ -97,6 +100,7 @@ test("E2E-04: venta con conexión, pago mixto, nota y stock en base", async ({ p
   ).toBeVisible();
   await expect(page.getByText("guardada en este equipo")).toHaveCount(0);
   await expect(nota.getByText("Garantía: 6 meses")).toBeVisible();
+  await expect(nota.getByText(`Código ${a.codigo}`)).toBeVisible();
   await expect(nota.getByText("TOTAL")).toBeVisible();
   await expect(nota.getByText("Bs 130,00").first()).toBeVisible();
   await expect(nota.getByText("Vuelto")).toBeVisible();

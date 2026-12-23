@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import Link from "next/link";
 import { formatearBs } from "@/lib/format/moneda";
 import { Fila, ListaFilas } from "@/components/ui/lista-filas";
@@ -51,7 +52,7 @@ export function ListaStock({
               {p.nombre}
             </Link>
             <p className="text-muted-foreground text-[13px]">
-              <span className="font-mono">{p.codigo}</span>
+              <CodigoProducto codigo={p.codigo} />
               {!p.activo && " · Inactivo"}
               {p.bajo && p.stockMinimo !== null && (
                 <strong className="text-warning">
