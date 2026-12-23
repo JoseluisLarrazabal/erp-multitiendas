@@ -1,6 +1,7 @@
 # Plan: código siempre visible y filtros por características
 
-Estado: **aprobado por el CTO el 2026-12-22, en curso** (PR 1 en producción con #145; PR 2 espera el visto bueno de la migración). Decisiones aprobadas con el plan:
+Estado: **culminado el 2026-12-23** (aprobado por el CTO el 2026-12-22). PR 1: #145. PR 2: #146, con su migración en producción.
+Resultado, evidencia y lo no verificado: `docs/handoff.md`. Decisiones aprobadas con el plan:
 las características salen del nombre del producto; el código se agrega a la nota impresa; en los 120 artículos
 recodificados el 2026-12-10 manda el código del sistema.
 

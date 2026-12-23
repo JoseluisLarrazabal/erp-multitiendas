@@ -1,7 +1,7 @@
 # Handoff — ERP Multitiendas
 
 Documento vivo. Fuente de verdad para planificar y ejecutar el proyecto.
-Última actualización: 2026-12-22 (código de producto siempre visible y filtros por características). Antes, 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
+Última actualización: 2026-12-23 (código de producto siempre visible y filtros por características). Antes, 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
 rediseño, PR #109; falta la fase 2 de verificación y lo que depende del cliente; plan activo:
 `docs/plan-paralelo-rediseno.md`).
 
@@ -12,17 +12,23 @@ están en "Registro del 2026-11-11" y en los planes.
 
 ### 1. Dónde estamos
 
-- **Plan activo (2026-12-22, aprobado por el CTO): código siempre visible y filtros por características**
-  (`docs/plan-codigo-y-filtros.md`). Pedido del cliente.
+- **Plan cerrado (2026-12-23; aprobado por el CTO el 2026-12-22): código siempre visible y filtros por
+  características** (`docs/plan-codigo-y-filtros.md`). Pedido del cliente. **Culminado: los dos PRs están en producción.**
   - **PR 1, código visible (RF-CAT-01): #145, mergeado y desplegado el 2026-12-22.** `CodigoProducto` ("Cód. 494") en
     Productos, Inventario, Precios, conteo, vencimientos, selector de producto, tablero, POS, reservas, devolución, detalle
     de venta y nota impresa (también en la boleta de lavandería). Sin migración. Verificado en producción en Productos,
     Inventario y Precios a 1280 y 390 px. No verificado: POS y nota en producción, ni impresora térmica real.
-  - **PR 2, filtros por características (RF-CAT-13), rama `feat/filtros-caracteristicas`.** Columna generada
+  - **PR 2, filtros por características (RF-CAT-13): #146, mergeado y desplegado el 2026-12-23.** Columna generada
     `productos.caracteristicas`, leída del nombre; filtros en Productos e Inventario (tras elegir categoría) y botones en el
     POS, también sin conexión; la búsqueda del panel acepta palabras sueltas.
-    - **La migración `20261111120000_filtros_caracteristicas.sql` va a producción antes del merge y necesita el visto bueno
-      del CTO.** Solo agrega columnas y una vista: la web anterior sigue funcionando. Antes: ningún backup en curso.
+    - Migración `20261111120000_filtros_caracteristicas.sql` aplicada a producción el 2026-12-23 con el visto bueno del
+      CTO, después de un backup manual en verde (corrida 51244929339) y antes del merge. Antes y después: 733 productos,
+      misma fecha de última modificación y 2.390 filas de auditoría.
+    - Verificado en producción con Playwright (sesión del dueño, solo lectura, 1280 y 390 px): 48 televisores, 16 de 32"
+      en Productos y en Inventario, igual que en SQL; "sharp 32" y "32 sharp" dan 4; sin errores ni desborde.
+    - **No verificado en producción:** los botones de medidas del POS. Hay que abrir una caja y eso escribe datos reales.
+      Sí se comprobó que `/pos` carga la versión nueva; el comportamiento está probado en local con e2e. Un POS abierto
+      desde antes del despliegue sigue con la versión vieja hasta recargar.
     - Revisión: `/code-review high` (8 hallazgos), Opus (2 bloqueantes y 2 menores), `/ponytail-review` y seguridad (sin
       hallazgos). Todo aplicado. Los bloqueantes: un dígito Unicode en el nombre impedía guardar el producto, y Enter en el
       POS con un filtro activo podía agregar un producto que no estaba en pantalla.
@@ -31,9 +37,11 @@ están en "Registro del 2026-11-11" y en los planes.
     - Revertir: volver al despliegue anterior de la web alcanza. Si la función impidiera guardar, `create or replace` de
       `caracteristicas_de` para que devuelva `'{}'::jsonb`. No se pierden datos: la columna sale del nombre.
     - Para el cliente: 5 jarras dicen "2.5 hs"; si son litros, hay que corregir el nombre para que salgan en el filtro.
-  - 120 artículos tienen en la planilla un código distinto al del sistema (desde el 598). Manda el del sistema; la lista
-    de equivalencias para el cliente está fuera del repo, en `~/.cache/erp-recupera/precios-2026-12-10/`
-    (`recodificacion` del reporte `nuevos-20261210-084112.json`). **Pendiente:** pasársela al cliente.
+  - 120 artículos tienen en la planilla un código distinto al del sistema (desde el 598). Manda el del sistema.
+    **Pendiente del CTO:** pasarle al cliente la lista de equivalencias, fuera del repo en
+    `~/.cache/erp-recupera/precios-2026-12-10/equivalencias-codigos.csv` (se abre con Excel).
+  - PDF de los manuales regenerados en `docs/manual/dist/` (fuera de git): volver a entregar vendedor y encargado y dueño.
+  - Las pruebas reiniciaron la base local: la demo (`~/.cache/erp-recupera/demo/`) se rehace con `preparar.sh`.
 - **Plan cerrado (2026-12-17, aprobado por el CTO): auditoría de ventas, caja, stock y kardex en Multitienda Lider**
   (`docs/plan-auditoria-ventas.md`). **Culminado el 2026-12-17.** La encargada reporta que el cierre de caja y el stock no cuadran (cuaderno del
   15/12 y audio del 16/12, fuera del repo en `~/.cache/erp-recupera/auditoria-ventas/evidencia/`). Producción solo
