@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Fila, ListaFilas } from "@/components/ui/lista-filas";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,7 @@ export function ListaConteo({
                 {p.nombre}
                 {p.activo ? "" : " (inactivo)"}
               </span>
-              <span className="text-muted-foreground block font-mono text-xs">{p.codigo}</span>
+              <CodigoProducto codigo={p.codigo} className="block" />
             </span>
             <Input
               id={`cont-cant-${p.id}`}

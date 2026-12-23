@@ -104,6 +104,7 @@ describe("totales de una reserva", () => {
     clienteNombre: "C",
     productoId: uuid(2),
     productoNombre: "Funda",
+    productoCodigo: "ACC-001",
     ubicacionId: uuid(4),
     cantidad: 5,
     precioAcordado: 12,

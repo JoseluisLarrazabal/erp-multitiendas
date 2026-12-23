@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { useRef, useState, type FormEvent } from "react";
 import { Loader2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -114,8 +115,8 @@ export function FormDevolucion({
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{i.nombre}</p>
                   <p className="text-muted-foreground text-xs tabular-nums">
-                    {i.codigo} · vendido {formatearCantidad(aMilesimas(i.cantidad))} · queda{" "}
-                    {formatearCantidad(queda)}
+                    <CodigoProducto codigo={i.codigo} /> · vendido{" "}
+                    {formatearCantidad(aMilesimas(i.cantidad))} · queda {formatearCantidad(queda)}
                     {i.unidad === "kg" ? " kg" : ""}
                   </p>
                 </div>

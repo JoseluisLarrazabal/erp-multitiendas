@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,7 +22,7 @@ import { DIAS_POR_VENCER, lotesProximos, ordenesSinRecoger } from "./lecturas";
 type Aviso = {
   clave: string;
   titulo: string;
-  detalle: string;
+  detalle: React.ReactNode;
   // "y 2 más": va aparte para que no se parta en dos líneas.
   mas?: string;
   href: string;
@@ -89,7 +90,12 @@ async function leerAvisos(
     avisos.push({
       clave: "lotes",
       titulo: `${plural(lotes.data.length, "lote vence", "lotes vencen")} en ${DIAS_POR_VENCER} días o menos`,
-      detalle: `${lotes.data[0]!.productoNombre} · ${textoDias(lotes.data[0]!.dias)}`,
+      detalle: (
+        <>
+          <CodigoProducto codigo={lotes.data[0]!.productoCodigo} /> ·{" "}
+          {lotes.data[0]!.productoNombre} · {textoDias(lotes.data[0]!.dias)}
+        </>
+      ),
       mas: yMas(lotes.data.length),
       href: "/panel/inventario/vencimientos",
       accion: "Ver lotes",

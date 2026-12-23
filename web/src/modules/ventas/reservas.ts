@@ -17,6 +17,8 @@ export type ReservaActiva = {
   clienteNombre: string;
   productoId: string;
   productoNombre: string;
+  // null si no se pudo leer.
+  productoCodigo: string | null;
   ubicacionId: string;
   cantidad: number;
   precioAcordado: number;

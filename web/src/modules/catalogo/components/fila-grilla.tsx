@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Input } from "@/components/ui/input";
 import { SelectNativo } from "@/components/ui/select-nativo";
 import { formatearBs } from "@/lib/format/moneda";
@@ -67,9 +68,7 @@ export function FilaGrilla({
           modificada && "bg-secondary",
         )}
       >
-        <span className="text-muted-foreground block truncate font-mono text-xs">
-          {fila.codigo}
-        </span>
+        <CodigoProducto codigo={fila.codigo} className="block" />
         <span className="line-clamp-2 text-sm font-semibold md:line-clamp-none">{fila.nombre}</span>
         {modificada && <span className="text-primary text-xs font-medium">Modificada</span>}
         {error && (

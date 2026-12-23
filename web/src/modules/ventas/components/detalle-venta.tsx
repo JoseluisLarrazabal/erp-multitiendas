@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { Dato, Seccion } from "@/modules/catalogo/panel";
 import { formatearFechaHora } from "@/lib/format/fecha";
 import { formatearBs } from "@/lib/format/moneda";
@@ -52,7 +53,7 @@ export function DetalleVentaVista({ v }: { v: DetalleVenta }) {
               <span className="min-w-0 truncate font-medium">{i.nombre}</span>
               <span className="cifra text-right text-[13px]">{formatearBs(i.totalLinea)}</span>
               <span className="text-muted-foreground col-span-2 text-xs tabular-nums">
-                {i.codigo} · {mil(i.cantidad)}
+                <CodigoProducto codigo={i.codigo} /> · {mil(i.cantidad)}
                 {i.unidad === "kg" ? " kg" : ""} × {formatearBs(i.precioUnitario)}
                 {i.descuento > 0 ? ` · descuento ${formatearBs(i.descuento)}` : ""}
                 {i.devuelta > 0 ? ` · devuelto ${mil(i.devuelta)}` : ""}

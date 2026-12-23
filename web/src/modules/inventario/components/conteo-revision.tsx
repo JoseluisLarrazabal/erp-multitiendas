@@ -1,5 +1,6 @@
 "use client";
 
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Fila, ListaFilas } from "@/components/ui/lista-filas";
@@ -79,7 +80,10 @@ export function ConteoRevision({
           {conDiferencia.map((f) => (
             <Fila key={f.producto.id} columnas="flex flex-col items-stretch gap-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="font-semibold">{f.producto.nombre}</span>
+                <span className="min-w-0">
+                  <span className="font-semibold">{f.producto.nombre}</span>
+                  <CodigoProducto codigo={f.producto.codigo} className="block" />
+                </span>
                 <span className="text-sm tabular-nums">
                   Sistema {formatearCantidad(f.producto.sistema, f.producto.unidad)}
                   {f.producto.reservado > 0 &&

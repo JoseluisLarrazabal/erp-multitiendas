@@ -22,6 +22,14 @@ export async function cargarReservasActivas(
     if (error) return errorRpc(error);
     const r = z.array(reservaActivaSchema).safeParse(data);
     if (!r.success) return falla("La respuesta del servidor no se entendió.");
+    // La RPC no trae el código y el catálogo del POS omite los inactivos, que pueden tener una reserva viva. Si esta
+    // lectura falla, las reservas se muestran sin código.
+    const { data: productos } = await supabase
+      .from("productos")
+      .select("id, codigo")
+      .in("id", [...new Set(r.data.map((f) => f.producto_id))])
+      .abortSignal(AbortSignal.timeout(TIEMPO_ENVIO_MS));
+    const codigos = new Map(productos?.map((p) => [p.id, p.codigo]));
     return {
       ok: true,
       data: r.data.map((f) => ({
@@ -30,6 +38,7 @@ export async function cargarReservasActivas(
         clienteNombre: f.cliente_nombre,
         productoId: f.producto_id,
         productoNombre: f.producto_nombre,
+        productoCodigo: codigos.get(f.producto_id) ?? null,
         ubicacionId: f.ubicacion_id,
         cantidad: f.cantidad,
         precioAcordado: f.precio_acordado,

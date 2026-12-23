@@ -1,3 +1,4 @@
+import { CodigoProducto } from "@/components/ui/codigo-producto";
 import Link from "next/link";
 import { formatearBs } from "@/lib/format/moneda";
 import { Etiqueta } from "@/components/ui/etiqueta";
@@ -54,10 +55,7 @@ export function ListaProductos({ productos, fotos, puedeEditar, listaPrincipal }
             nombre={p.nombre}
             className="size-12"
           />
-          <span className="text-muted-foreground font-mono text-xs">
-            <span className="sr-only">Código: </span>
-            {p.codigo}
-          </span>
+          <CodigoProducto codigo={p.codigo} />
           <span className="col-start-2 row-start-2 min-w-0 md:col-start-auto md:row-start-auto">
             {puedeEditar ? (
               <Link

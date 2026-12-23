@@ -70,6 +70,7 @@ test("E2E-13: reserva con anticipo, conversión en venta y cancelación", async 
   await form.getByRole("button", { name: "Reservar y cobrar anticipo" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Reserva creada" })).toBeVisible();
   const fila = page.getByRole("listitem", { name: `Reserva de ${nombreCliente}` });
+  await expect(fila.getByText(`Código ${producto.codigo}`)).toBeVisible();
   await expect(fila).toContainText("anticipo Bs 30,00");
   await expect(fila).toContainText("saldo Bs 60,00");
   expect(await stockEn(producto.id)).toBe(8); // DB-23: la reserva descuenta el disponible
