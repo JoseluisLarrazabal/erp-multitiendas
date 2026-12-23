@@ -1,7 +1,7 @@
 # Handoff — ERP Multitiendas
 
 Documento vivo. Fuente de verdad para planificar y ejecutar el proyecto.
-Última actualización: 2026-12-22 (código de producto siempre visible; siguen los filtros por características). Antes, 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
+Última actualización: 2026-12-22 (código de producto siempre visible y filtros por características). Antes, 2026-12-17 (auditoría de ventas: sin bug del sistema; arreglo de UX del cierre). Antes, 2026-12-10 (fotos, cuotas y descuento general en el POS; segunda carga de la planilla en curso). Antes, 2026-11-11 (cierre de sesión: todo el código de los planes está en producción, incluido el
 rediseño, PR #109; falta la fase 2 de verificación y lo que depende del cliente; plan activo:
 `docs/plan-paralelo-rediseno.md`).
 
@@ -14,12 +14,23 @@ están en "Registro del 2026-11-11" y en los planes.
 
 - **Plan activo (2026-12-22, aprobado por el CTO): código siempre visible y filtros por características**
   (`docs/plan-codigo-y-filtros.md`). Pedido del cliente.
-  - PR 1, código visible (RF-CAT-01), rama `feat/codigo-visible`: `CodigoProducto` ("Cód. 494") en Productos, Inventario,
-    Precios, conteo, vencimientos, selector de producto, tablero, POS, reservas, devolución, detalle de venta y nota
-    impresa (también en la boleta de lavandería). Sin migración. No verificado en impresora térmica real.
-  - **Sigue PR 2:** columna generada `productos.caracteristicas`, leída del nombre, y filtros en Productos, Inventario y
-    POS. Su migración se aplica a producción antes del merge y **necesita el visto bueno del CTO**.
-  - Las capturas de los manuales se regeneran una sola vez, al cerrar PR 2.
+  - **PR 1, código visible (RF-CAT-01): #145, mergeado y desplegado el 2026-12-22.** `CodigoProducto` ("Cód. 494") en
+    Productos, Inventario, Precios, conteo, vencimientos, selector de producto, tablero, POS, reservas, devolución, detalle
+    de venta y nota impresa (también en la boleta de lavandería). Sin migración. Verificado en producción en Productos,
+    Inventario y Precios a 1280 y 390 px. No verificado: POS y nota en producción, ni impresora térmica real.
+  - **PR 2, filtros por características (RF-CAT-13), rama `feat/filtros-caracteristicas`.** Columna generada
+    `productos.caracteristicas`, leída del nombre; filtros en Productos e Inventario (tras elegir categoría) y botones en el
+    POS, también sin conexión; la búsqueda del panel acepta palabras sueltas.
+    - **La migración `20261111120000_filtros_caracteristicas.sql` va a producción antes del merge y necesita el visto bueno
+      del CTO.** Solo agrega columnas y una vista: la web anterior sigue funcionando. Antes: ningún backup en curso.
+    - Revisión: `/code-review high` (8 hallazgos), Opus (2 bloqueantes y 2 menores), `/ponytail-review` y seguridad (sin
+      hallazgos). Todo aplicado. Los bloqueantes: un dígito Unicode en el nombre impedía guardar el producto, y Enter en el
+      POS con un filtro activo podía agregar un producto que no estaba en pantalla.
+    - Patrones finales probados contra los nombres de producción (solo lectura, 2026-12-22): 302 de 733 productos con
+      alguna característica y 47 de 48 televisores con pulgadas. El que falta es "tv-smart", que parece de prueba.
+    - Revertir: volver al despliegue anterior de la web alcanza. Si la función impidiera guardar, `create or replace` de
+      `caracteristicas_de` para que devuelva `'{}'::jsonb`. No se pierden datos: la columna sale del nombre.
+    - Para el cliente: 5 jarras dicen "2.5 hs"; si son litros, hay que corregir el nombre para que salgan en el filtro.
   - 120 artículos tienen en la planilla un código distinto al del sistema (desde el 598). Manda el del sistema; la lista
     de equivalencias para el cliente está fuera del repo, en `~/.cache/erp-recupera/precios-2026-12-10/`
     (`recodificacion` del reporte `nuevos-20261210-084112.json`). **Pendiente:** pasársela al cliente.

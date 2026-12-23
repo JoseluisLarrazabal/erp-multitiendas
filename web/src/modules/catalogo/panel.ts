@@ -12,6 +12,7 @@ export { Paginador } from "./components/paginador";
 export {
   filasDePrecios,
   historialTipoCambio,
+  listarCaracteristicas,
   listarCategorias,
   listarMarcas,
   listarProductos,

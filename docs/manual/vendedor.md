@@ -140,6 +140,8 @@ Para qué sirve: armar el carrito con lo que lleva el cliente.
 
 La tecla "/" lleva el cursor a la búsqueda desde cualquier parte de la pantalla. La búsqueda no distingue tildes ni mayúsculas.
 
+Si lo que busca tiene varias medidas (por ejemplo, al escribir "tv"), arriba de los resultados salen botones con la cantidad de cada una, como `32" (12)`. Tóquelo para ver solo esos; tóquelo otra vez para quitar el filtro. Sirve también sin internet. La medida sale del nombre del producto: si uno no aparece, avise al encargado para que la escriba ahí.
+
 <!-- captura: pos-buscador-fotos | /pos, vendedor de la tienda, caja abierta, texto "ca" escrito en la búsqueda con 3 resultados, al menos 2 con foto | marcas: 1=campo "Buscar producto", 2=botón "Agregar" | viewport: 1280x800 -->
 ![Buscador con fotos de los productos](img/pos-buscador-fotos.png)
 

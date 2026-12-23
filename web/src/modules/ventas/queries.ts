@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { caracteristicasSchema, type Caracteristicas } from "@/lib/caracteristicas";
 import type { Database } from "@/lib/supabase/database.types";
 import { errorRpc, esFalloDeRed, MENSAJE_RED } from "@/lib/erp-errores";
 import { TIEMPO_ENVIO_MS } from "@/lib/supabase/sesion";
@@ -93,34 +94,38 @@ export async function cargarCatalogo(
     : falla("El catálogo llegó con un formato inesperado.");
 }
 
-// catalogo_pos no devuelve la marca ni la foto: se piden aparte, por páginas, y la búsqueda funciona sin ellas. Si una página falla se devuelve lo cargado y `completas: false`.
+// catalogo_pos no devuelve la marca, la foto ni las características: se piden aparte, por páginas, y la búsqueda funciona sin ellas. Si una página falla se devuelve lo cargado y `completas: false`.
 export async function cargarMarcasYFotos(
   supabase: Cliente,
   negocioId: string,
 ): Promise<{
   marcas: Map<string, string>;
   fotos: Map<string, string>;
+  caracteristicas: Map<string, Caracteristicas>;
   completas: boolean;
 }> {
   const marcas = new Map<string, string>();
   const fotos = new Map<string, string>();
+  const caracteristicas = new Map<string, Caracteristicas>();
   for (let desde = 0; ; desde += 1000) {
     const { data, error } = await supabase
       .from("productos")
-      .select("id, marca, foto_path")
+      .select("id, marca, foto_path, caracteristicas")
       .eq("negocio_id", negocioId)
       .eq("activo", true)
-      .or("marca.not.is.null,foto_path.not.is.null")
+      .or("marca.not.is.null,foto_path.not.is.null,caracteristicas.neq.{}")
       .order("id")
       .range(desde, desde + 999);
-    if (error || !data) return { marcas, fotos, completas: false };
+    if (error || !data) return { marcas, fotos, caracteristicas, completas: false };
     for (const f of data) {
       if (f.marca) marcas.set(f.id, f.marca);
       if (f.foto_path) fotos.set(f.id, f.foto_path);
+      const c = caracteristicasSchema.safeParse(f.caracteristicas);
+      if (c.success && Object.keys(c.data).length > 0) caracteristicas.set(f.id, c.data);
     }
     if (data.length < 1000) break;
   }
-  return { marcas, fotos, completas: true };
+  return { marcas, fotos, caracteristicas, completas: true };
 }
 
 // URLs firmadas en lote. Aparte de catalogo/queries: ese módulo arrastra server actions que /pos (precacheado) no debe cargar.

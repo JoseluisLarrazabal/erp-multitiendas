@@ -632,6 +632,14 @@ Reportes de cada negocio:
 ("cafe" encuentra "café"). Los filtros son "Categoría", "Marca", "Sin precio" e "Incluir inactivos"; "Quitar filtros" los
 limpia. Un producto sin precio en alguna lista lleva una etiqueta ámbar ("Sin precio").
 
+Puede buscar varias palabras en cualquier orden ("sharp 32"): salen los productos que las tienen todas. Lo mismo vale en
+"Inventario" y "Precios".
+
+Para filtrar por pulgadas, litros, kilos y otras medidas, elija una "Categoría" y pulse "Buscar": aparecen solo las
+medidas que hay en ella (en televisores, "Pulgadas"). Elija una y pulse "Buscar" otra vez. Funciona igual en "Inventario".
+El dato sale del **nombre del producto** (por ejemplo "tv 32' smart" o "olla 7,5 litros"): si un producto no aparece al
+filtrar, edite su nombre y escriba ahí la medida con su unidad.
+
 #### Crear un producto
 
 1. Pulse "Nuevo producto".

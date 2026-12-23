@@ -1,6 +1,6 @@
 # Plan: código siempre visible y filtros por características
 
-Estado: **aprobado por el CTO el 2026-12-22, en curso** (PR 1 primero, después PR 2). Decisiones aprobadas con el plan:
+Estado: **aprobado por el CTO el 2026-12-22, en curso** (PR 1 en producción con #145; PR 2 espera el visto bueno de la migración). Decisiones aprobadas con el plan:
 las características salen del nombre del producto; el código se agrega a la nota impresa; en los 120 artículos
 recodificados el 2026-12-10 manda el código del sistema.
 
@@ -18,7 +18,7 @@ recodificados el 2026-12-10 manda el código del sistema.
 3. Agregarlo donde falta: `nota-venta.tsx`, `form-reserva.tsx` y `reservas-pos.tsx` (este necesita leer el código en `queries-reservas.ts`).
 
 ## PR 2: `feat(catalogo)`, filtros por características (RF nuevo en `docs/srs.md`)
-1. Migración: una función SQL lee el nombre y llena `productos.caracteristicas`, columna generada. Claves: pulgadas, litros, kg, watts, hornillas, velocidades y cm. Acepta las variantes reales (`32'`, `32¨`, `lts`, `ornillas`).
+1. Migración: una función SQL lee el nombre y llena `productos.caracteristicas`, columna generada. Claves: pulgadas, litros, ml, kg, watts, hornillas, velocidades, piezas y cm. Acepta las variantes reales (`32'`, `32¨`, `lts`, `ornillas`).
 2. La columna se suma al final de `productos_lista` e `inventario_lista` (esta también gana categoría). Una vista nueva da los valores por categoría, con la misma RLS que `marcas_productos`.
 3. Productos e Inventario: al elegir categoría y buscar, aparecen solo sus filtros (Televisores: "Pulgadas"). Inventario gana además el filtro de categoría.
 4. POS: al escribir "tv" salen botones con cantidad (32" · 43" · 50"). Se calculan sobre todas las coincidencias, no sobre las 50 visibles, y funcionan sin conexión.
@@ -33,5 +33,4 @@ recodificados el 2026-12-10 manda el código del sistema.
 - Typecheck, Vitest, pgTAP (variantes de nombre y RLS), build y e2e de catálogo, inventario, POS y POS sin conexión.
 - Playwright a 1280 y 390 px, en local y luego en producción; los conteos del filtro se comparan con SQL.
 - Gates: PR 1 `/code-review low`; PR 2 `high`, `/security-review` y revisión de Opus; ambos `/ponytail-review` y gate de UI. Implementa Sonnet.
-- Manuales con capturas y handoff al día en cada PR. Al aprobarse, este plan se copia a `docs/plan-codigo-y-filtros.md`.
-
+- Handoff al día en cada PR; las capturas de los manuales se regeneran una vez, en PR 2. Al aprobarse, este plan se copia a `docs/plan-codigo-y-filtros.md`.

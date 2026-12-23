@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus, Tags } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { EstadoVacio } from "@/components/ui/estado-vacio";
+import { conOpcionesVigentes, opcionesDeFiltro } from "@/lib/caracteristicas";
 import { createClient } from "@/lib/supabase/server";
 import {
   filtrosSchema,
@@ -15,6 +16,7 @@ import {
   EncabezadoPagina,
   FiltrosBusqueda,
   ListaProductos,
+  listarCaracteristicas,
   listarCategorias,
   listarMarcas,
   listarProductos,
@@ -31,9 +33,18 @@ export default async function PaginaProductos({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { activo, permisos } = await exigirAlgunPermiso(["editar_productos", "ver_costos"]);
-  const filtros: Filtros = filtrosSchema.parse(await searchParams);
+  const pedidos: Filtros = filtrosSchema.parse(await searchParams);
   const puedeEditar = permisos.includes("editar_productos");
   const supabase = await createClient();
+  // Antes de listar: una característica que no existe en la categoría elegida no filtra.
+  const caracteristicas = await listarCaracteristicas(
+    supabase,
+    activo.negocioId,
+    pedidos.categoria,
+  );
+  const opciones =
+    pedidos.categoria && caracteristicas.ok ? opcionesDeFiltro(caracteristicas.data) : [];
+  const filtros = conOpcionesVigentes(pedidos, opciones);
   const [lista, categorias, marcas] = await Promise.all([
     listarProductos(supabase, activo.negocioId, filtros, PAGINA_PRODUCTOS),
     listarCategorias(supabase, activo.negocioId),
@@ -45,7 +56,9 @@ export default async function PaginaProductos({
       ? categorias.error
       : !marcas.ok
         ? marcas.error
-        : null;
+        : !caracteristicas.ok
+          ? caracteristicas.error
+          : null;
   const fotos = lista.ok
     ? await urlsDeFotos(
         supabase,
@@ -81,6 +94,10 @@ export default async function PaginaProductos({
           filtros={filtros}
           categorias={categorias.ok ? categorias.data : undefined}
           marcas={marcas.ok ? marcas.data : undefined}
+          caracteristicas={{
+            opciones,
+            ayuda: !pedidos.categoria && caracteristicas.ok && caracteristicas.data.length > 0,
+          }}
           conInactivos
           enfocarBusqueda
         />

@@ -98,6 +98,9 @@ describe("hrefStock", () => {
       "/panel/inventario?q=a+b&bajo=1&pagina=2",
     );
     expect(hrefStock({ pagina: 1 })).toBe("/panel/inventario");
+    expect(hrefStock({ categoria: "c", litros: 1.5, pagina: 3 })).toBe(
+      "/panel/inventario?categoria=c&litros=1.5&pagina=3",
+    );
   });
 });
 

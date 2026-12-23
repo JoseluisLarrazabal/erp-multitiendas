@@ -15,6 +15,7 @@ import {
   precioATexto,
   rutaDeFoto,
   sanearBusqueda,
+  filtrosDeTexto,
   tiposDeProducto,
 } from "./domain";
 
@@ -179,7 +180,29 @@ describe("mensajes", () => {
   });
 });
 
+describe("filtrosDeTexto", () => {
+  it("un filtro por palabra, en cualquier orden y sin tildes", () => {
+    expect(filtrosDeTexto("  Café   32 ")).toEqual([
+      "codigo.ilike.*Café*,codigo_barras.ilike.*Café*,busqueda.ilike.*Cafe*",
+      "codigo.ilike.*32*,codigo_barras.ilike.*32*,busqueda.ilike.*32*",
+    ]);
+  });
+  it("sanea cada palabra y no deja filtros vacíos", () => {
+    expect(filtrosDeTexto("a,b) % ( 32")).toEqual([
+      "codigo.ilike.*a*b*,codigo_barras.ilike.*a*b*,busqueda.ilike.*a*b*",
+      "codigo.ilike.*32*,codigo_barras.ilike.*32*,busqueda.ilike.*32*",
+    ]);
+    expect(filtrosDeTexto(" , * ")).toEqual([]);
+  });
+});
+
 describe("hrefConFiltros y fecha", () => {
+  it("lleva las características elegidas", () => {
+    expect(hrefConFiltros("/x", { ...FILTROS_VACIOS, categoria: "c", pulgadas: 32 })).toBe(
+      "/x?categoria=c&pulgadas=32",
+    );
+  });
+
   it("omite los valores por defecto", () => {
     expect(hrefConFiltros("/panel/productos", FILTROS_VACIOS)).toBe("/panel/productos");
     expect(

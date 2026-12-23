@@ -204,6 +204,7 @@ export function VentaEnCurso({
           busqueda={v.busqueda}
           alCambiarBusqueda={v.setBusqueda}
           alEnter={v.alEnter}
+          botones={v.botones}
           campo={v.campo}
           consulta={v.consulta}
           resultados={v.resultados}

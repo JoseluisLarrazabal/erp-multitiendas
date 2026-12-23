@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { camposCaracteristicas } from "@/lib/caracteristicas";
 import { leerFiltros } from "@/lib/filtros";
 import { parsearMonto } from "@/modules/catalogo";
 import { MAX_ITEMS_CONTEO, MAX_SERIES } from "./domain";
@@ -172,6 +173,8 @@ export const paginaConteoSchema = z.object({
 // Parámetros de /panel/inventario.
 export const filtrosStockSchema = z.object({
   q: z.string().trim().max(120).catch(""),
+  categoria: z.union([id, z.literal("")]).catch(""),
+  ...camposCaracteristicas,
   bajo: z
     .string()
     .catch("")

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { guardarDato, guardarDatoDiferido, leerDato } from "@/lib/offline/datos";
+import type { CaracteristicasPorProducto } from "./domain";
 import type { Catalogo } from "./schemas";
 import {
   catalogoGuardadoSchema,
@@ -42,6 +43,7 @@ export function guardarCatalogoLocal(
   datos: () => {
     catalogo: Catalogo;
     marcas: ReadonlyMap<string, string>;
+    caracteristicas: CaracteristicasPorProducto;
     guardadoEn: number;
   } | null,
 ) {
@@ -55,6 +57,7 @@ export function guardarCatalogoLocal(
       const g: CatalogoGuardado = {
         guardadoEn: d.guardadoEn,
         marcas: [...d.marcas],
+        caracteristicas: [...d.caracteristicas],
         catalogo: d.catalogo,
       };
       return g;

@@ -177,8 +177,9 @@ describe("filtrosStockSchema", () => {
     expect(filtrosStockSchema.parse({ q: ["x"], bajo: "1", pagina: "-4" })).toEqual({
       q: "",
       bajo: true,
+      categoria: "",
       pagina: 1,
     });
-    expect(filtrosStockSchema.parse({})).toEqual({ q: "", bajo: false, pagina: 1 });
+    expect(filtrosStockSchema.parse({})).toEqual({ q: "", categoria: "", bajo: false, pagina: 1 });
   });
 });
